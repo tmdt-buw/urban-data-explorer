@@ -1,8 +1,7 @@
-// src/App.tsx
 import { useEffect, useState } from "react";
 import type { FeatureCollection, Geometry } from "geojson";
 
-import "./index.css"; 
+import "./index.css";
 
 import WeatherMap from "./WeatherMap";
 import Sidebar from "./Sidebar";
@@ -15,8 +14,19 @@ import {
   type SensorReading,
 } from "./solidApi";
 
-/** Lokale GeoJSON-Datei mit Wuppertaler Bezirken */
-const GEOJSON_URL = "/wuppertal_bezirke.geojson";
+import type { WeatherStationModel } from "./types/weatherStationModel";
+import {
+  generateLocalWeatherStationsFromGeoData,
+  type BezirkProps,
+} from "./scripts/generate-local-weather.browser";
+
+const BASE_URL = import.meta.env.BASE_URL;
+
+const GEOJSON_URL = `${BASE_URL}wuppertal_bezirke.geojson`;
+
+const ICON_GESUNDES_TAL = `${BASE_URL}assets/images/Icon_GesundesTal.png`;
+const LOGO_KFW = `${BASE_URL}assets/images/KFW.svg`;
+const LOGO_BMWSB = `${BASE_URL}assets/images/BMWSB.png`;
 
 const POD_WEATHER_URLS = [
   "https://tmdt-solid-community-server.de/gesundestal/public/sensor_0628ce98-ad6e-4380-a771-5f5a1900af8a.json",
@@ -42,9 +52,6 @@ const POD_WEATHER_URLS = [
   "https://tmdt-solid-community-server.de/gesundestal/public/sensor_fb9d111a-6657-4ec8-8b50-335bf402fdce.json",
 ];
 
-// GeoJSON-Properties-Typ
-type BezirkProps = { BEZIRK: string; NAME: string; FLAECHE: number };
-
 export default function App() {
   const [geoData, setGeoData] =
     useState<FeatureCollection<Geometry, BezirkProps> | null>(null);
@@ -62,29 +69,58 @@ export default function App() {
   const [sensors, setSensors] = useState<SensorMarker[]>([]);
   const [selectedDistrict, setSelectedDistrict] = useState<string | null>(null);
   const [chartData, setChartData] = useState<SensorReading[]>([]);
-  const [weatherReport, setWeatherReport] = useState<SensorReading | null>(
-    null
-  );
+  const [weatherReport, setWeatherReport] = useState<SensorReading | null>(null);
   const [lastUpdated, setLastUpdated] = useState<Date | null>(null);
+
+  const [localWeatherStations, setLocalWeatherStations] = useState<WeatherStationModel[]>([]);
+  const [showLocalWeatherStations, setShowLocalWeatherStations] = useState(true);
+  const [localLoading, setLocalLoading] = useState(false);
+  const [localError, setLocalError] = useState<string | null>(null);
+  const [localLastGenerated, setLocalLastGenerated] = useState<Date | null>(null);
 
   useEffect(() => {
     let isMounted = true;
 
+    (async () => {
+      try {
+        const geo = await fetch(GEOJSON_URL).then((r) => r.json());
+        if (isMounted) setGeoData(geo);
+      } catch (e) {
+        console.error("GeoJSON load error:", e);
+      }
+    })();
+
+    return () => {
+      isMounted = false;
+    };
+  }, []);
+
+  async function handleGenerateLocalWeather() {
+    if (!geoData) return;
+
+    setLocalLoading(true);
+    setLocalError(null);
+
+    try {
+      const models = await generateLocalWeatherStationsFromGeoData(geoData);
+      setLocalWeatherStations(models);
+      setLocalLastGenerated(new Date());
+    } catch (e: any) {
+      console.error(e);
+      setLocalError(e?.message ?? "Fehler beim Generieren der lokalen Wetterwerte.");
+    } finally {
+      setLocalLoading(false);
+    }
+  }
+
+  useEffect(() => {
+    if (!geoData) return;
+    let isMounted = true;
+
     async function loadData() {
       try {
-        let geo = geoData;
-        if (!geo) {
-          geo = await fetch(GEOJSON_URL).then((r) => r.json());
-          if (isMounted) setGeoData(geo);
-        }
-        if (!geo) return;
-
-        const fullData = await fetchWeatherStations(POD_WEATHER_URLS, geo);
-        const sensorMarkers = await fetchSensorsWithDistricts(
-          POD_WEATHER_URLS,
-          geo
-        );
-
+        const fullData = await fetchWeatherStations(POD_WEATHER_URLS, geoData);
+        const sensorMarkers = await fetchSensorsWithDistricts(POD_WEATHER_URLS, geoData);
         const wr = await fetchWeatherReportFromApi("Wuppertal, Germany");
 
         if (isMounted) {
@@ -96,9 +132,9 @@ export default function App() {
             .map((s) => s.latest.time)
             .filter(Boolean)
             .map((t) => new Date(t).getTime());
+
           if (allTimes.length > 0) {
-            const newest = new Date(Math.max(...allTimes));
-            setLastUpdated(new Date(newest));
+            setLastUpdated(new Date(Math.max(...allTimes)));
           }
         }
       } catch (err) {
@@ -107,7 +143,7 @@ export default function App() {
     }
 
     loadData();
-    const interval = setInterval(loadData, 3600_000); // jede 1 Stunde
+    const interval = setInterval(loadData, 3600_000);
 
     return () => {
       isMounted = false;
@@ -117,52 +153,53 @@ export default function App() {
 
   if (!geoData) return <div>Lade GeoJSON…</div>;
 
-return (
-  <div className="app-root">
-    <div className="app-layout">
-      {/* Linkes Info-Panel */}
-      <Sidebar
-        selectedDistrict={selectedDistrict}
-        chartData={chartData}
-        weatherReport={weatherReport}
-        lastUpdated={lastUpdated}
-      />
-
-      {/* Karte rechts */}
-      <div className="app-map-container">
-        <WeatherMap
-          geoData={geoData}
-          temps={temps}
-          sensors={sensors}
-          onDistrictSelect={(name, history) => {
-            setSelectedDistrict(name);
-            setChartData(history);
-          }}
+  return (
+    <div className="app-root">
+      <div className="app-layout">
+        <Sidebar
+          selectedDistrict={selectedDistrict}
+          chartData={chartData}
+          weatherReport={weatherReport}
+          lastUpdated={lastUpdated}
+          showLocalWeatherStations={showLocalWeatherStations}
+          onToggleLocalWeatherStations={() => setShowLocalWeatherStations((v) => !v)}
+          onGenerateLocalWeather={handleGenerateLocalWeather}
+          localLoading={localLoading}
+          localError={localError}
+          localLastGenerated={localLastGenerated}
+          localCount={localWeatherStations.length}
         />
 
-        {/* LOGO-BOX rechts oben über der Karte */}
-        <div className="logo-box">
-          <div className="logo-row">
-            <img
-              src="/assets/images/Icon_GesundesTal.png"
-              alt="Gesundes Tal"
-              className="logo-small"
-            />
-            <img
-              src="/assets/images/KFW.svg"
-              alt="KfW"
-              className="logo-mid"
-            />
-            <img
-              src="/assets/images/BMWSB.png"
-              alt="BMWSB"
-              className="logo-wide"
-            />
+        <div className="app-map-container">
+          <WeatherMap
+            geoData={geoData}
+            temps={temps}
+            sensors={sensors}
+            localWeatherStations={localWeatherStations}
+            showLocalWeatherStations={showLocalWeatherStations}
+            onDistrictSelect={(name, history) => {
+              setSelectedDistrict(name);
+              setChartData(history);
+            }}
+          />
+
+          <div className="logo-box">
+            <div className="logo-row">
+              <img
+                src={ICON_GESUNDES_TAL}
+                alt="Gesundes Tal"
+                className="logo-small"
+              />
+              <img src={LOGO_KFW} alt="KfW" className="logo-mid" />
+              <img
+                src={LOGO_BMWSB}
+                alt="BMWSB"
+                className="logo-wide"
+              />
+            </div>
           </div>
         </div>
       </div>
     </div>
-  </div>
-);
-
+  );
 }

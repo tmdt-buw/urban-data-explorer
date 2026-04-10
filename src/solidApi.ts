@@ -4,12 +4,21 @@ import * as turf from "@turf/turf";
 /** ein Messpunkt eines Sensors */
 export type SensorReading = {
   time: string;
-  temperature: number; // erste sinnvolle Temperatur
-  humidity: number; // erste sinnvolle Bodenfeuchte
-  temperaturesByDepth: number[]; // temperatureAtDepth_1..8
-  moistureByDepth: number[]; // soilMoisture_Percent_1..8
-  waterColumnByDepth: number[]; // soilWaterColumn_dm_1..8
-  tensionByDepth: number[]; // soilWaterTension_pF_1..8
+  temperature: number;
+  humidity: number;
+  temperaturesByDepth: number[];
+  moistureByDepth: number[];
+  waterColumnByDepth: number[];
+  tensionByDepth: number[];
+
+  // Wetter/Luftqualität optional
+  pressure?: number;
+  windSpeed?: number;
+  no2?: number;
+  europeanAqi?: number;
+  usAqi?: number;
+
+  uvIndex?: number; // ✅ NEU
 };
 
 /** Typ für einzelne Sensor-Marker auf der Karte */
@@ -18,21 +27,22 @@ export type SensorMarker = {
   lat: number;
   lng: number;
   district: string | null;
+
+  // ✅ neu: history (alle Messungen)
+  history: SensorReading[];
+
+  // latest bleibt wie gehabt
   latest: SensorReading;
+
   sensorType: "plant" | "weather" | "unknown";
 };
 
-/** Vereinheitlicht Bezirksnamen (Kleinbuchstaben + einfache Leerzeichen) */
 export function normalizeName(name: string): string {
   return name.trim().toLowerCase().replace(/\s+/g, " ");
 }
 
-/** ermittelt aus dem JSON grob den Sensor-Typ */
 function detectSensorType(entry: any): "plant" | "weather" | "unknown" {
-  if (
-    entry?.type === "IOPlant" ||
-    Object.keys(entry || {}).some((k) => k.startsWith("soil"))
-  ) {
+  if (entry?.type === "IOPlant" || Object.keys(entry || {}).some((k) => k.startsWith("soil"))) {
     return "plant";
   }
   if (entry?.type === "WeatherStation") {
@@ -41,7 +51,6 @@ function detectSensorType(entry: any): "plant" | "weather" | "unknown" {
   return "unknown";
 }
 
-/** Extrahiert Zeitreihe aus IOPlant-Einträgen  */
 export function extractAllSensorValues(sensorArray: any[]): SensorReading[] {
   const result: SensorReading[] = [];
 
@@ -60,7 +69,6 @@ export function extractAllSensorValues(sensorArray: any[]): SensorReading[] {
     let temperature = 0;
     let humidity = 0;
 
-    // alle Tiefen 1..8 durchgehen
     for (let i = 1; i <= 8; i++) {
       const tKey = `temperatureAtDepth_${i}`;
       const hKey = `soilMoisture_Percent_${i}`;
@@ -77,12 +85,8 @@ export function extractAllSensorValues(sensorArray: any[]): SensorReading[] {
       waterColumnByDepth.push(typeof wVal === "number" ? wVal : 0);
       tensionByDepth.push(typeof pVal === "number" ? pVal : 0);
 
-      if (temperature === 0 && typeof tVal === "number" && tVal !== 0) {
-        temperature = tVal;
-      }
-      if (humidity === 0 && typeof hVal === "number" && hVal !== 0) {
-        humidity = hVal;
-      }
+      if (temperature === 0 && typeof tVal === "number" && tVal !== 0) temperature = tVal;
+      if (humidity === 0 && typeof hVal === "number" && hVal !== 0) humidity = hVal;
     }
 
     result.push({
@@ -96,23 +100,14 @@ export function extractAllSensorValues(sensorArray: any[]): SensorReading[] {
     });
   }
 
-  return result.sort(
-    (a, b) => new Date(a.time).getTime() - new Date(b.time).getTime()
-  );
+  return result.sort((a, b) => new Date(a.time).getTime() - new Date(b.time).getTime());
 }
 
-
-export async function fetchWeatherStations(
-  fileUrl: string | string[],
-  geoData: any
-) {
+export async function fetchWeatherStations(fileUrl: string | string[], geoData: any) {
   const urls = Array.isArray(fileUrl) ? fileUrl : [fileUrl];
   const mapping: Record<
     string,
-    {
-      latest: { temperature: number; humidity: number };
-      history: SensorReading[];
-    }
+    { latest: { temperature: number; humidity: number }; history: SensorReading[] }
   > = {};
 
   for (const url of urls) {
@@ -150,9 +145,8 @@ export async function fetchWeatherStations(
           humidity: latestReading.humidity,
         };
 
-        if (!mapping[key]) {
-          mapping[key] = { latest, history };
-        } else {
+        if (!mapping[key]) mapping[key] = { latest, history };
+        else {
           mapping[key].history.push(...history);
           mapping[key].latest = latest;
         }
@@ -165,7 +159,6 @@ export async function fetchWeatherStations(
   return mapping;
 }
 
-/** Liefert alle Sensorpunkte inkl. Bezirk + letztem Messwert (für Marker) */
 export async function fetchSensorsWithDistricts(
   fileUrl: string | string[],
   geoData: any
@@ -186,7 +179,6 @@ export async function fetchSensorsWithDistricts(
       const [lng, lat] = first.location?.coordinates ?? [null, null];
       if (lat == null || lng == null) continue;
 
-      // Bezirk bestimmen
       const pt = turf.point([lng, lat]);
       let foundDistrict: string | null = null;
       for (const f of geoData.features) {
@@ -200,17 +192,11 @@ export async function fetchSensorsWithDistricts(
       }
 
       const history = extractAllSensorValues(sensorArray);
-      const latest = history.at(-1)!; 
+      const latest = history.at(-1)!;
       const sensorType = detectSensorType(first);
 
-      sensors.push({
-        id: url,
-        lat,
-        lng,
-        district: foundDistrict,
-        latest,
-        sensorType,
-      });
+      // ✅ NEU: history wird mitgegeben
+      sensors.push({ id: url, lat, lng, district: foundDistrict, history, latest, sensorType });
     } catch (e) {
       console.error("fetchSensorsWithDistricts error für", url, e);
     }
@@ -219,9 +205,7 @@ export async function fetchSensorsWithDistricts(
   return sensors;
 }
 
-export async function fetchWeatherReportFromSensor(
-  url: string
-): Promise<SensorReading | null> {
+export async function fetchWeatherReportFromSensor(url: string): Promise<SensorReading | null> {
   try {
     const res = await fetch(url);
     if (!res.ok) return null;
@@ -231,62 +215,104 @@ export async function fetchWeatherReportFromSensor(
     if (sensorArray.length === 0) return null;
 
     const history = extractAllSensorValues(sensorArray);
-    const latest = history.at(-1) || null;
-    return latest;
+    return history.at(-1) || null;
   } catch (e) {
     console.error("fetchWeatherReportFromSensor error", e);
     return null;
   }
 }
 
+// ------------------------------
+// ✅ Open-Meteo Wetter + AirQuality + UV
+// + Cache gegen doppelte Requests
+// ------------------------------
 
-export async function fetchWeatherReportFromApi(
-  location: string
-): Promise<SensorReading | null> {
+type OpenMeteoWeatherResponse = {
+  current?: {
+    time?: string;
+    temperature_2m?: number;
+    relative_humidity_2m?: number;
+    pressure_msl?: number;
+    wind_speed_10m?: number;
+    uv_index?: number; // ✅ NEU
+  };
+};
+
+type OpenMeteoAirQualityResponse = {
+  current?: {
+    time?: string;
+    nitrogen_dioxide?: number;
+    european_aqi?: number;
+    us_aqi?: number;
+  };
+};
+
+let openMeteoCache: { t: number; value: SensorReading | null } | null = null;
+
+export async function fetchWeatherReportFromApi(location: string): Promise<SensorReading | null> {
+  const now = Date.now();
+  if (openMeteoCache && now - openMeteoCache.t < 10 * 60_000) {
+    return openMeteoCache.value;
+  }
+
   try {
-    const apiKey = import.meta.env.VITE_WEATHERSTACK_KEY;
-    if (!apiKey) {
-      console.error("VITE_WEATHERSTACK_KEY ist nicht gesetzt");
+    const lat = 51.256;
+    const lon = 7.15;
+
+    const weatherUrl =
+      `https://api.open-meteo.com/v1/forecast` +
+      `?latitude=${lat}&longitude=${lon}` +
+      `&current=temperature_2m,relative_humidity_2m,pressure_msl,wind_speed_10m,uv_index` +
+      `&timezone=Europe%2FBerlin`;
+
+    const airUrl =
+      `https://air-quality-api.open-meteo.com/v1/air-quality` +
+      `?latitude=${lat}&longitude=${lon}` +
+      `&current=nitrogen_dioxide,european_aqi,us_aqi` +
+      `&timezone=Europe%2FBerlin`;
+
+    const [wRes, aRes] = await Promise.all([fetch(weatherUrl), fetch(airUrl)]);
+
+    if (!wRes.ok) {
+      console.error("Open-Meteo Weather HTTP-Fehler:", wRes.status, wRes.statusText);
+      openMeteoCache = { t: now, value: null };
       return null;
     }
 
-    const url =
-      "http://api.weatherstack.com/current" +
-      `?access_key=${apiKey}` +
-      `&query=${encodeURIComponent(location)}` +
-      `&units=m`;
+    const wData = (await wRes.json()) as OpenMeteoWeatherResponse;
+    const aData = aRes.ok ? ((await aRes.json()) as OpenMeteoAirQualityResponse) : null;
 
-    const res = await fetch(url);
-    if (!res.ok) {
-      console.error("Weatherstack HTTP-Fehler:", res.status, res.statusText);
-      return null;
-    }
-
-    const data = await res.json();
-
-    if (data.error) {
-      console.error("Weatherstack API-Error:", data.error);
-      return null;
-    }
-
-    const time: string = data.location?.localtime ?? new Date().toISOString();
-    const temperature: number = data.current?.temperature ?? 0;
-    const humidity: number = data.current?.humidity ?? 0;
+    const time = wData.current?.time
+      ? new Date(wData.current.time).toISOString()
+      : new Date().toISOString();
 
     const reading: SensorReading = {
       time,
-      temperature,
-      humidity,
-      temperaturesByDepth: [],   
+      temperature: Number(wData.current?.temperature_2m ?? 0),
+      humidity: Number(wData.current?.relative_humidity_2m ?? 0),
+      pressure: Number(wData.current?.pressure_msl ?? 0),
+      windSpeed: Number(wData.current?.wind_speed_10m ?? 0),
+      uvIndex: wData.current?.uv_index != null ? Number(wData.current.uv_index) : undefined,
+
+      no2:
+        aData?.current?.nitrogen_dioxide != null
+          ? Number(aData.current.nitrogen_dioxide)
+          : undefined,
+      europeanAqi:
+        aData?.current?.european_aqi != null ? Number(aData.current.european_aqi) : undefined,
+      usAqi: aData?.current?.us_aqi != null ? Number(aData.current.us_aqi) : undefined,
+
+      temperaturesByDepth: [],
       moistureByDepth: [],
       waterColumnByDepth: [],
       tensionByDepth: [],
     };
 
+    openMeteoCache = { t: now, value: reading };
     return reading;
   } catch (e) {
-    console.error("fetchWeatherReportFromApi error", e);
+    console.error("fetchWeatherReportFromApi (Open-Meteo) error", e);
+    openMeteoCache = { t: now, value: null };
     return null;
   }
 }
-

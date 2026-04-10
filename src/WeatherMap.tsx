@@ -1,5 +1,5 @@
 // src/WeatherMap.tsx
-import { Fragment, useEffect, useState } from "react";
+import { Fragment, useEffect, useMemo, useState } from "react";
 import {
   MapContainer,
   TileLayer,
@@ -14,16 +14,24 @@ import type { LatLngBoundsExpression } from "leaflet";
 import L from "leaflet";
 
 import Legend from "./Legend";
-import {
-  normalizeName,
-  type SensorMarker,
-  type SensorReading,
-} from "./solidApi";
+import { normalizeName, type SensorMarker, type SensorReading } from "./solidApi";
+
+import type { WeatherStationModel } from "./types/weatherStationModel";
 
 import "leaflet/dist/leaflet.css";
 import marker2x from "leaflet/dist/images/marker-icon-2x.png";
 import marker from "leaflet/dist/images/marker-icon.png";
 import shadow from "leaflet/dist/images/marker-shadow.png";
+
+// ✅ NEU: Recharts (gleiches Design wie Sidebar)
+import {
+  BarChart,
+  Bar,
+  CartesianGrid,
+  XAxis,
+  YAxis,
+  Tooltip as ChartTooltip,
+} from "recharts";
 
 const WUPPERTAL_BOUNDS: LatLngBoundsExpression = [
   [51.1897, 7.056],
@@ -43,17 +51,17 @@ type WeatherMapProps = {
     }
   >;
   sensors: SensorMarker[];
+  localWeatherStations: WeatherStationModel[];
+  showLocalWeatherStations: boolean;
   onDistrictSelect: (displayName: string, history: SensorReading[]) => void;
 };
 
-// Leaflet Standardicon fixen
 L.Icon.Default.mergeOptions({
   iconRetinaUrl: marker2x,
   iconUrl: marker,
   shadowUrl: shadow,
 });
 
-// Stationärer IOPlant-Sensor (PNG-Icon)
 const stationarySensorIcon = L.icon({
   iconUrl: "/assets/images/stationary_sensor.png",
   iconSize: [32, 32],
@@ -61,7 +69,6 @@ const stationarySensorIcon = L.icon({
   popupAnchor: [0, -28],
 });
 
-//  Karte auf Wuppertal zoomt 
 function FitBounds({ bounds }: { bounds: LatLngBoundsExpression }) {
   const map = useMap();
   useEffect(() => {
@@ -70,7 +77,6 @@ function FitBounds({ bounds }: { bounds: LatLngBoundsExpression }) {
   return null;
 }
 
-// Temperatur-Farben 
 function getTempColor(v: number) {
   return v > 30
     ? "#800026"
@@ -89,7 +95,6 @@ function getTempColor(v: number) {
     : "#FFEDA0";
 }
 
-// Feuchte (blau)
 function getMoistureColor(v: number) {
   return v > 40
     ? "#1d4ed8"
@@ -102,7 +107,6 @@ function getMoistureColor(v: number) {
     : "#bfdbfe";
 }
 
-// Boden-Wassersäule (gelb/orange)
 function getWaterColumnColor(v: number) {
   return v > 40
     ? "#92400e"
@@ -115,7 +119,6 @@ function getWaterColumnColor(v: number) {
     : "#facc15";
 }
 
-// Saugspannung (grün)
 function getTensionColor(v: number) {
   return v > 60
     ? "#166534"
@@ -132,7 +135,6 @@ function clamp(v: number, min: number, max: number) {
   return Math.max(min, Math.min(max, v));
 }
 
-// Thermometer-Icon für Wettersensoren
 function thermoIcon(temp?: number) {
   const t = typeof temp === "number" ? temp : 0;
   const color = getTempColor(t);
@@ -173,18 +175,40 @@ function thermoIcon(temp?: number) {
   });
 }
 
-// erstes sinnvolles Element aus Tiefen-Array
+function localWeatherIcon(source: "SIM" | "REAL", quality: string) {
+  const isSim = source === "SIM" || quality === "SIMULATED";
+  const bg = isSim ? "#0ea5e9" : "#6366f1";
+  const label = isSim ? "SIM" : "LOC";
+
+  const html = `
+    <div style="
+      width:28px;height:28px;border-radius:9999px;
+      background:${bg};
+      display:flex;align-items:center;justify-content:center;
+      border:2px solid #fff;
+      box-shadow:0 0 0 2px rgba(0,0,0,0.25);
+      font-weight:800;color:#fff;font-size:10px;
+      ">
+      ${label}
+    </div>
+  `;
+
+  return L.divIcon({
+    className: "local-weather-icon",
+    html,
+    iconSize: [28, 28],
+    iconAnchor: [14, 14],
+    popupAnchor: [0, -12],
+  });
+}
+
+// Hilfsfunktion: erstes sinnvolles Element aus Tiefen-Array
 function firstNonZero(values: number[]): number | null {
   const v = values.find((x) => typeof x === "number" && x !== 0);
   return typeof v === "number" ? v : null;
 }
 
-// Tiefenliste (für Popup)
-function renderDepthList(
-  label: string,
-  values: number[],
-  unit: string
-): JSX.Element | null {
+function renderDepthList(label: string, values: number[], unit: string): JSX.Element | null {
   const hasAny = values && values.some((v) => v !== 0);
   if (!hasAny) return null;
   return (
@@ -203,10 +227,8 @@ function renderDepthList(
   );
 }
 
-/** Messgrößen-Typen für die 4 Icons */
 type MeasureType = "temp" | "moisture" | "water" | "tension";
 
-/** Emoji-Icon pro Messgröße  */
 function measureIcon(type: MeasureType, value?: number | null) {
   let bg = "#6b7280";
   let symbol = "";
@@ -241,13 +263,96 @@ function measureIcon(type: MeasureType, value?: number | null) {
   });
 }
 
+// ✅ Gleiche Konfig wie im Sidebar (Farben/Label/Unit)
+const MINI_METRIC_CONFIG: Record<
+  MeasureType,
+  { label: string; unit: string; color: string }
+> = {
+  temp: { label: "Bodentemperatur", unit: "°C", color: "#f97316" },
+  moisture: { label: "Bodenfeuchte", unit: "%", color: "#0ea5e9" },
+  water: { label: "Boden-Wassersäule", unit: "dm", color: "#f59e0b" },
+  tension: { label: "Saugspannung", unit: "pF", color: "#22c55e" },
+};
+
+// ✅ letzte 10 Messungen als BarChart-Daten (Zeit + value)
+function prepareLast10ForMetric(sensor: SensorMarker, type: MeasureType) {
+  const hist = sensor.history ?? [];
+  if (hist.length === 0) return [];
+
+  const last = hist
+    .filter((d) => d.time && !isNaN(new Date(d.time).getTime()))
+    .slice(-10);
+
+  const data = last
+    .map((r) => {
+      let value = 0;
+
+      if (type === "temp") {
+        const d = firstNonZero(r.temperaturesByDepth);
+        value = (d ?? r.temperature ?? 0) as number;
+      } else if (type === "moisture") {
+        const d = firstNonZero(r.moistureByDepth);
+        value = (d ?? r.humidity ?? 0) as number;
+      } else if (type === "water") {
+        const d = firstNonZero(r.waterColumnByDepth);
+        value = (d ?? 0) as number;
+      } else {
+        const d = firstNonZero(r.tensionByDepth);
+        value = (d ?? 0) as number;
+      }
+
+      // kleine Zeit-Achse (wie Sidebar: kompakt)
+    const time = new Date(r.time).toLocaleDateString("de-DE", {
+        day: "2-digit",
+        month: "2-digit",
+        timeZone: "Europe/Berlin",
+    });
+
+
+      return { time, value };
+    })
+    .filter((x) => Number.isFinite(x.value) && x.value !== 0);
+
+  return data;
+}
+
+// ✅ Recharts-Mini-Chart im Sidebar-Stil
+function MiniHoverMetricChart({
+  data,
+  color,
+}: {
+  data: { time: string; value: number }[];
+  color: string;
+}) {
+  if (!data || data.length === 0) {
+    return <div style={{ fontSize: 11, opacity: 0.75 }}>Keine Messwerte.</div>;
+  }
+
+  // feste Größe ist in Leaflet Tooltip zuverlässiger als ResponsiveContainer
+  const width = 260;
+  const height = 120;
+
+  return (
+    <div style={{ width }}>
+      <BarChart width={width} height={height} data={data}>
+        <CartesianGrid strokeDasharray="3 3" vertical={false} />
+        <XAxis dataKey="time" tick={{ fontSize: 10 }} tickMargin={4} />
+        <YAxis tick={{ fontSize: 10 }} />
+        <ChartTooltip />
+        <Bar dataKey="value" fill={color} barSize={6} radius={[4, 4, 0, 0]} />
+      </BarChart>
+    </div>
+  );
+}
+
 export default function WeatherMap({
   geoData,
   temps,
   sensors,
+  localWeatherStations,
+  showLocalWeatherStations,
   onDistrictSelect,
 }: WeatherMapProps) {
-  // welcher Sensor ist aufgeklappt (zeigt 4 Mess-Icons)?
   const [expandedSensorId, setExpandedSensorId] = useState<string | null>(null);
 
   const style = (f: BezirkFeature) => {
@@ -272,8 +377,7 @@ export default function WeatherMap({
       const humidity = data?.humidity as number | undefined;
 
       const tempText = temp !== undefined ? `${temp.toFixed(1)} °C` : "– °C";
-      const humidityText =
-        humidity !== undefined ? `${humidity.toFixed(1)} %` : "– %";
+      const humidityText = humidity !== undefined ? `${humidity.toFixed(1)} %` : "– %";
 
       layer.bindTooltip(
         `<strong>${feature.properties.NAME}</strong><br/>
@@ -307,6 +411,103 @@ export default function WeatherMap({
         onEachFeature={onEachFeature}
       />
 
+      {/* ✅ Lokale Wetterstationen */}
+      {showLocalWeatherStations &&
+        localWeatherStations.map((ws) => {
+          const { station, observation } = ws;
+          const { lat, lon } = station.location;
+
+          const t = observation.values.air_temperature;
+          const rh = observation.values.relative_humidity;
+          const p = observation.values.air_pressure;
+
+          const wind = observation.values.wind_speed_10m;
+          const no2 = observation.values.nitrogen_dioxide;
+          const eaqi = observation.values.european_aqi;
+          const usaqi = observation.values.us_aqi;
+          const uv = observation.values.uv_index;
+          const sound = observation.values.sound_level_db;
+
+          const ts = new Date(observation.timestamp).toLocaleString("de-DE", {
+            timeZone: "Europe/Berlin",
+          });
+
+          return (
+            <Marker
+              key={`local-${station.stationId}`}
+              position={[lat, lon]}
+              icon={localWeatherIcon(observation.source, observation.qualityFlag)}
+            >
+              <Tooltip direction="top" offset={[0, -8]} sticky>
+                <div style={{ minWidth: 240 }}>
+                  <strong>Lokale Wetterstation</strong>
+                  <br />
+                  {station.name}
+                  <br />
+                  🌡 {t.toFixed(1)} °C
+                  <br />
+                  💧 {rh.toFixed(0)} %RH
+                  <br />
+                  🧭 {p.toFixed(1)} hPa
+                  <br />
+                  💨 Wind: {wind != null ? `${wind.toFixed(1)} km/h` : "–"}
+                  <br />
+                  ☀️ UV: {uv != null ? uv.toFixed(1) : "–"}
+                  <br />
+                  🔊 Lärm: {sound != null ? `${sound.toFixed(1)} dB(A)` : "–"}
+                  <br />
+                  🏭 NO₂: {no2 != null ? `${Number(no2).toFixed(1)} µg/m³` : "–"}
+                  <br />
+                  🌫️ EU AQI: {eaqi != null ? `${eaqi}` : "–"}
+                  <br />
+                  🇺🇸 US AQI: {usaqi != null ? `${usaqi}` : "–"}
+                  <br />
+                  <span style={{ opacity: 0.8 }}>Zeit: {ts}</span>
+                </div>
+              </Tooltip>
+
+              <Popup>
+                <div style={{ lineHeight: 1.4 }}>
+                  <strong>Lokale Wetterstation</strong>
+                  <br />
+                  ID: {station.stationId}
+                  <br />
+                  Name: {station.name}
+                  <br />
+                  <br />
+                  🌡 Lufttemperatur: {t.toFixed(1)} °C
+                  <br />
+                  💧 Luftfeuchte: {rh.toFixed(0)} %RH
+                  <br />
+                  🧭 Luftdruck: {p.toFixed(1)} hPa
+                  <br />
+                  💨 Wind (10m): {wind != null ? `${wind.toFixed(1)} km/h` : "–"}
+                  <br />
+                  ☀️ UV Index: {uv != null ? uv.toFixed(1) : "–"}
+                  <br />
+                  🔊 Lärm: {sound != null ? `${sound.toFixed(1)} dB(A)` : "–"}
+<                 br />
+                  🏭 NO₂: {no2 != null ? `${Number(no2).toFixed(1)} µg/m³` : "–"}
+                  <br />
+                  🌫️ EU AQI: {eaqi != null ? `${eaqi}` : "–"}
+                  <br />
+                  🇺🇸 US AQI: {usaqi != null ? `${usaqi}` : "–"}
+                  <br />
+                  <br />
+                  Quality: {observation.qualityFlag}
+                  <br />
+                  Source: {observation.source}
+                  <br />
+                  Model: {observation.model.name} ({observation.model.version})
+                  <br />
+                  Zeit: {ts}
+                </div>
+              </Popup>
+            </Marker>
+          );
+        })}
+
+      {/* Solid Sensors */}
       {sensors.map((s) => {
         const baseKey = `${s.lat.toFixed(5)}-${s.lng.toFixed(5)}`;
         const count = markerCount[baseKey] ?? 0;
@@ -315,17 +516,11 @@ export default function WeatherMap({
         const baseLat = s.lat + count * 0.00015;
         const baseLng = s.lng + count * 0.00015;
 
-        // Icon nach Sensortyp wählen
         let icon: L.Icon<L.IconOptions> | L.DivIcon;
-        if (s.sensorType === "plant") {
-          icon = stationarySensorIcon;
-        } else if (s.sensorType === "weather") {
-          icon = thermoIcon(s.latest.temperature);
-        } else {
-          icon = stationarySensorIcon;
-        }
+        if (s.sensorType === "plant") icon = stationarySensorIcon;
+        else if (s.sensorType === "weather") icon = thermoIcon(s.latest.temperature);
+        else icon = stationarySensorIcon;
 
-        // letzte sinnvolle Werte bestimmen
         const tempDepth = firstNonZero(s.latest.temperaturesByDepth);
         const moistDepth = firstNonZero(s.latest.moistureByDepth);
         const waterDepth = firstNonZero(s.latest.waterColumnByDepth);
@@ -338,12 +533,7 @@ export default function WeatherMap({
 
         const position: [number, number] = [baseLat, baseLng];
 
-        const measureTypes: MeasureType[] = [
-          "temp",
-          "moisture",
-          "water",
-          "tension",
-        ];
+        const measureTypes: MeasureType[] = ["temp", "moisture", "water", "tension"];
 
         const valueMap: Record<MeasureType, number | null> = {
           temp,
@@ -366,26 +556,22 @@ export default function WeatherMap({
           tension: "pF",
         };
 
-        // Offsets im Kreis / Kreuz um den Sensor
         const offsets: [number, number][] = [
-          [0, 0.00022], // oben
-          [0.00022, 0], // rechts
-          [0, -0.00022], // unten
-          [-0.00022, 0], // links
+          [0, 0.00022],
+          [0.00022, 0],
+          [0, -0.00022],
+          [-0.00022, 0],
         ];
 
         return (
           <Fragment key={s.id}>
-            {/* Hauptsensor-Marker */}
             <Marker
               position={position}
               icon={icon}
               eventHandlers={{
                 click: () => {
                   if (s.sensorType === "plant") {
-                    setExpandedSensorId((prev) =>
-                      prev === s.id ? null : s.id
-                    );
+                    setExpandedSensorId((prev) => (prev === s.id ? null : s.id));
                   } else {
                     setExpandedSensorId(null);
                   }
@@ -411,33 +597,12 @@ export default function WeatherMap({
                   📏 Wassersäule: {water != null ? `${water} dm` : "–"}
                   <br />
                   🧪 Saugspannung: {tension != null ? `${tension} pF` : "–"}
-                  <br />
-                  {s.latest.time && (
-                    <span>
-                      Zeit:{" "}
-                      {new Date(s.latest.time).toLocaleString("de-DE", {
-                        timeZone: "Europe/Berlin",
-                      })}
-                    </span>
-                  )}
                 </div>
               </Tooltip>
 
               <Popup>
-                <div
-                  style={{
-                    lineHeight: 1.4,
-                    maxHeight: 300,
-                    overflow: "auto",
-                  }}
-                >
-                  <strong>
-                    {s.sensorType === "plant"
-                      ? "Boden-/Pflanzensensor"
-                      : s.sensorType === "weather"
-                      ? "Wetter-/Temperatursensor"
-                      : "Sensor"}
-                  </strong>
+                <div style={{ lineHeight: 1.4, maxHeight: 300, overflow: "auto" }}>
+                  <strong>Boden-/Pflanzensensor</strong>
                   <br />
                   Koordinaten: {s.lat.toFixed(5)}, {s.lng.toFixed(5)}
                   <br />
@@ -446,60 +611,30 @@ export default function WeatherMap({
                   <br />
                   🌡 Temp (gesamt): {temp != null ? `${temp} °C` : "–"}
                   <br />
-                  💧 Feuchte (gesamt):{" "}
-                  {moisture != null ? `${moisture} %` : "–"}
+                  💧 Feuchte (gesamt): {moisture != null ? `${moisture} %` : "–"}
                   <br />
-                  📏 Wassersäule (gesamt):{" "}
-                  {water != null ? `${water} dm` : "–"}
+                  📏 Wassersäule (gesamt): {water != null ? `${water} dm` : "–"}
                   <br />
-                  🧪 Saugspannung (gesamt):{" "}
-                  {tension != null ? `${tension} pF` : "–"}
+                  🧪 Saugspannung (gesamt): {tension != null ? `${tension} pF` : "–"}
                   <br />
                   <br />
-                  {renderDepthList(
-                    "Bodentemperatur je Tiefe",
-                    s.latest.temperaturesByDepth,
-                    "°C"
-                  )}
-                  {renderDepthList(
-                    "Bodenfeuchte je Tiefe",
-                    s.latest.moistureByDepth,
-                    "%"
-                  )}
-                  {renderDepthList(
-                    "Boden-Wassersäule je Tiefe",
-                    s.latest.waterColumnByDepth,
-                    "dm"
-                  )}
-                  {renderDepthList(
-                    "Saugspannung je Tiefe",
-                    s.latest.tensionByDepth,
-                    "pF"
-                  )}
-                  {s.latest.time && (
-                    <>
-                      Zeit:{" "}
-                      {new Date(s.latest.time).toLocaleString("de-DE", {
-                        timeZone: "Europe/Berlin",
-                      })}
-                    </>
-                  )}
+                  {renderDepthList("Bodentemperatur je Tiefe", s.latest.temperaturesByDepth, "°C")}
+                  {renderDepthList("Bodenfeuchte je Tiefe", s.latest.moistureByDepth, "%")}
+                  {renderDepthList("Boden-Wassersäule je Tiefe", s.latest.waterColumnByDepth, "dm")}
+                  {renderDepthList("Saugspannung je Tiefe", s.latest.tensionByDepth, "pF")}
                 </div>
               </Popup>
             </Marker>
 
-            {/* Zusätzliche 4 Mess-Icons nur wenn dieser Sensor expanded ist */}
             {s.sensorType === "plant" &&
               expandedSensorId === s.id &&
               measureTypes.map((type, idx) => {
                 const [dLat, dLng] = offsets[idx];
-                const pos: [number, number] = [
-                  baseLat + dLat,
-                  baseLng + dLng,
-                ];
+                const pos: [number, number] = [baseLat + dLat, baseLng + dLng];
                 const v = valueMap[type];
                 const icon = measureIcon(type, v);
-                const label = labelMap[type];
+
+                const cfg = MINI_METRIC_CONFIG[type];
                 const unit = unitMap[type];
 
                 const depthArray =
@@ -511,37 +646,29 @@ export default function WeatherMap({
                     ? s.latest.waterColumnByDepth
                     : s.latest.tensionByDepth;
 
+                // ✅ Daten für Mini-Chart: letzte 10 Messungen
+                const miniData = prepareLast10ForMetric(s, type);
+
                 return (
-                  <Marker
-                    key={`${s.id}-${type}`}
-                    position={pos}
-                    icon={icon}
-                  >
+                  <Marker key={`${s.id}-${type}`} position={pos} icon={icon}>
                     <Tooltip direction="top" offset={[0, -8]} sticky>
-                      <div style={{ minWidth: 190 }}>
-                        <strong>{label}</strong>
-                        <br />
-                        {s.district ? `Bezirk: ${s.district}` : "Bezirk: –"}
-                        <br />
-                        Letzter Wert:{" "}
-                        {v != null ? `${v} ${unit}` : "–"}
-                        <br />
-                        {s.latest.time && (
-                          <span>
-                            Zeit:{" "}
-                            {new Date(
-                              s.latest.time
-                            ).toLocaleString("de-DE", {
-                              timeZone: "Europe/Berlin",
-                            })}
-                          </span>
-                        )}
+                      <div style={{ minWidth: 280 }}>
+                        <div style={{ display: "flex", justifyContent: "space-between", gap: 12 }}>
+                          <strong>{cfg.label}</strong>
+                          <span style={{ opacity: 0.8 }}>{cfg.unit}</span>
+                        </div>
+
+                        <div style={{ marginTop: 4 }}>
+                          Letzter Wert: {v != null ? `${v} ${unit}` : "–"}
+                        </div>
+
+                        {/* ✅ Chart im Sidebar-Design (Recharts BarChart) */}
+                        <div style={{ marginTop: 8 }}>
+                          <MiniHoverMetricChart data={miniData} color={cfg.color} />
+                        </div>
+
                         <hr />
-                        {renderDepthList(
-                          `${label} je Tiefe`,
-                          depthArray,
-                          unit
-                        )}
+                        {renderDepthList(`${cfg.label} je Tiefe`, depthArray, unit)}
                       </div>
                     </Tooltip>
                   </Marker>

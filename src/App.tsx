@@ -3,54 +3,19 @@ import type { FeatureCollection, Geometry } from "geojson";
 
 import "./index.css";
 
-import WeatherMap from "./WeatherMap";
-import Sidebar from "./Sidebar";
+import WeatherMap from "./components/map/WeatherMap";
+import Sidebar from "./components/sidebar/Sidebar";
 
-import {
-  fetchWeatherStations,
-  fetchSensorsWithDistricts,
-  fetchWeatherReportFromApi,
-  type SensorMarker,
-  type SensorReading,
-} from "./solidApi";
-
+import { fetchWeatherStations, fetchSensorsWithDistricts, fetchWeatherReportFromApi } from "./solidApi";
+import type { SensorMarker, SensorReading } from "./types/sensor";
 import type { WeatherStationModel } from "./types/weatherStationModel";
-import {
-  generateLocalWeatherStationsFromGeoData,
-  type BezirkProps,
-} from "./scripts/generate-local-weather.browser";
+import type { BezirkProps } from "./types/geo";
 
-const BASE_URL = import.meta.env.BASE_URL;
+import { GEOJSON_URL, ICON_GESUNDES_TAL, LOGO_KFW, LOGO_BMWSB } from "./config/assets";
+import { POD_WEATHER_URLS } from "./config/podWeatherUrls";
 
-const GEOJSON_URL = `${BASE_URL}wuppertal_bezirke.geojson`;
-
-const ICON_GESUNDES_TAL = `${BASE_URL}assets/images/Icon_GesundesTal.png`;
-const LOGO_KFW = `${BASE_URL}assets/images/KFW.svg`;
-const LOGO_BMWSB = `${BASE_URL}assets/images/BMWSB.png`;
-
-const POD_WEATHER_URLS = [
-  "https://tmdt-solid-community-server.de/gesundestal/public/sensor_0628ce98-ad6e-4380-a771-5f5a1900af8a.json",
-  "https://tmdt-solid-community-server.de/gesundestal/public/sensor_0febd747-f3e5-4211-909e-0fcb114468f5.json",
-  "https://tmdt-solid-community-server.de/gesundestal/public/sensor_17757d3f-0ad5-4146-bbbf-5352587ee403.json",
-  "https://tmdt-solid-community-server.de/gesundestal/public/sensor_1ee34332-5e84-4c29-9fe7-0a91d1307b10.json",
-  "https://tmdt-solid-community-server.de/gesundestal/public/sensor_36ca0cd6-d04f-4b1a-a8cf-484a335b108e.json",
-  "https://tmdt-solid-community-server.de/gesundestal/public/sensor_60d3c1f6-6a18-439c-900b-a34aac5d56ea.json",
-  "https://tmdt-solid-community-server.de/gesundestal/public/sensor_61c5c898-769a-4224-90bd-c40fbe7bcc10.json",
-  "https://tmdt-solid-community-server.de/gesundestal/public/sensor_6bbb7350-11bf-404a-b220-bc6f3ce2f7d5.json",
-  "https://tmdt-solid-community-server.de/gesundestal/public/sensor_6d824639-7500-4497-9b53-9177539d63fd.json",
-  "https://tmdt-solid-community-server.de/gesundestal/public/sensor_7faf036c-3809-4d24-b170-9aae602a2892.json",
-  "https://tmdt-solid-community-server.de/gesundestal/public/sensor_96f843f5-f650-46cd-afb9-fcce9088f179.json",
-  "https://tmdt-solid-community-server.de/gesundestal/public/sensor_9d340037-207c-4273-8484-f86030a50fa1.json",
-  "https://tmdt-solid-community-server.de/gesundestal/public/sensor_9e29c8ce-72b0-429d-bc7b-6045e7dc06c3.json",
-  "https://tmdt-solid-community-server.de/gesundestal/public/sensor_a4e0b41f-50a2-4542-9ef7-784a6351553b.json",
-  "https://tmdt-solid-community-server.de/gesundestal/public/sensor_b18930b1-4124-4c33-96ce-5de01aa28655.json",
-  "https://tmdt-solid-community-server.de/gesundestal/public/sensor_b95d43ba-1b33-49ee-8b5a-db680f20c2fa.json",
-  "https://tmdt-solid-community-server.de/gesundestal/public/sensor_b9f85181-3f91-4ad9-93ec-063b1ba94137.json",
-  "https://tmdt-solid-community-server.de/gesundestal/public/sensor_cb08995f-3bc1-4279-b2c9-9344c1aae504.json",
-  "https://tmdt-solid-community-server.de/gesundestal/public/sensor_da29251a-36f6-4b9a-8525-bdf938ab4ba3.json",
-  "https://tmdt-solid-community-server.de/gesundestal/public/sensor_f7870253-b6c4-4526-8141-891fb65f9fcb.json",
-  "https://tmdt-solid-community-server.de/gesundestal/public/sensor_fb9d111a-6657-4ec8-8b50-335bf402fdce.json",
-];
+import { loadGeoJson } from "./services/geo/geoJsonService";
+import { generateLocalWeatherStations } from "./services/weatherStations/weatherStationService";
 
 export default function App() {
   const [geoData, setGeoData] =
@@ -83,8 +48,10 @@ export default function App() {
 
     (async () => {
       try {
-        const geo = await fetch(GEOJSON_URL).then((r) => r.json());
-        if (isMounted) setGeoData(geo);
+        const geo = await loadGeoJson(GEOJSON_URL);
+        if (isMounted) {
+          setGeoData(geo);
+        }
       } catch (e) {
         console.error("GeoJSON load error:", e);
       }
@@ -102,7 +69,7 @@ export default function App() {
     setLocalError(null);
 
     try {
-      const models = await generateLocalWeatherStationsFromGeoData(geoData);
+      const models = await generateLocalWeatherStations(geoData);
       setLocalWeatherStations(models);
       setLocalLastGenerated(new Date());
     } catch (e: any) {
@@ -115,6 +82,7 @@ export default function App() {
 
   useEffect(() => {
     if (!geoData) return;
+
     let isMounted = true;
 
     async function loadData() {
@@ -151,7 +119,9 @@ export default function App() {
     };
   }, [geoData]);
 
-  if (!geoData) return <div>Lade GeoJSON…</div>;
+  if (!geoData) {
+    return <div>Lade GeoJSON…</div>;
+  }
 
   return (
     <div className="app-root">
@@ -185,17 +155,9 @@ export default function App() {
 
           <div className="logo-box">
             <div className="logo-row">
-              <img
-                src={ICON_GESUNDES_TAL}
-                alt="Gesundes Tal"
-                className="logo-small"
-              />
+              <img src={ICON_GESUNDES_TAL} alt="Gesundes Tal" className="logo-small" />
               <img src={LOGO_KFW} alt="KfW" className="logo-mid" />
-              <img
-                src={LOGO_BMWSB}
-                alt="BMWSB"
-                className="logo-wide"
-              />
+              <img src={LOGO_BMWSB} alt="BMWSB" className="logo-wide" />
             </div>
           </div>
         </div>

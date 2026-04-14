@@ -2,7 +2,7 @@
 import * as turf from "@turf/turf";
 import type { FeatureCollection, Geometry } from "geojson";
 import type { WeatherStationModel } from "../types/weatherStationModel";
-import { buildWeatherStationModelFromApi } from "../weatherStationSim";
+import { buildWeatherStationModelFromApi } from "../services/weatherStations/weatherStationSim";
 import { simulateSoundLevelDb } from "../soundSim";
 
 export type BezirkProps = { BEZIRK: string; NAME: string; FLAECHE: number };

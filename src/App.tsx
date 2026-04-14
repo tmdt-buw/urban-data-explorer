@@ -6,16 +6,30 @@ import "./index.css";
 import WeatherMap from "./components/map/WeatherMap";
 import Sidebar from "./components/sidebar/Sidebar";
 
-import { fetchWeatherStations, fetchSensorsWithDistricts, fetchWeatherReportFromApi } from "./solidApi";
+import {
+  fetchWeatherStations,
+  fetchSensorsWithDistricts,
+  fetchWeatherReportFromApi,
+} from "./solidApi";
+
 import type { SensorMarker, SensorReading } from "./types/sensor";
 import type { WeatherStationModel } from "./types/weatherStationModel";
 import type { BezirkProps } from "./types/geo";
 
-import { GEOJSON_URL, ICON_GESUNDES_TAL, LOGO_KFW, LOGO_BMWSB } from "./config/assets";
+import {
+  GEOJSON_URL,
+  ICON_GESUNDES_TAL,
+  LOGO_KFW,
+  LOGO_BMWSB,
+} from "./config/assets";
 import { POD_WEATHER_URLS } from "./config/podWeatherUrls";
+import { CATALOG_WEATHER_STATIONS } from "./config/catalogWeatherStations";
 
 import { loadGeoJson } from "./services/geo/geoJsonService";
-import { generateLocalWeatherStations } from "./services/weatherStations/weatherStationService";
+import {
+  generateLocalWeatherStations,
+  loadSingleCatalogWeatherStationFromFile,
+} from "./services/weatherStations/weatherStationService";
 
 export default function App() {
   const [geoData, setGeoData] =
@@ -80,6 +94,40 @@ export default function App() {
     }
   }
 
+  async function handleLoadCatalogWeatherStation() {
+    setLocalLoading(true);
+    setLocalError(null);
+
+    try {
+      const cfg = CATALOG_WEATHER_STATIONS[0];
+      if (!cfg) {
+        throw new Error("Keine Catalog-Wetterstation konfiguriert.");
+      }
+
+      const station = await loadSingleCatalogWeatherStationFromFile({
+        path: cfg.path,
+        stationId: cfg.stationId,
+        name: cfg.name,
+        lat: cfg.lat,
+        lon: cfg.lon,
+      });
+
+      setLocalWeatherStations((prev) => {
+        const filtered = prev.filter(
+          (s) => s.station.stationId !== station.station.stationId
+        );
+        return [...filtered, station];
+      });
+
+      setLocalLastGenerated(new Date());
+    } catch (e: any) {
+      console.error(e);
+      setLocalError(e?.message ?? "Fehler beim Laden der Catalog-Wetterstation.");
+    } finally {
+      setLocalLoading(false);
+    }
+  }
+
   useEffect(() => {
     if (!geoData) return;
 
@@ -134,6 +182,7 @@ export default function App() {
           showLocalWeatherStations={showLocalWeatherStations}
           onToggleLocalWeatherStations={() => setShowLocalWeatherStations((v) => !v)}
           onGenerateLocalWeather={handleGenerateLocalWeather}
+          onLoadCatalogWeatherStation={handleLoadCatalogWeatherStation}
           localLoading={localLoading}
           localError={localError}
           localLastGenerated={localLastGenerated}
@@ -155,7 +204,11 @@ export default function App() {
 
           <div className="logo-box">
             <div className="logo-row">
-              <img src={ICON_GESUNDES_TAL} alt="Gesundes Tal" className="logo-small" />
+              <img
+                src={ICON_GESUNDES_TAL}
+                alt="Gesundes Tal"
+                className="logo-small"
+              />
               <img src={LOGO_KFW} alt="KfW" className="logo-mid" />
               <img src={LOGO_BMWSB} alt="BMWSB" className="logo-wide" />
             </div>

@@ -16,6 +16,8 @@ export type SidebarProps = {
   onToggleLocalWeatherStations: () => void;
 
   onGenerateLocalWeather: () => void;
+  onLoadCatalogWeatherStation: () => void;
+
   localLoading: boolean;
   localError: string | null;
   localLastGenerated: Date | null;
@@ -30,6 +32,7 @@ export default function Sidebar({
   showLocalWeatherStations,
   onToggleLocalWeatherStations,
   onGenerateLocalWeather,
+  onLoadCatalogWeatherStation,
   localLoading,
   localError,
   localLastGenerated,
@@ -48,6 +51,7 @@ export default function Sidebar({
         showLocalWeatherStations={showLocalWeatherStations}
         onToggleLocalWeatherStations={onToggleLocalWeatherStations}
         onGenerateLocalWeather={onGenerateLocalWeather}
+        onLoadCatalogWeatherStation={onLoadCatalogWeatherStation}
         localLoading={localLoading}
         localError={localError}
         localLastGenerated={localLastGenerated}

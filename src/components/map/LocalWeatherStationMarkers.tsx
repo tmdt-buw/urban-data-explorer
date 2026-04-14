@@ -1,6 +1,6 @@
 import { Marker, Popup, Tooltip } from "react-leaflet";
 import type { WeatherStationModel } from "../../types/weatherStationModel";
-import { localWeatherIcon } from "./mapUtils";
+import { localWeatherIcon, catalogWeatherIcon } from "./mapUtils";
 
 type LocalWeatherStationMarkersProps = {
   stations: WeatherStationModel[];
@@ -34,15 +34,26 @@ export default function LocalWeatherStationMarkers({
           timeZone: "Europe/Berlin",
         });
 
+        const isCatalogStation =
+          observation.model?.name === "semantic-data-catalog-json";
+
+        const markerIcon = isCatalogStation
+          ? catalogWeatherIcon()
+          : localWeatherIcon(observation.source, observation.qualityFlag);
+
+        const stationLabel = isCatalogStation
+          ? "Catalog-Wetterstation"
+          : "Lokale Wetterstation";
+
         return (
           <Marker
             key={`local-${station.stationId}`}
             position={[lat, lon]}
-            icon={localWeatherIcon(observation.source, observation.qualityFlag)}
+            icon={markerIcon}
           >
             <Tooltip direction="top" offset={[0, -8]} sticky>
               <div style={{ minWidth: 240 }}>
-                <strong>Lokale Wetterstation</strong>
+                <strong>{stationLabel}</strong>
                 <br />
                 {station.name}
                 <br />
@@ -70,7 +81,7 @@ export default function LocalWeatherStationMarkers({
 
             <Popup>
               <div style={{ lineHeight: 1.4 }}>
-                <strong>Lokale Wetterstation</strong>
+                <strong>{stationLabel}</strong>
                 <br />
                 ID: {station.stationId}
                 <br />

@@ -153,6 +153,15 @@ export function localWeatherIcon(source: "SIM" | "REAL", quality: string) {
   });
 }
 
+export function catalogWeatherIcon() {
+  return L.icon({
+    iconUrl: `${import.meta.env.BASE_URL}catalog-sensor.png`,
+    iconSize: [34, 34],
+    iconAnchor: [17, 30],
+    popupAnchor: [0, -28],
+  });
+}
+
 export function firstNonZero(values: number[]): number | null {
   const v = values.find((x) => typeof x === "number" && x !== 0);
   return typeof v === "number" ? v : null;

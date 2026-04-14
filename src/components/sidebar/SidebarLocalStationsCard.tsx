@@ -1,7 +1,10 @@
 type SidebarLocalStationsCardProps = {
   showLocalWeatherStations: boolean;
   onToggleLocalWeatherStations: () => void;
+
   onGenerateLocalWeather: () => void;
+  onLoadCatalogWeatherStation: () => void;
+
   localLoading: boolean;
   localError: string | null;
   localLastGenerated: Date | null;
@@ -12,6 +15,7 @@ export default function SidebarLocalStationsCard({
   showLocalWeatherStations,
   onToggleLocalWeatherStations,
   onGenerateLocalWeather,
+  onLoadCatalogWeatherStation,
   localLoading,
   localError,
   localLastGenerated,
@@ -46,6 +50,16 @@ export default function SidebarLocalStationsCard({
           {localLoading ? "Berechne lokale Wetterwerte…" : "Start: Lokale Wetterwerte berechnen"}
         </button>
 
+        <button
+          type="button"
+          className="sidebar-btn"
+          onClick={onLoadCatalogWeatherStation}
+          disabled={localLoading}
+          style={{ marginTop: 10 }}
+        >
+          {localLoading ? "Lade Catalog-Wetterstation…" : "Catalog-Wetterstation laden"}
+        </button>
+
         <div className="sidebar-meta-row">
           <span className="sidebar-meta-label">Lokale Stationen</span>
           <span className="sidebar-meta-value">
@@ -55,7 +69,7 @@ export default function SidebarLocalStationsCard({
 
         {localGeneratedTime && (
           <div className="sidebar-meta-row">
-            <span className="sidebar-meta-label">Zuletzt berechnet</span>
+            <span className="sidebar-meta-label">Zuletzt geladen</span>
             <span className="sidebar-meta-value">{localGeneratedTime}</span>
           </div>
         )}
@@ -67,7 +81,7 @@ export default function SidebarLocalStationsCard({
         )}
 
         <div className="sidebar-btn-subtext">
-          Tipp: Klick erneut, um aktualisierte Werte zu laden.
+          Du kannst lokale Simulationswerte berechnen oder zusätzlich Catalog-Wetterstationen laden.
         </div>
       </div>
     </div>

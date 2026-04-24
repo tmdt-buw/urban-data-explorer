@@ -1,3 +1,4 @@
+//weatherMap.tsx
 import { MapContainer, TileLayer } from "react-leaflet";
 import type { FeatureCollection, Geometry } from "geojson";
 import type { LatLngBoundsExpression } from "leaflet";

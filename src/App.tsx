@@ -28,7 +28,7 @@ import { CATALOG_WEATHER_STATIONS } from "./config/catalogWeatherStations";
 import { loadGeoJson } from "./services/geo/geoJsonService";
 import {
   generateLocalWeatherStations,
-  loadSingleCatalogWeatherStationFromFile,
+  loadCatalogWeatherStationsFromFiles,
 } from "./services/weatherStations/weatherStationService";
 
 export default function App() {
@@ -94,39 +94,62 @@ export default function App() {
     }
   }
 
-  async function handleLoadCatalogWeatherStation() {
-    setLocalLoading(true);
-    setLocalError(null);
+  async function refreshCatalogWeatherStations(showLoading = false) {
+    if (showLoading) {
+      setLocalLoading(true);
+    }
 
     try {
-      const cfg = CATALOG_WEATHER_STATIONS[0];
-      if (!cfg) {
-        throw new Error("Keine Catalog-Wetterstation konfiguriert.");
-      }
-
-      const station = await loadSingleCatalogWeatherStationFromFile({
-        path: cfg.path,
-        stationId: cfg.stationId,
-        name: cfg.name,
-        lat: cfg.lat,
-        lon: cfg.lon,
-      });
+      const stations = await loadCatalogWeatherStationsFromFiles();
 
       setLocalWeatherStations((prev) => {
-        const filtered = prev.filter(
-          (s) => s.station.stationId !== station.station.stationId
+        const nonCatalogStations = prev.filter(
+          (station) =>
+            !CATALOG_WEATHER_STATIONS.some(
+              (cfg) => cfg.stationId === station.station.stationId
+            )
         );
-        return [...filtered, station];
+
+        return [...nonCatalogStations, ...stations];
       });
 
       setLocalLastGenerated(new Date());
+      setLocalError(null);
     } catch (e: any) {
       console.error(e);
-      setLocalError(e?.message ?? "Fehler beim Laden der Catalog-Wetterstation.");
+      setLocalError(
+        e?.message ?? "Fehler beim Aktualisieren der Catalog-Wetterstationen."
+      );
     } finally {
-      setLocalLoading(false);
+      if (showLoading) {
+        setLocalLoading(false);
+      }
     }
   }
+
+  async function handleLoadCatalogWeatherStation() {
+    await refreshCatalogWeatherStations(true);
+  }
+
+  useEffect(() => {
+    let cancelled = false;
+
+    async function pollCatalogStations() {
+      if (cancelled) return;
+      await refreshCatalogWeatherStations(false);
+    }
+
+    pollCatalogStations();
+
+    const intervalId = window.setInterval(() => {
+      pollCatalogStations();
+    }, 60_000);
+
+    return () => {
+      cancelled = true;
+      window.clearInterval(intervalId);
+    };
+  }, []);
 
   useEffect(() => {
     if (!geoData) return;

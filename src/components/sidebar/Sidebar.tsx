@@ -1,3 +1,4 @@
+//sidebar.tsx
 import type { SensorReading } from "../../types/sensor";
 import DistrictChart from "../../DistrictChart";
 

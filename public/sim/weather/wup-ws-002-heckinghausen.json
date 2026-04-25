@@ -1,0 +1,102 @@
+{
+  "station": {
+    "stationId": "wup-ws-002-heckinghausen",
+    "name": "Wetterstation Heckinghausen",
+    "location": {
+      "lat": 51.26131125246726,
+      "lon": 7.216132719637382
+    },
+    "status": "active"
+  },
+  "channels": [
+    {
+      "channelId": "wup-ws-002-heckinghausen-temp",
+      "phenomenon": "air_temperature",
+      "unit": "°C",
+      "samplingIntervalSec": 60,
+      "validRange": {
+        "min": -30,
+        "max": 45
+      }
+    },
+    {
+      "channelId": "wup-ws-002-heckinghausen-rh",
+      "phenomenon": "relative_humidity",
+      "unit": "%RH",
+      "samplingIntervalSec": 60,
+      "validRange": {
+        "min": 0,
+        "max": 100
+      }
+    },
+    {
+      "channelId": "wup-ws-002-heckinghausen-press",
+      "phenomenon": "air_pressure",
+      "unit": "hPa",
+      "samplingIntervalSec": 60,
+      "validRange": {
+        "min": 850,
+        "max": 1050
+      }
+    },
+    {
+      "channelId": "wup-ws-002-heckinghausen-wind",
+      "phenomenon": "wind_speed",
+      "unit": "km/h",
+      "samplingIntervalSec": 60,
+      "validRange": {
+        "min": 0,
+        "max": 200
+      }
+    },
+    {
+      "channelId": "wup-ws-002-heckinghausen-no2",
+      "phenomenon": "nitrogen_dioxide",
+      "unit": "µg/m³",
+      "samplingIntervalSec": 60,
+      "validRange": {
+        "min": 0,
+        "max": 1000
+      }
+    },
+    {
+      "channelId": "wup-ws-002-heckinghausen-eaqi",
+      "phenomenon": "european_aqi",
+      "unit": "AQI",
+      "samplingIntervalSec": 60,
+      "validRange": {
+        "min": 0,
+        "max": 500
+      }
+    },
+    {
+      "channelId": "wup-ws-002-heckinghausen-usaqi",
+      "phenomenon": "us_aqi",
+      "unit": "AQI",
+      "samplingIntervalSec": 60,
+      "validRange": {
+        "min": 0,
+        "max": 500
+      }
+    }
+  ],
+  "observation": {
+    "stationId": "wup-ws-002-heckinghausen",
+    "timestamp": "2026-02-10T16:30:00.000Z",
+    "values": {
+      "air_temperature": 6.25,
+      "relative_humidity": 89,
+      "air_pressure": 991.6,
+      "wind_speed_10m": 17,
+      "nitrogen_dioxide": 10.5,
+      "european_aqi": 22,
+      "us_aqi": 45
+    },
+    "qualityFlag": "OK",
+    "source": "REAL",
+    "model": {
+      "name": "open-meteo-current+air-quality",
+      "version": "1.1"
+    }
+  }
+}

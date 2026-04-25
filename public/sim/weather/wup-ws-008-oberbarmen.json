@@ -1,0 +1,102 @@
+{
+  "station": {
+    "stationId": "wup-ws-008-oberbarmen",
+    "name": "Wetterstation Oberbarmen",
+    "location": {
+      "lat": 51.294746443867226,
+      "lon": 7.232918271997481
+    },
+    "status": "active"
+  },
+  "channels": [
+    {
+      "channelId": "wup-ws-008-oberbarmen-temp",
+      "phenomenon": "air_temperature",
+      "unit": "°C",
+      "samplingIntervalSec": 60,
+      "validRange": {
+        "min": -30,
+        "max": 45
+      }
+    },
+    {
+      "channelId": "wup-ws-008-oberbarmen-rh",
+      "phenomenon": "relative_humidity",
+      "unit": "%RH",
+      "samplingIntervalSec": 60,
+      "validRange": {
+        "min": 0,
+        "max": 100
+      }
+    },
+    {
+      "channelId": "wup-ws-008-oberbarmen-press",
+      "phenomenon": "air_pressure",
+      "unit": "hPa",
+      "samplingIntervalSec": 60,
+      "validRange": {
+        "min": 850,
+        "max": 1050
+      }
+    },
+    {
+      "channelId": "wup-ws-008-oberbarmen-wind",
+      "phenomenon": "wind_speed",
+      "unit": "km/h",
+      "samplingIntervalSec": 60,
+      "validRange": {
+        "min": 0,
+        "max": 200
+      }
+    },
+    {
+      "channelId": "wup-ws-008-oberbarmen-no2",
+      "phenomenon": "nitrogen_dioxide",
+      "unit": "µg/m³",
+      "samplingIntervalSec": 60,
+      "validRange": {
+        "min": 0,
+        "max": 1000
+      }
+    },
+    {
+      "channelId": "wup-ws-008-oberbarmen-eaqi",
+      "phenomenon": "european_aqi",
+      "unit": "AQI",
+      "samplingIntervalSec": 60,
+      "validRange": {
+        "min": 0,
+        "max": 500
+      }
+    },
+    {
+      "channelId": "wup-ws-008-oberbarmen-usaqi",
+      "phenomenon": "us_aqi",
+      "unit": "AQI",
+      "samplingIntervalSec": 60,
+      "validRange": {
+        "min": 0,
+        "max": 500
+      }
+    }
+  ],
+  "observation": {
+    "stationId": "wup-ws-008-oberbarmen",
+    "timestamp": "2026-02-10T16:30:00.000Z",
+    "values": {
+      "air_temperature": 6.52,
+      "relative_humidity": 85.2,
+      "air_pressure": 991.1,
+      "wind_speed_10m": 18.4,
+      "nitrogen_dioxide": 10.5,
+      "european_aqi": 22,
+      "us_aqi": 45
+    },
+    "qualityFlag": "OK",
+    "source": "REAL",
+    "model": {
+      "name": "open-meteo-current+air-quality",
+      "version": "1.1"
+    }
+  }
+}

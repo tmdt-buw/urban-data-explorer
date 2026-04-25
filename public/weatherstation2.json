@@ -1,0 +1,26 @@
+{"profile": "Garden weather station",
+ "resource_path": "public/weatherstation2.json",
+  "updated_at": "2026-04-14T08:58:14.932971+00:00",
+   "entries": [{"captured_at": "2026-04-14T08:58:14.931106+00:00",
+    "measurements":
+     {"temperature": {"entity_id": "sensor.lumi_lumi_sensor_ht_agl02_temperature_2", 
+     "state": "11.32", 
+     "attributes":
+      {"state_class": "measurement", 
+      "unit_of_measurement": "\u00b0C", 
+      "device_class": "temperature", 
+      "friendly_name": "Garden Weather Temperature"},
+       "last_changed": "2026-04-14T08:49:08.346340+00:00",
+        "last_updated": "2026-04-14T08:49:08.346340+00:00"},
+         "humidity": {"entity_id": "sensor.lumi_lumi_sensor_ht_agl02_humidity_2", 
+         "state": "72.8", "attributes": {"state_class": "measurement", 
+         "unit_of_measurement": "%", "device_class": "humidity",
+          "friendly_name": "Garden Weather Humidity"}, 
+          "last_changed": "2026-04-14T08:54:02.849938+00:00", 
+          "last_updated": "2026-04-14T08:54:02.849938+00:00"}, 
+          "air_pressure": {"entity_id": "sensor.lumi_lumi_sensor_ht_agl02_pressure_2", 
+          "state": "992", "attributes":
+           {"state_class": "measurement", "unit_of_measurement": "hPa",
+            "device_class": "pressure", "friendly_name": "Garden Weather Pressure"},
+             "last_changed": "2026-04-14T07:09:51.313048+00:00", 
+      "last_updated": "2026-04-14T07:09:51.313048+00:00"}}}]}

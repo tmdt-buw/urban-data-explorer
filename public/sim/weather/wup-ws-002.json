@@ -1,0 +1,59 @@
+{
+  "station": {
+    "stationId": "wup-ws-002",
+    "name": "Wetterstation Elberfeld",
+    "location": {
+      "lat": 51.256,
+      "lon": 7.149,
+      "altM": 200
+    },
+    "status": "active"
+  },
+  "channels": [
+    {
+      "channelId": "wup-ws-002-temp",
+      "phenomenon": "air_temperature",
+      "unit": "°C",
+      "samplingIntervalSec": 60,
+      "validRange": {
+        "min": -30,
+        "max": 45
+      }
+    },
+    {
+      "channelId": "wup-ws-002-rh",
+      "phenomenon": "relative_humidity",
+      "unit": "%RH",
+      "samplingIntervalSec": 60,
+      "validRange": {
+        "min": 0,
+        "max": 100
+      }
+    },
+    {
+      "channelId": "wup-ws-002-press",
+      "phenomenon": "air_pressure",
+      "unit": "hPa",
+      "samplingIntervalSec": 60,
+      "validRange": {
+        "min": 850,
+        "max": 1050
+      }
+    }
+  ],
+  "observation": {
+    "stationId": "wup-ws-002",
+    "timestamp": "2026-01-19T11:30:00.000Z",
+    "values": {
+      "air_temperature": 2.41,
+      "relative_humidity": 79.3,
+      "air_pressure": 1019.4
+    },
+    "qualityFlag": "OK",
+    "source": "REAL",
+    "model": {
+      "name": "open-meteo-current",
+      "version": "1.0"
+    }
+  }
+}

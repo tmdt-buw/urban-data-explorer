@@ -1,0 +1,218 @@
+import { Fragment, useState } from "react";
+import { Marker, Popup, Tooltip } from "react-leaflet";
+import L from "leaflet";
+
+import type { SensorMarker } from "../../types/sensor";
+import MiniHoverMetricChart from "./MiniHoverMetricChart";
+import {
+  firstNonZero,
+  measureIcon,
+  MINI_METRIC_CONFIG,
+  renderDepthList,
+  stationarySensorIcon,
+  thermoIcon,
+  type MeasureType,
+} from "./mapUtils";
+
+type SolidSensorMarkersProps = {
+  sensors: SensorMarker[];
+};
+
+export default function SolidSensorMarkers({ sensors }: SolidSensorMarkersProps) {
+  const [expandedSensorId, setExpandedSensorId] = useState<string | null>(null);
+
+  const markerCount: Record<string, number> = {};
+
+  return (
+    <>
+      {sensors.map((s) => {
+        const baseKey = `${s.lat.toFixed(5)}-${s.lng.toFixed(5)}`;
+        const count = markerCount[baseKey] ?? 0;
+        markerCount[baseKey] = count + 1;
+
+        const baseLat = s.lat + count * 0.00015;
+        const baseLng = s.lng + count * 0.00015;
+
+        let icon: L.Icon<L.IconOptions> | L.DivIcon;
+        if (s.sensorType === "plant") icon = stationarySensorIcon;
+        else if (s.sensorType === "weather") icon = thermoIcon(s.latest.temperature);
+        else icon = stationarySensorIcon;
+
+        const tempDepth = firstNonZero(s.latest.temperaturesByDepth);
+        const moistDepth = firstNonZero(s.latest.moistureByDepth);
+        const waterDepth = firstNonZero(s.latest.waterColumnByDepth);
+        const tensionDepth = firstNonZero(s.latest.tensionByDepth);
+
+        const temp = tempDepth ?? s.latest.temperature ?? null;
+        const moisture = moistDepth ?? s.latest.humidity ?? null;
+        const water = waterDepth ?? null;
+        const tension = tensionDepth ?? null;
+
+        const position: [number, number] = [baseLat, baseLng];
+
+        const measureTypes: MeasureType[] = ["temp", "moisture", "water", "tension"];
+
+        const valueMap: Record<MeasureType, number | null> = {
+          temp,
+          moisture,
+          water,
+          tension,
+        };
+
+        const unitMap: Record<MeasureType, string> = {
+          temp: "°C",
+          moisture: "%",
+          water: "dm",
+          tension: "pF",
+        };
+
+        const offsets: [number, number][] = [
+          [0, 0.00022],
+          [0.00022, 0],
+          [0, -0.00022],
+          [-0.00022, 0],
+        ];
+
+        return (
+          <Fragment key={s.id}>
+            <Marker
+              position={position}
+              icon={icon}
+              eventHandlers={{
+                click: () => {
+                  if (s.sensorType === "plant") {
+                    setExpandedSensorId((prev) => (prev === s.id ? null : s.id));
+                  } else {
+                    setExpandedSensorId(null);
+                  }
+                },
+              }}
+            >
+              <Tooltip direction="top" offset={[0, -8]} sticky>
+                <div style={{ minWidth: 200 }}>
+                  <strong>
+                    {s.sensorType === "plant"
+                      ? "Boden-/Pflanzensensor"
+                      : s.sensorType === "weather"
+                      ? "Wetter-/Temperatursensor"
+                      : "Sensor"}
+                  </strong>
+                  <br />
+                  {s.district ? `Bezirk: ${s.district}` : "Bezirk: –"}
+                  <br />
+                  🌡 Temp: {temp != null ? `${temp} °C` : "–"}
+                  <br />
+                  💧 Feuchte: {moisture != null ? `${moisture} %` : "–"}
+                  <br />
+                  📏 Wassersäule: {water != null ? `${water} dm` : "–"}
+                  <br />
+                  🧪 Saugspannung: {tension != null ? `${tension} pF` : "–"}
+                </div>
+              </Tooltip>
+
+              <Popup>
+                <div style={{ lineHeight: 1.4, maxHeight: 300, overflow: "auto" }}>
+                  <strong>Boden-/Pflanzensensor</strong>
+                  <br />
+                  Koordinaten: {s.lat.toFixed(5)}, {s.lng.toFixed(5)}
+                  <br />
+                  Bezirk: {s.district ?? "–"}
+                  <br />
+                  <br />
+                  🌡 Temp (gesamt): {temp != null ? `${temp} °C` : "–"}
+                  <br />
+                  💧 Feuchte (gesamt): {moisture != null ? `${moisture} %` : "–"}
+                  <br />
+                  📏 Wassersäule (gesamt): {water != null ? `${water} dm` : "–"}
+                  <br />
+                  🧪 Saugspannung (gesamt): {tension != null ? `${tension} pF` : "–"}
+                  <br />
+                  <br />
+                  {renderDepthList("Bodentemperatur je Tiefe", s.latest.temperaturesByDepth, "°C")}
+                  {renderDepthList("Bodenfeuchte je Tiefe", s.latest.moistureByDepth, "%")}
+                  {renderDepthList("Boden-Wassersäule je Tiefe", s.latest.waterColumnByDepth, "dm")}
+                  {renderDepthList("Saugspannung je Tiefe", s.latest.tensionByDepth, "pF")}
+                </div>
+              </Popup>
+            </Marker>
+
+            {s.sensorType === "plant" &&
+              expandedSensorId === s.id &&
+              measureTypes.map((type, idx) => {
+                const [dLat, dLng] = offsets[idx];
+                const pos: [number, number] = [baseLat + dLat, baseLng + dLng];
+                const v = valueMap[type];
+                const icon = measureIcon(type, v);
+
+                const cfg = MINI_METRIC_CONFIG[type];
+                const unit = unitMap[type];
+
+                const depthArray =
+                  type === "temp"
+                    ? s.latest.temperaturesByDepth
+                    : type === "moisture"
+                    ? s.latest.moistureByDepth
+                    : type === "water"
+                    ? s.latest.waterColumnByDepth
+                    : s.latest.tensionByDepth;
+
+                const miniData = (s.history ?? [])
+                  .filter((d) => d.time && !isNaN(new Date(d.time).getTime()))
+                  .slice(-10)
+                  .map((r) => {
+                    let value = 0;
+
+                    if (type === "temp") {
+                      const d = firstNonZero(r.temperaturesByDepth);
+                      value = d ?? r.temperature ?? 0;
+                    } else if (type === "moisture") {
+                      const d = firstNonZero(r.moistureByDepth);
+                      value = d ?? r.humidity ?? 0;
+                    } else if (type === "water") {
+                      const d = firstNonZero(r.waterColumnByDepth);
+                      value = d ?? 0;
+                    } else {
+                      const d = firstNonZero(r.tensionByDepth);
+                      value = d ?? 0;
+                    }
+
+                    const time = new Date(r.time).toLocaleDateString("de-DE", {
+                      day: "2-digit",
+                      month: "2-digit",
+                      timeZone: "Europe/Berlin",
+                    });
+
+                    return { time, value };
+                  })
+                  .filter((x) => Number.isFinite(x.value) && x.value !== 0);
+
+                return (
+                  <Marker key={`${s.id}-${type}`} position={pos} icon={icon}>
+                    <Tooltip direction="top" offset={[0, -8]} sticky>
+                      <div style={{ minWidth: 280 }}>
+                        <div style={{ display: "flex", justifyContent: "space-between", gap: 12 }}>
+                          <strong>{cfg.label}</strong>
+                          <span style={{ opacity: 0.8 }}>{cfg.unit}</span>
+                        </div>
+
+                        <div style={{ marginTop: 4 }}>
+                          Letzter Wert: {v != null ? `${v} ${unit}` : "–"}
+                        </div>
+
+                        <div style={{ marginTop: 8 }}>
+                          <MiniHoverMetricChart data={miniData} color={cfg.color} />
+                        </div>
+
+                        <hr />
+                        {renderDepthList(`${cfg.label} je Tiefe`, depthArray, unit)}
+                      </div>
+                    </Tooltip>
+                  </Marker>
+                );
+              })}
+          </Fragment>
+        );
+      })}
+    </>
+  );
+}

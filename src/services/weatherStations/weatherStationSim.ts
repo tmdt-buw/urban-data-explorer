@@ -1,5 +1,5 @@
 // src/weatherStationSim.ts
-import type { WeatherStationModel } from "./types/weatherStationModel";
+import type { WeatherStationModel } from "../../types/weatherStationModel";
 
 type OpenMeteoWeatherResponse = {
   current: {

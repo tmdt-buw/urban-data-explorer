@@ -60,7 +60,7 @@ export default function SolidSensorMarkers({ sensors }: SolidSensorMarkersProps)
         };
 
         const unitMap: Record<MeasureType, string> = {
-          temp: "°C",
+          temp: "\u00b0C",
           moisture: "%",
           water: "dm",
           tension: "pF",
@@ -92,46 +92,46 @@ export default function SolidSensorMarkers({ sensors }: SolidSensorMarkersProps)
                 <div style={{ minWidth: 200 }}>
                   <strong>
                     {s.sensorType === "plant"
-                      ? "Boden-/Pflanzensensor"
+                      ? "Soil / plant sensor"
                       : s.sensorType === "weather"
-                      ? "Wetter-/Temperatursensor"
+                      ? "Weather / temperature sensor"
                       : "Sensor"}
                   </strong>
                   <br />
-                  {s.district ? `Bezirk: ${s.district}` : "Bezirk: –"}
+                  {s.district ? `District: ${s.district}` : "District: -"}
                   <br />
-                  🌡 Temp: {temp != null ? `${temp} °C` : "–"}
+                  Temp: {temp != null ? `${temp} \u00b0C` : "-"}
                   <br />
-                  💧 Feuchte: {moisture != null ? `${moisture} %` : "–"}
+                  Moisture: {moisture != null ? `${moisture} %` : "-"}
                   <br />
-                  📏 Wassersäule: {water != null ? `${water} dm` : "–"}
+                  Water column: {water != null ? `${water} dm` : "-"}
                   <br />
-                  🧪 Saugspannung: {tension != null ? `${tension} pF` : "–"}
+                  Soil suction: {tension != null ? `${tension} pF` : "-"}
                 </div>
               </Tooltip>
 
               <Popup>
                 <div style={{ lineHeight: 1.4, maxHeight: 300, overflow: "auto" }}>
-                  <strong>Boden-/Pflanzensensor</strong>
+                  <strong>Soil / plant sensor</strong>
                   <br />
-                  Koordinaten: {s.lat.toFixed(5)}, {s.lng.toFixed(5)}
+                  Coordinates: {s.lat.toFixed(5)}, {s.lng.toFixed(5)}
                   <br />
-                  Bezirk: {s.district ?? "–"}
-                  <br />
-                  <br />
-                  🌡 Temp (gesamt): {temp != null ? `${temp} °C` : "–"}
-                  <br />
-                  💧 Feuchte (gesamt): {moisture != null ? `${moisture} %` : "–"}
-                  <br />
-                  📏 Wassersäule (gesamt): {water != null ? `${water} dm` : "–"}
-                  <br />
-                  🧪 Saugspannung (gesamt): {tension != null ? `${tension} pF` : "–"}
+                  District: {s.district ?? "-"}
                   <br />
                   <br />
-                  {renderDepthList("Bodentemperatur je Tiefe", s.latest.temperaturesByDepth, "°C")}
-                  {renderDepthList("Bodenfeuchte je Tiefe", s.latest.moistureByDepth, "%")}
-                  {renderDepthList("Boden-Wassersäule je Tiefe", s.latest.waterColumnByDepth, "dm")}
-                  {renderDepthList("Saugspannung je Tiefe", s.latest.tensionByDepth, "pF")}
+                  Temp total: {temp != null ? `${temp} \u00b0C` : "-"}
+                  <br />
+                  Moisture total: {moisture != null ? `${moisture} %` : "-"}
+                  <br />
+                  Water column total: {water != null ? `${water} dm` : "-"}
+                  <br />
+                  Soil suction total: {tension != null ? `${tension} pF` : "-"}
+                  <br />
+                  <br />
+                  {renderDepthList("Soil temperature by depth", s.latest.temperaturesByDepth, "\u00b0C")}
+                  {renderDepthList("Soil moisture by depth", s.latest.moistureByDepth, "%")}
+                  {renderDepthList("Soil water column by depth", s.latest.waterColumnByDepth, "dm")}
+                  {renderDepthList("Soil suction by depth", s.latest.tensionByDepth, "pF")}
                 </div>
               </Popup>
             </Marker>
@@ -176,7 +176,7 @@ export default function SolidSensorMarkers({ sensors }: SolidSensorMarkersProps)
                       value = d ?? 0;
                     }
 
-                    const time = new Date(r.time).toLocaleDateString("de-DE", {
+                    const time = new Date(r.time).toLocaleDateString("en-GB", {
                       day: "2-digit",
                       month: "2-digit",
                       timeZone: "Europe/Berlin",
@@ -196,7 +196,7 @@ export default function SolidSensorMarkers({ sensors }: SolidSensorMarkersProps)
                         </div>
 
                         <div style={{ marginTop: 4 }}>
-                          Letzter Wert: {v != null ? `${v} ${unit}` : "–"}
+                          Latest value: {v != null ? `${v} ${unit}` : "-"}
                         </div>
 
                         <div style={{ marginTop: 8 }}>
@@ -204,7 +204,7 @@ export default function SolidSensorMarkers({ sensors }: SolidSensorMarkersProps)
                         </div>
 
                         <hr />
-                        {renderDepthList(`${cfg.label} je Tiefe`, depthArray, unit)}
+                        {renderDepthList(`${cfg.label} by depth`, depthArray, unit)}
                       </div>
                     </Tooltip>
                   </Marker>

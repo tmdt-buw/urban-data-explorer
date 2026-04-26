@@ -1,7 +1,7 @@
-{
+﻿{
   "station": {
     "stationId": "wup-ws-003",
-    "name": "Wetterstation Barmen",
+    "name": "Weather station Barmen",
     "location": {
       "lat": 51.273,
       "lon": 7.205,
@@ -13,7 +13,7 @@
     {
       "channelId": "wup-ws-003-temp",
       "phenomenon": "air_temperature",
-      "unit": "°C",
+      "unit": "Â°C",
       "samplingIntervalSec": 60,
       "validRange": {
         "min": -30,

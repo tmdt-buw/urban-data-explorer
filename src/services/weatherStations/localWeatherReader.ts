@@ -1,5 +1,5 @@
 // src/localWeatherReader.ts
-import type { WeatherStationModel } from "./types/weatherStationModel";
+import type { WeatherStationModel } from "../../types/weatherStationModel";
 
 type IndexFile = { files: string[] };
 

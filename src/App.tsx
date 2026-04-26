@@ -16,12 +16,7 @@ import type { SensorMarker, SensorReading } from "./types/sensor";
 import type { WeatherStationModel } from "./types/weatherStationModel";
 import type { BezirkProps } from "./types/geo";
 
-import {
-  GEOJSON_URL,
-  ICON_GESUNDES_TAL,
-  LOGO_KFW,
-  LOGO_BMWSB,
-} from "./config/assets";
+import { GEOJSON_URL } from "./config/assets";
 import { POD_WEATHER_URLS } from "./config/podWeatherUrls";
 import { CATALOG_WEATHER_STATIONS } from "./config/catalogWeatherStations";
 
@@ -46,13 +41,10 @@ export default function App() {
   >({});
 
   const [sensors, setSensors] = useState<SensorMarker[]>([]);
-  const [selectedDistrict, setSelectedDistrict] = useState<string | null>(null);
-  const [chartData, setChartData] = useState<SensorReading[]>([]);
   const [weatherReport, setWeatherReport] = useState<SensorReading | null>(null);
   const [lastUpdated, setLastUpdated] = useState<Date | null>(null);
 
   const [localWeatherStations, setLocalWeatherStations] = useState<WeatherStationModel[]>([]);
-  const [showLocalWeatherStations, setShowLocalWeatherStations] = useState(true);
   const [localLoading, setLocalLoading] = useState(false);
   const [localError, setLocalError] = useState<string | null>(null);
   const [localLastGenerated, setLocalLastGenerated] = useState<Date | null>(null);
@@ -84,14 +76,23 @@ export default function App() {
 
     try {
       const models = await generateLocalWeatherStations(geoData);
-      setLocalWeatherStations(models);
+      setLocalWeatherStations((prev) => [
+        ...prev.filter((station) => station.observation.source !== "SIM"),
+        ...models,
+      ]);
       setLocalLastGenerated(new Date());
     } catch (e: any) {
       console.error(e);
-      setLocalError(e?.message ?? "Fehler beim Generieren der lokalen Wetterwerte.");
+      setLocalError(e?.message ?? "Error while generating local weather values.");
     } finally {
       setLocalLoading(false);
     }
+  }
+
+  function handleRemoveSimulatedWeather() {
+    setLocalWeatherStations((prev) =>
+      prev.filter((station) => station.observation.source !== "SIM")
+    );
   }
 
   async function refreshCatalogWeatherStations(showLoading = false) {
@@ -118,17 +119,13 @@ export default function App() {
     } catch (e: any) {
       console.error(e);
       setLocalError(
-        e?.message ?? "Fehler beim Aktualisieren der Catalog-Wetterstationen."
+        e?.message ?? "Error while updating catalog weather stations."
       );
     } finally {
       if (showLoading) {
         setLocalLoading(false);
       }
     }
-  }
-
-  async function handleLoadCatalogWeatherStation() {
-    await refreshCatalogWeatherStations(true);
   }
 
   useEffect(() => {
@@ -177,7 +174,7 @@ export default function App() {
           }
         }
       } catch (err) {
-        console.error("Fehler beim Laden:", err);
+        console.error("Error while loading:", err);
       }
     }
 
@@ -191,25 +188,23 @@ export default function App() {
   }, [geoData]);
 
   if (!geoData) {
-    return <div>Lade GeoJSON…</div>;
+    return <div>Loading GeoJSON...</div>;
   }
 
   return (
     <div className="app-root">
       <div className="app-layout">
         <Sidebar
-          selectedDistrict={selectedDistrict}
-          chartData={chartData}
           weatherReport={weatherReport}
           lastUpdated={lastUpdated}
-          showLocalWeatherStations={showLocalWeatherStations}
-          onToggleLocalWeatherStations={() => setShowLocalWeatherStations((v) => !v)}
           onGenerateLocalWeather={handleGenerateLocalWeather}
-          onLoadCatalogWeatherStation={handleLoadCatalogWeatherStation}
+          onRemoveSimulatedWeather={handleRemoveSimulatedWeather}
           localLoading={localLoading}
+          hasSimulatedWeatherStations={localWeatherStations.some(
+            (station) => station.observation.source === "SIM"
+          )}
           localError={localError}
           localLastGenerated={localLastGenerated}
-          localCount={localWeatherStations.length}
         />
 
         <div className="app-map-container">
@@ -218,24 +213,7 @@ export default function App() {
             temps={temps}
             sensors={sensors}
             localWeatherStations={localWeatherStations}
-            showLocalWeatherStations={showLocalWeatherStations}
-            onDistrictSelect={(name, history) => {
-              setSelectedDistrict(name);
-              setChartData(history);
-            }}
           />
-
-          <div className="logo-box">
-            <div className="logo-row">
-              <img
-                src={ICON_GESUNDES_TAL}
-                alt="Gesundes Tal"
-                className="logo-small"
-              />
-              <img src={LOGO_KFW} alt="KfW" className="logo-mid" />
-              <img src={LOGO_BMWSB} alt="BMWSB" className="logo-wide" />
-            </div>
-          </div>
         </div>
       </div>
     </div>

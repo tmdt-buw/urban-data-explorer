@@ -1,9 +1,8 @@
-/* =========================================
-   Globale Basis-Styles
-   ========================================= */
+@import url("https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&display=swap");
 
+/* Globale Basis-Styles */
 :root {
-  font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  font-family: "Manrope", "Segoe UI", system-ui, -apple-system, Arial, sans-serif;
   color: #111827;
 }
 
@@ -45,12 +44,18 @@ body,
   max-width: 100%;
   background: #f9fafb;
   border-right: 1px solid #e5e7eb;
-  padding: 16px 16px 12px 16px;
+  padding: 12px 14px 8px;
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 10px;
   box-sizing: border-box;
   overflow-y: auto;
+  scrollbar-width: none;
+}
+
+.app-sidebar::-webkit-scrollbar {
+  width: 0;
+  height: 0;
 }
 
 /* generische Card in der Sidebar */
@@ -74,10 +79,29 @@ body,
   gap: 2px;
 }
 
+.sidebar-header-main {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
 .sidebar-app-name {
   font-size: 15px;
   font-weight: 700;
   letter-spacing: 0.02em;
+}
+
+.sidebar-version {
+  flex: 0 0 auto;
+  color: #475569;
+  font-size: 0.82rem;
+  font-weight: 800;
+  line-height: 1;
+  padding: 6px 10px;
+  border-radius: 999px;
+  background: #eef2ff;
+  border: 1px solid #dbeafe;
 }
 
 .sidebar-app-subtitle {
@@ -112,23 +136,41 @@ body,
   border: 1px solid #bbf7d0;
 }
 
-/* Wetterblock in der Sidebar */
-.sidebar-weather-main {
-  display: flex;
-  justify-content: space-between;
-  align-items: flex-end;
-  margin-bottom: 8px;
+/* Weather block in the sidebar */
+.weather-value-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin-bottom: 10px;
 }
 
-.sidebar-weather-temp {
-  font-size: 26px;
+.weather-value {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  padding: 8px;
+  border: 1px solid #e5e7eb;
+  border-radius: 10px;
+  background: #f9fafb;
+  font-size: 13px;
   font-weight: 700;
+  color: #111827;
+  white-space: nowrap;
 }
 
-.sidebar-weather-meta {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
+.weather-value-icon {
+  width: 16px;
+  height: 16px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: #2563eb;
+}
+
+.weather-value-icon svg {
+  width: 14px;
+  height: 14px;
 }
 
 /* Meta-Zeilen */
@@ -201,7 +243,7 @@ body,
 }
 
 .sidebar-spacer {
-  flex: 1;
+  display: none;
 }
 
 /* =========================================
@@ -297,7 +339,7 @@ body,
 }
 
 /* =========================================
-   Sidebar Buttons (NEU – schöner Button)
+   Sidebar buttons
    ========================================= */
 
 .sidebar-actions {
@@ -366,69 +408,70 @@ body,
 }
 
 /* =========================================
-   LOGO BOX RECHTS OBEN (über der Karte)
-   ========================================= */
-
-.logo-box {
-  position: absolute;
-  top: 16px;
-  right: 40px;
-  background: #fff;
-  border-radius: 10px;
-  padding: 6px 14px 10px 14px;
-  box-shadow: 0 1px 6px rgba(0, 0, 0, 0.25);
-  z-index: 1300;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 4px;
-}
-
-.logo-title {
-  font-size: 11px;
-  color: #444;
-  line-height: 1;
-}
-
-.logo-row {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-}
-
-.logo-small {
-  width: 46px;
-  height: auto;
-}
-
-.logo-mid {
-  width: 62px;
-  height: auto;
-}
-
-.logo-wide {
-  width: 125px;
-  height: auto;
-}
-
-/* =========================================
    LEAFLET LEGEND
    ========================================= */
 
-.leaflet-bottom.leaflet-right .info.legend {
-  margin-right: 40px !important;
-  margin-bottom: 40px !important;
+.leaflet-top.leaflet-right .info.legend {
+  margin-right: 24px !important;
+  margin-top: 24px !important;
 }
 
 .info.legend {
   background: white;
-  padding: 10px 12px;
+  padding: 8px 10px;
   border-radius: 6px;
   box-shadow: 0 1px 6px rgba(0, 0, 0, 0.3);
-  font: 13px/16px Arial, sans-serif;
+  font: 13px/16px "Manrope", "Segoe UI", system-ui, -apple-system, Arial, sans-serif;
   color: #333;
   line-height: 18px;
   width: 210px;
+  max-height: calc(100vh - 72px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  pointer-events: auto;
+  touch-action: pan-y;
+  scrollbar-width: none;
+}
+
+.info.legend::-webkit-scrollbar {
+  width: 0;
+  height: 0;
+}
+
+.visualization-control-wrapper {
+  margin-left: 12px !important;
+  margin-bottom: 24px !important;
+}
+
+.visualization-control {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px;
+  border: 1px solid #dbeafe;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.94);
+  box-shadow: 0 8px 18px rgba(15, 23, 42, 0.14);
+  font-family: "Manrope", "Segoe UI", system-ui, -apple-system, Arial, sans-serif;
+}
+
+.visualization-control label {
+  color: #475569;
+  font-size: 12px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.visualization-control select {
+  min-width: 180px;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  background: #ffffff;
+  color: #111827;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  padding: 5px 8px;
 }
 
 /* Header mit Collapse-Button */
@@ -491,6 +534,15 @@ body,
   margin-right: 6px;
   border: 2px solid white;
   box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.3);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: #ffffff;
+}
+
+.legend-marker svg {
+  width: 8px;
+  height: 8px;
 }
 
 .legend-plant {
@@ -515,6 +567,100 @@ body,
   justify-content: center;
   font-size: 14px;
   margin-right: 6px;
+  color: #475569;
+}
+
+.legend-measure-icon svg {
+  width: 13px;
+  height: 13px;
+}
+
+.district-hover-tooltip {
+  max-width: none;
+}
+
+.district-hover {
+  width: 282px;
+  max-height: min(72vh, 720px);
+  overflow-y: auto;
+  scrollbar-width: none;
+  color: #111827;
+  font-family: "Manrope", "Segoe UI", system-ui, -apple-system, Arial, sans-serif;
+}
+
+.district-hover::-webkit-scrollbar {
+  width: 0;
+  height: 0;
+}
+
+.district-hover-title {
+  font-size: 14px;
+  font-weight: 800;
+  margin-bottom: 8px;
+}
+
+.district-hover-section-title {
+  margin: 10px 0 5px;
+  padding-top: 6px;
+  border-top: 1px solid #e5e7eb;
+  color: #374151;
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.district-hover-values {
+  display: grid;
+  gap: 4px;
+}
+
+.district-hover-value {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 12px;
+}
+
+.district-hover-value span {
+  color: #4b5563;
+}
+
+.district-hover-value strong {
+  color: #111827;
+  white-space: nowrap;
+}
+
+.district-hover-chart {
+  margin-top: 7px;
+}
+
+.district-hover-chart-label {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 2px;
+  color: #374151;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.district-hover-chart-svg {
+  width: 100%;
+  height: 78px;
+  display: block;
+  border: 1px solid #e5e7eb;
+  border-radius: 8px;
+  background: #f9fafb;
+}
+
+.district-hover-axis {
+  fill: #64748b;
+  font-size: 8px;
+  font-weight: 700;
+}
+
+.district-hover-empty {
+  color: #6b7280;
+  font-size: 12px;
 }
 
 /* =========================================
@@ -539,6 +685,26 @@ body,
   box-shadow: 0 0 0 2px rgba(0, 0, 0, 0.25);
 }
 
-.local-weather-icon {
+.measure-div-icon .measure-dot svg {
+  width: 12px;
+  height: 12px;
+}
+
+.fa-map-marker-icon {
   filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.25));
+}
+
+.fa-map-marker {
+  border-radius: 9999px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 2px solid #ffffff;
+  box-shadow: 0 0 0 2px rgba(0, 0, 0, 0.25);
+  color: #ffffff;
+}
+
+.fa-map-marker svg {
+  width: 58%;
+  height: 58%;
 }

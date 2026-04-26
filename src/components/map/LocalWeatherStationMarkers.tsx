@@ -4,15 +4,11 @@ import { localWeatherIcon, catalogWeatherIcon } from "./mapUtils";
 
 type LocalWeatherStationMarkersProps = {
   stations: WeatherStationModel[];
-  visible: boolean;
 };
 
 export default function LocalWeatherStationMarkers({
   stations,
-  visible,
 }: LocalWeatherStationMarkersProps) {
-  if (!visible) return null;
-
   return (
     <>
       {stations.map((ws) => {
@@ -23,14 +19,7 @@ export default function LocalWeatherStationMarkers({
         const rh = observation.values.relative_humidity;
         const p = observation.values.air_pressure;
 
-        const wind = observation.values.wind_speed_10m;
-        const no2 = observation.values.nitrogen_dioxide;
-        const eaqi = observation.values.european_aqi;
-        const usaqi = observation.values.us_aqi;
-        const uv = observation.values.uv_index;
-        const sound = observation.values.sound_level_db;
-
-        const ts = new Date(observation.timestamp).toLocaleString("de-DE", {
+        const ts = new Date(observation.timestamp).toLocaleString("en-GB", {
           timeZone: "Europe/Berlin",
         });
 
@@ -41,9 +30,7 @@ export default function LocalWeatherStationMarkers({
           ? catalogWeatherIcon()
           : localWeatherIcon(observation.source, observation.qualityFlag);
 
-        const stationLabel = isCatalogStation
-          ? "Catalog-Wetterstation"
-          : "Lokale Wetterstation";
+        const stationLabel = "Weather station";
 
         return (
           <Marker
@@ -55,27 +42,13 @@ export default function LocalWeatherStationMarkers({
               <div style={{ minWidth: 240 }}>
                 <strong>{stationLabel}</strong>
                 <br />
-                {station.name}
+                Air temperature: {t.toFixed(1)} &deg;C
                 <br />
-                🌡 {t.toFixed(1)} °C
+                Humidity: {rh.toFixed(0)} %RH
                 <br />
-                💧 {rh.toFixed(0)} %RH
+                Air pressure: {p.toFixed(1)} hPa
                 <br />
-                🧭 {p.toFixed(1)} hPa
-                <br />
-                💨 Wind: {wind != null ? `${wind.toFixed(1)} km/h` : "–"}
-                <br />
-                ☀️ UV: {uv != null ? uv.toFixed(1) : "–"}
-                <br />
-                🔊 Lärm: {sound != null ? `${sound.toFixed(1)} dB(A)` : "–"}
-                <br />
-                🏭 NO₂: {no2 != null ? `${Number(no2).toFixed(1)} µg/m³` : "–"}
-                <br />
-                🌫️ EU AQI: {eaqi != null ? `${eaqi}` : "–"}
-                <br />
-                🇺🇸 US AQI: {usaqi != null ? `${usaqi}` : "–"}
-                <br />
-                <span style={{ opacity: 0.8 }}>Zeit: {ts}</span>
+                <span style={{ opacity: 0.8 }}>Time: {ts}</span>
               </div>
             </Tooltip>
 
@@ -85,26 +58,12 @@ export default function LocalWeatherStationMarkers({
                 <br />
                 ID: {station.stationId}
                 <br />
-                Name: {station.name}
                 <br />
+                Air temperature: {t.toFixed(1)} &deg;C
                 <br />
-                🌡 Lufttemperatur: {t.toFixed(1)} °C
+                Humidity: {rh.toFixed(0)} %RH
                 <br />
-                💧 Luftfeuchte: {rh.toFixed(0)} %RH
-                <br />
-                🧭 Luftdruck: {p.toFixed(1)} hPa
-                <br />
-                💨 Wind (10m): {wind != null ? `${wind.toFixed(1)} km/h` : "–"}
-                <br />
-                ☀️ UV Index: {uv != null ? uv.toFixed(1) : "–"}
-                <br />
-                🔊 Lärm: {sound != null ? `${sound.toFixed(1)} dB(A)` : "–"}
-                <br />
-                🏭 NO₂: {no2 != null ? `${Number(no2).toFixed(1)} µg/m³` : "–"}
-                <br />
-                🌫️ EU AQI: {eaqi != null ? `${eaqi}` : "–"}
-                <br />
-                🇺🇸 US AQI: {usaqi != null ? `${usaqi}` : "–"}
+                Air pressure: {p.toFixed(1)} hPa
                 <br />
                 <br />
                 Quality: {observation.qualityFlag}
@@ -113,7 +72,7 @@ export default function LocalWeatherStationMarkers({
                 <br />
                 Model: {observation.model.name} ({observation.model.version})
                 <br />
-                Zeit: {ts}
+                Time: {ts}
               </div>
             </Popup>
           </Marker>

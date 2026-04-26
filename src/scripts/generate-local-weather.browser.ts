@@ -1,6 +1,6 @@
 // src/scripts/generate-local-weather.browser.ts
 import * as turf from "@turf/turf";
-import type { FeatureCollection, Geometry } from "geojson";
+import type { Feature, FeatureCollection, Geometry } from "geojson";
 import type { WeatherStationModel } from "../types/weatherStationModel";
 import { buildWeatherStationModelFromApi } from "../services/weatherStations/weatherStationSim";
 import { simulateSoundLevelDb } from "../soundSim";
@@ -44,7 +44,7 @@ function slugifyGerman(s: string) {
 }
 
 function getStationPoint(feature: GeoJSON.Feature): { lat: number; lon: number } {
-  const anyFeature = feature as unknown as turf.Feature<turf.Geometry, any>;
+  const anyFeature = feature as Feature<Geometry>;
   const p = turf.centerOfMass(anyFeature);
   const [lon, lat] = p.geometry.coordinates;
   return { lat, lon };
@@ -63,11 +63,11 @@ export async function generateLocalWeatherStationsFromGeoData(
     while (index < features.length) {
       const i = index++;
       const f = features[i];
-      const districtName = f.properties?.NAME ?? `Bezirk-${i + 1}`;
+      const districtName = f.properties?.NAME ?? `District-${i + 1}`;
 
       const slug = slugifyGerman(districtName);
       const stationId = `wup-ws-${String(i + 1).padStart(3, "0")}-${slug}`;
-      const stationName = `Wetterstation ${districtName}`;
+      const stationName = `Weather station ${districtName}`;
 
       const { lat, lon } = getStationPoint(f);
       const tempOffset = tempOffsetFromName(districtName);
@@ -118,8 +118,10 @@ export async function generateLocalWeatherStationsFromGeoData(
       // Da observation.source bei dir "REAL" ist: wir lassen es REAL, aber qualityFlag -> OK bleibt.
       // Alternativ: wenn du "mixed" willst, könntest du source="REAL" lassen und im model name erwähnen.
       ws.observation.timestamp = new Date().toISOString();
+      ws.observation.qualityFlag = "SIMULATED";
+      ws.observation.source = "SIM";
       ws.observation.model = {
-        name: "open-meteo-current+air-quality + district-variation + simulated-sound",
+        name: "simulated-weather-station",
         version: "1.0",
       };
 

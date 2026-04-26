@@ -1,7 +1,7 @@
-{
+﻿{
   "station": {
     "stationId": "wup-ws-001-uellendahl-katernberg",
-    "name": "Wetterstation Uellendahl-Katernberg",
+    "name": "Weather station Uellendahl-Katernberg",
     "location": {
       "lat": 51.28538500102634,
       "lon": 7.130958556996799
@@ -12,7 +12,7 @@
     {
       "channelId": "wup-ws-001-uellendahl-katernberg-temp",
       "phenomenon": "air_temperature",
-      "unit": "°C",
+      "unit": "Â°C",
       "samplingIntervalSec": 60,
       "validRange": {
         "min": -30,
@@ -52,7 +52,7 @@
     {
       "channelId": "wup-ws-001-uellendahl-katernberg-no2",
       "phenomenon": "nitrogen_dioxide",
-      "unit": "µg/m³",
+      "unit": "Âµg/mÂ³",
       "samplingIntervalSec": 60,
       "validRange": {
         "min": 0,

@@ -1,7 +1,7 @@
-{
+﻿{
   "station": {
     "stationId": "wup-ws-010-barmen",
-    "name": "Wetterstation Barmen",
+    "name": "Weather station Barmen",
     "location": {
       "lat": 51.26755438975048,
       "lon": 7.184858423581039
@@ -12,7 +12,7 @@
     {
       "channelId": "wup-ws-010-barmen-temp",
       "phenomenon": "air_temperature",
-      "unit": "°C",
+      "unit": "Â°C",
       "samplingIntervalSec": 60,
       "validRange": {
         "min": -30,
@@ -52,7 +52,7 @@
     {
       "channelId": "wup-ws-010-barmen-no2",
       "phenomenon": "nitrogen_dioxide",
-      "unit": "µg/m³",
+      "unit": "Âµg/mÂ³",
       "samplingIntervalSec": 60,
       "validRange": {
         "min": 0,

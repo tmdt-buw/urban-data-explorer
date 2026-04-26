@@ -1,7 +1,7 @@
 {
-  "name": "smart-city-environmental-monitoring",
+  "name": "environmental-monitoring",
   "private": true,
-  "version": "0.0.0",
+  "version": "0.3.1",
   "type": "module",
   "scripts": {
     "dev": "vite --host 0.0.0.0 --port 5173",
@@ -11,6 +11,8 @@
     "gen:weather": "tsx src/scripts/generate-local-weather.ts"
   },
   "dependencies": {
+    "@fortawesome/fontawesome-svg-core": "^7.2.0",
+    "@fortawesome/free-solid-svg-icons": "^7.2.0",
     "@inrupt/solid-client": "^2.1.2",
     "@inrupt/solid-client-authn-browser": "^3.1.0",
     "@turf/turf": "^7.2.0",

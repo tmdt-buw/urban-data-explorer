@@ -1,76 +1,47 @@
-//sidebar.tsx
 import type { SensorReading } from "../../types/sensor";
-import DistrictChart from "../../DistrictChart";
-
 import SidebarLocalStationsCard from "./SidebarLocalStationsCard";
 import SidebarWeatherCard from "./SidebarWeatherCard";
 import SidebarLastMeasurementCard from "./SidebarLastMeasurementCard";
-import SidebarSoilCard from "./SidebarSoilCard";
+import SidebarLastWeatherStationCard from "./SidebarLastWeatherStationCard";
 
 export type SidebarProps = {
-  selectedDistrict: string | null;
-  chartData: SensorReading[];
   weatherReport: SensorReading | null;
   lastUpdated: Date | null;
 
-  showLocalWeatherStations: boolean;
-  onToggleLocalWeatherStations: () => void;
-
   onGenerateLocalWeather: () => void;
-  onLoadCatalogWeatherStation: () => void;
+  onRemoveSimulatedWeather: () => void;
 
   localLoading: boolean;
+  hasSimulatedWeatherStations: boolean;
   localError: string | null;
   localLastGenerated: Date | null;
-  localCount: number;
 };
 
 export default function Sidebar({
-  selectedDistrict,
-  chartData,
   weatherReport,
   lastUpdated,
-  showLocalWeatherStations,
-  onToggleLocalWeatherStations,
   onGenerateLocalWeather,
-  onLoadCatalogWeatherStation,
+  onRemoveSimulatedWeather,
   localLoading,
+  hasSimulatedWeatherStations,
   localError,
   localLastGenerated,
-  localCount,
 }: SidebarProps) {
   return (
     <aside className="app-sidebar">
-      <div className="sidebar-card sidebar-header-card">
-        <div className="sidebar-header-title">
-          <span className="sidebar-app-name">Gesundes Tal</span>
-          <span className="sidebar-app-subtitle">Boden- &amp; Wettermonitoring Wuppertal</span>
-        </div>
-      </div>
+      <SidebarWeatherCard weatherReport={weatherReport} />
 
       <SidebarLocalStationsCard
-        showLocalWeatherStations={showLocalWeatherStations}
-        onToggleLocalWeatherStations={onToggleLocalWeatherStations}
         onGenerateLocalWeather={onGenerateLocalWeather}
-        onLoadCatalogWeatherStation={onLoadCatalogWeatherStation}
+        onRemoveSimulatedWeather={onRemoveSimulatedWeather}
         localLoading={localLoading}
+        hasSimulatedWeatherStations={hasSimulatedWeatherStations}
         localError={localError}
-        localLastGenerated={localLastGenerated}
-        localCount={localCount}
       />
-
-      <SidebarWeatherCard weatherReport={weatherReport} />
 
       <SidebarLastMeasurementCard lastUpdated={lastUpdated} />
 
-      <SidebarSoilCard
-        selectedDistrict={selectedDistrict}
-        chartData={chartData}
-      />
-
-      <div className="sidebar-card sidebar-chart-card">
-        <DistrictChart selectedDistrict={selectedDistrict} chartData={chartData} />
-      </div>
+      <SidebarLastWeatherStationCard lastUpdated={localLastGenerated} />
 
       <div className="sidebar-spacer" />
     </aside>

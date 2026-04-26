@@ -42,7 +42,7 @@ export async function fetchWeatherStations(
         }
       }
     } catch (err) {
-      console.error(`Fehler bei ${url}:`, err);
+      console.error(`Error for ${url}:`, err);
     }
   }
 
@@ -86,7 +86,7 @@ export async function fetchSensorsWithDistricts(
         sensorType,
       });
     } catch (e) {
-      console.error("fetchSensorsWithDistricts error für", url, e);
+      console.error("fetchSensorsWithDistricts error for", url, e);
     }
   }
 

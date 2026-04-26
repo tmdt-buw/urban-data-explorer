@@ -1,7 +1,7 @@
-{
+﻿{
   "station": {
     "stationId": "wup-ws-001",
-    "name": "Wetterstation Cronenberg",
+    "name": "Weather station Cronenberg",
     "location": {
       "lat": 51.24,
       "lon": 7.13,
@@ -13,7 +13,7 @@
     {
       "channelId": "wup-ws-001-temp",
       "phenomenon": "air_temperature",
-      "unit": "°C",
+      "unit": "Â°C",
       "samplingIntervalSec": 60,
       "validRange": {
         "min": -30,

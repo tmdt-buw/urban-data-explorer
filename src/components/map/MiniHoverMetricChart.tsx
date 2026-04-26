@@ -17,7 +17,7 @@ export default function MiniHoverMetricChart({
   color,
 }: MiniHoverMetricChartProps) {
   if (!data || data.length === 0) {
-    return <div style={{ fontSize: 11, opacity: 0.75 }}>Keine Messwerte.</div>;
+    return <div style={{ fontSize: 11, opacity: 0.75 }}>No measurements.</div>;
   }
 
   const width = 260;

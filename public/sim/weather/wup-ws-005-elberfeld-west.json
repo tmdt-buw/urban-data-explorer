@@ -1,7 +1,7 @@
-{
+﻿{
   "station": {
     "stationId": "wup-ws-005-elberfeld-west",
-    "name": "Wetterstation Elberfeld West",
+    "name": "Weather station Elberfeld West",
     "location": {
       "lat": 51.24754863627197,
       "lon": 7.1085924858808465
@@ -12,7 +12,7 @@
     {
       "channelId": "wup-ws-005-elberfeld-west-temp",
       "phenomenon": "air_temperature",
-      "unit": "°C",
+      "unit": "Â°C",
       "samplingIntervalSec": 60,
       "validRange": {
         "min": -30,
@@ -52,7 +52,7 @@
     {
       "channelId": "wup-ws-005-elberfeld-west-no2",
       "phenomenon": "nitrogen_dioxide",
-      "unit": "µg/m³",
+      "unit": "Âµg/mÂ³",
       "samplingIntervalSec": 60,
       "validRange": {
         "min": 0,

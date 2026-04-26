@@ -1,7 +1,7 @@
-{
+﻿{
   "station": {
     "stationId": "wup-ws-006-elberfeld",
-    "name": "Wetterstation Elberfeld",
+    "name": "Weather station Elberfeld",
     "location": {
       "lat": 51.247212582613614,
       "lon": 7.148593233217171
@@ -12,7 +12,7 @@
     {
       "channelId": "wup-ws-006-elberfeld-temp",
       "phenomenon": "air_temperature",
-      "unit": "°C",
+      "unit": "Â°C",
       "samplingIntervalSec": 60,
       "validRange": {
         "min": -30,
@@ -52,7 +52,7 @@
     {
       "channelId": "wup-ws-006-elberfeld-no2",
       "phenomenon": "nitrogen_dioxide",
-      "unit": "µg/m³",
+      "unit": "Âµg/mÂ³",
       "samplingIntervalSec": 60,
       "validRange": {
         "min": 0,

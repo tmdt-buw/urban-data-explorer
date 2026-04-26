@@ -1,4 +1,5 @@
 //weatherMap.tsx
+import { useState } from "react";
 import { MapContainer, TileLayer } from "react-leaflet";
 import type { FeatureCollection, Geometry } from "geojson";
 import type { LatLngBoundsExpression } from "leaflet";
@@ -12,6 +13,8 @@ import DistrictLayer from "./DistrictLayer";
 import LocalWeatherStationMarkers from "./LocalWeatherStationMarkers";
 import SolidSensorMarkers from "./SolidSensorMarkers";
 import Legend from "./Legend";
+import VisualizationControl from "./VisualizationControl";
+import type { VisualizationMetric } from "./visualization";
 
 import "leaflet/dist/leaflet.css";
 
@@ -31,8 +34,6 @@ export type WeatherMapProps = {
   >;
   sensors: SensorMarker[];
   localWeatherStations: WeatherStationModel[];
-  showLocalWeatherStations: boolean;
-  onDistrictSelect: (displayName: string, history: SensorReading[]) => void;
 };
 
 export default function WeatherMap({
@@ -40,9 +41,10 @@ export default function WeatherMap({
   temps,
   sensors,
   localWeatherStations,
-  showLocalWeatherStations,
-  onDistrictSelect,
 }: WeatherMapProps) {
+  const [visualizationMetric, setVisualizationMetric] =
+    useState<VisualizationMetric>("soilTemperature");
+
   return (
     <MapContainer style={{ height: "100%", width: "100%" }} scrollWheelZoom>
       <TileLayer
@@ -55,17 +57,23 @@ export default function WeatherMap({
       <DistrictLayer
         geoData={geoData}
         temps={temps}
-        onDistrictSelect={onDistrictSelect}
+        sensors={sensors}
+        localWeatherStations={localWeatherStations}
+        visualizationMetric={visualizationMetric}
       />
 
       <LocalWeatherStationMarkers
         stations={localWeatherStations}
-        visible={showLocalWeatherStations}
       />
 
       <SolidSensorMarkers sensors={sensors} />
 
-      <Legend />
+      <VisualizationControl
+        value={visualizationMetric}
+        onChange={setVisualizationMetric}
+      />
+
+      <Legend visualizationMetric={visualizationMetric} />
     </MapContainer>
   );
 }

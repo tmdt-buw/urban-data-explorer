@@ -23,7 +23,7 @@ type OpenMeteoAirQualityResponse = {
 let openMeteoCache: { t: number; value: SensorReading | null } | null = null;
 
 export async function fetchWeatherReportFromApi(
-  location: string
+  _location: string
 ): Promise<SensorReading | null> {
   const now = Date.now();
 
@@ -50,7 +50,7 @@ export async function fetchWeatherReportFromApi(
     const [wRes, aRes] = await Promise.all([fetch(weatherUrl), fetch(airUrl)]);
 
     if (!wRes.ok) {
-      console.error("Open-Meteo Weather HTTP-Fehler:", wRes.status, wRes.statusText);
+      console.error("Open-Meteo weather HTTP error:", wRes.status, wRes.statusText);
       openMeteoCache = { t: now, value: null };
       return null;
     }

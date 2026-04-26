@@ -367,10 +367,10 @@ async function main() {
 
   let idx = 1;
   for (const f of fc.features) {
-    const name = f.properties?.NAME ?? `Bezirk-${idx}`;
+    const name = f.properties?.NAME ?? `District-${idx}`;
     const slug = slugifyGerman(name);
     const stationId = `wup-ws-${String(idx).padStart(3, "0")}-${slug}`;
-    const stationName = `Wetterstation ${name}`;
+    const stationName = `Weather station ${name}`;
 
     const { lat, lon } = getStationPoint(f);
     const tempOffset = tempOffsetFromName(name);

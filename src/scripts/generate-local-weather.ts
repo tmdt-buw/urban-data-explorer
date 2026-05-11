@@ -353,7 +353,10 @@ function readGeoJson(): BezirkFC {
 }
 
 function getStationPoint(feature: BezirkFeature): { lat: number; lon: number } {
-  const anyFeature = feature as unknown as turf.Feature<turf.Geometry, any>;
+  const anyFeature = feature as unknown as turf.Feature<
+    turf.Geometry,
+    GeoJSON.GeoJsonProperties
+  >;
   const p = turf.centerOfMass(anyFeature);
   const [lon, lat] = p.geometry.coordinates;
   return { lat, lon };

@@ -81,9 +81,11 @@ export default function App() {
         ...models,
       ]);
       setLocalLastGenerated(new Date());
-    } catch (e: any) {
+    } catch (e: unknown) {
       console.error(e);
-      setLocalError(e?.message ?? "Error while generating local weather values.");
+      setLocalError(
+        e instanceof Error ? e.message : "Error while generating local weather values."
+      );
     } finally {
       setLocalLoading(false);
     }
@@ -116,10 +118,10 @@ export default function App() {
 
       setLocalLastGenerated(new Date());
       setLocalError(null);
-    } catch (e: any) {
+    } catch (e: unknown) {
       console.error(e);
       setLocalError(
-        e?.message ?? "Error while updating catalog weather stations."
+        e instanceof Error ? e.message : "Error while updating catalog weather stations."
       );
     } finally {
       if (showLoading) {
@@ -150,13 +152,14 @@ export default function App() {
 
   useEffect(() => {
     if (!geoData) return;
+    const loadedGeoData = geoData;
 
     let isMounted = true;
 
     async function loadData() {
       try {
-        const fullData = await fetchWeatherStations(POD_WEATHER_URLS, geoData);
-        const sensorMarkers = await fetchSensorsWithDistricts(POD_WEATHER_URLS, geoData);
+        const fullData = await fetchWeatherStations(POD_WEATHER_URLS, loadedGeoData);
+        const sensorMarkers = await fetchSensorsWithDistricts(POD_WEATHER_URLS, loadedGeoData);
         const wr = await fetchWeatherReportFromApi("Wuppertal, Germany");
 
         if (isMounted) {

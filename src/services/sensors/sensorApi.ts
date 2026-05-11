@@ -1,10 +1,18 @@
 import type { DistrictWeatherMapping, SensorMarker, SensorReading } from "../../types/sensor";
-import { normalizeName, findDistrictForCoordinates } from "./sensorGeo";
-import { detectSensorType, extractAllSensorValues } from "./sensorParser";
+import {
+  normalizeName,
+  findDistrictForCoordinates,
+  type DistrictGeoData,
+} from "./sensorGeo";
+import {
+  detectSensorType,
+  extractAllSensorValues,
+  extractSensorCoordinates,
+} from "./sensorParser";
 
 export async function fetchWeatherStations(
   fileUrl: string | string[],
-  geoData: any
+  geoData: DistrictGeoData
 ): Promise<DistrictWeatherMapping> {
   const urls = Array.isArray(fileUrl) ? fileUrl : [fileUrl];
   const mapping: DistrictWeatherMapping = {};
@@ -19,7 +27,10 @@ export async function fetchWeatherStations(
       if (sensorArray.length === 0) continue;
 
       const first = sensorArray[0];
-      const [lng, lat] = first.location.coordinates;
+      const coordinates = extractSensorCoordinates(first);
+      if (!coordinates) continue;
+
+      const { lat, lng } = coordinates;
       const foundDistrict = findDistrictForCoordinates(lat, lng, geoData);
 
       if (foundDistrict) {
@@ -51,7 +62,7 @@ export async function fetchWeatherStations(
 
 export async function fetchSensorsWithDistricts(
   fileUrl: string | string[],
-  geoData: any
+  geoData: DistrictGeoData
 ): Promise<SensorMarker[]> {
   const urls = Array.isArray(fileUrl) ? fileUrl : [fileUrl];
   const sensors: SensorMarker[] = [];
@@ -66,8 +77,10 @@ export async function fetchSensorsWithDistricts(
       if (sensorArray.length === 0) continue;
 
       const first = sensorArray[0];
-      const [lng, lat] = first.location?.coordinates ?? [null, null];
-      if (lat == null || lng == null) continue;
+      const coordinates = extractSensorCoordinates(first);
+      if (!coordinates) continue;
+
+      const { lat, lng } = coordinates;
 
       const foundDistrict = findDistrictForCoordinates(lat, lng, geoData);
       const history = extractAllSensorValues(sensorArray);

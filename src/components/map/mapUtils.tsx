@@ -150,7 +150,7 @@ export function renderDepthList(
 
 export function measureIcon(type: MeasureType, value?: number | null) {
   let bg = "#6b7280";
-  let icon = MINI_METRIC_CONFIG[type].icon;
+  const icon = MINI_METRIC_CONFIG[type].icon;
 
   switch (type) {
     case "temp":

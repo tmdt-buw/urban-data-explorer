@@ -7,9 +7,12 @@ export type VisualizationMetric =
   | "soilWaterColumn"
   | "soilSuction";
 
+export type VisualizationDataset = "weatherStations" | "soilSensors";
+
 export type VisualizationConfig = {
   key: VisualizationMetric;
   label: string;
+  dataset: VisualizationDataset;
   unit: string;
   color: string;
   grades: number[];
@@ -20,6 +23,7 @@ export const VISUALIZATION_CONFIGS: VisualizationConfig[] = [
   {
     key: "airTemperature",
     label: "Air temperature",
+    dataset: "weatherStations",
     unit: "&deg;C",
     color: "#f97316",
     grades: [0, 5, 10, 15, 20, 25, 30],
@@ -28,6 +32,7 @@ export const VISUALIZATION_CONFIGS: VisualizationConfig[] = [
   {
     key: "humidity",
     label: "Humidity",
+    dataset: "weatherStations",
     unit: "%",
     color: "#0ea5e9",
     grades: [0, 20, 40, 60, 80],
@@ -36,6 +41,7 @@ export const VISUALIZATION_CONFIGS: VisualizationConfig[] = [
   {
     key: "airPressure",
     label: "Air pressure",
+    dataset: "weatherStations",
     unit: "hPa",
     color: "#6366f1",
     grades: [980, 995, 1010, 1025, 1040],
@@ -44,6 +50,7 @@ export const VISUALIZATION_CONFIGS: VisualizationConfig[] = [
   {
     key: "soilTemperature",
     label: "Soil temperature",
+    dataset: "soilSensors",
     unit: "&deg;C",
     color: "#f97316",
     grades: [0, 5, 10, 15, 20, 25, 30],
@@ -52,6 +59,7 @@ export const VISUALIZATION_CONFIGS: VisualizationConfig[] = [
   {
     key: "soilMoisture",
     label: "Soil moisture",
+    dataset: "soilSensors",
     unit: "%",
     color: "#0ea5e9",
     grades: [0, 10, 20, 30, 40],
@@ -60,6 +68,7 @@ export const VISUALIZATION_CONFIGS: VisualizationConfig[] = [
   {
     key: "soilWaterColumn",
     label: "Soil water column",
+    dataset: "soilSensors",
     unit: "dm",
     color: "#f59e0b",
     grades: [0, 10, 20, 30, 40],
@@ -68,6 +77,7 @@ export const VISUALIZATION_CONFIGS: VisualizationConfig[] = [
   {
     key: "soilSuction",
     label: "Soil suction",
+    dataset: "soilSensors",
     unit: "pF",
     color: "#22c55e",
     grades: [0, 10, 20, 40, 60],
@@ -75,8 +85,24 @@ export const VISUALIZATION_CONFIGS: VisualizationConfig[] = [
   },
 ];
 
+export const VISUALIZATION_DATASETS: Array<{
+  key: VisualizationDataset;
+  label: string;
+}> = [
+  { key: "weatherStations", label: "Weather stations" },
+  { key: "soilSensors", label: "Soil sensors" },
+];
+
 export function getVisualizationConfig(key: VisualizationMetric) {
   return VISUALIZATION_CONFIGS.find((config) => config.key === key) ?? VISUALIZATION_CONFIGS[0];
+}
+
+export function getVisualizationDataset(key: VisualizationMetric) {
+  return getVisualizationConfig(key).dataset;
+}
+
+export function getMetricsForDataset(dataset: VisualizationDataset) {
+  return VISUALIZATION_CONFIGS.filter((config) => config.dataset === dataset);
 }
 
 export function getMetricColor(key: VisualizationMetric, value: number | null | undefined) {

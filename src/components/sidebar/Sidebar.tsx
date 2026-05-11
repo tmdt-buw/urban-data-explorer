@@ -39,11 +39,11 @@ export default function Sidebar({
         localError={localError}
       />
 
+      <div className="sidebar-spacer" />
+
       <SidebarLastMeasurementCard lastUpdated={lastUpdated} />
 
       <SidebarLastWeatherStationCard lastUpdated={localLastGenerated} />
-
-      <div className="sidebar-spacer" />
     </aside>
   );
 }

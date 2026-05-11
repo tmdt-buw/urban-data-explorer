@@ -25,6 +25,7 @@ let openMeteoCache: { t: number; value: SensorReading | null } | null = null;
 export async function fetchWeatherReportFromApi(
   _location: string
 ): Promise<SensorReading | null> {
+  void _location;
   const now = Date.now();
 
   if (openMeteoCache && now - openMeteoCache.t < 10 * 60_000) {

@@ -1,5 +1,5 @@
 {"profile": "Garden weather station",
- "resource_path": "public/weatherstation2.json",
+ "resource_path": "public/weatherstation_garden.json",
   "updated_at": "2026-04-14T08:58:14.932971+00:00",
    "entries": [{"captured_at": "2026-04-14T08:58:14.931106+00:00",
     "measurements":

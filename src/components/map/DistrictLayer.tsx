@@ -4,9 +4,11 @@ import L from "leaflet";
 
 import type { SensorMarker, SensorReading } from "../../types/sensor";
 import type { WeatherStationModel } from "../../types/weatherStationModel";
+import type { BicycleSensorMarker } from "../../types/bicycleSensor";
 import { findDistrictForCoordinates, normalizeName } from "../../services/sensors/sensorGeo";
 import {
   getMetricColor,
+  getVisualizationDataset,
   type VisualizationMetric,
 } from "./visualization";
 
@@ -24,15 +26,17 @@ type DistrictLayerProps = {
     }
   >;
   sensors: SensorMarker[];
+  bicycleSensors: BicycleSensorMarker[];
   localWeatherStations: WeatherStationModel[];
   visualizationMetric: VisualizationMetric;
 };
 
 type SoilMetricKey = "soilTemperature" | "soilMoisture" | "soilWaterColumn" | "soilSuction";
 type WeatherMetricKey = "airTemperature" | "humidity" | "airPressure";
+type BicycleMetricKey = "bicycleCount" | "bicycleAverageSpeed";
 
 type MetricSummary = {
-  key: SoilMetricKey | WeatherMetricKey;
+  key: SoilMetricKey | WeatherMetricKey | BicycleMetricKey;
   label: string;
   unit: string;
   color: string;
@@ -53,6 +57,18 @@ function average(values: number[]) {
   const valid = values.filter((v) => Number.isFinite(v) && v !== 0);
   if (valid.length === 0) return null;
   return valid.reduce((sum, v) => sum + v, 0) / valid.length;
+}
+
+function averageIncludingZero(values: number[]) {
+  const valid = values.filter((v) => Number.isFinite(v));
+  if (valid.length === 0) return null;
+  return valid.reduce((sum, v) => sum + v, 0) / valid.length;
+}
+
+function sumValues(values: number[]) {
+  const valid = values.filter((v) => Number.isFinite(v));
+  if (valid.length === 0) return null;
+  return valid.reduce((sum, v) => sum + v, 0);
 }
 
 function firstNonZero(values: number[]) {
@@ -88,15 +104,36 @@ function weatherSensorValueFor(reading: SensorReading, key: WeatherMetricKey) {
   return reading.pressure ?? null;
 }
 
-function bucketLabel(timestamp: string) {
-  return new Date(timestamp).toLocaleDateString("en-GB", {
+function bicycleValueFor(
+  sensor: BicycleSensorMarker,
+  key: BicycleMetricKey
+) {
+  if (key === "bicycleCount") return sensor.latest.totalCount;
+  return sensor.latest.averageSpeed;
+}
+
+function bicycleIntervalValueFor(
+  interval: BicycleSensorMarker["intervals"][number],
+  key: BicycleMetricKey
+) {
+  if (key === "bicycleCount") return interval.totalCount;
+  return interval.averageSpeed;
+}
+
+function bucketLabel(timestamp: string, includeTime = false) {
+  return new Date(timestamp).toLocaleString("en-GB", {
     day: "2-digit",
     month: "2-digit",
+    ...(includeTime ? { hour: "2-digit", minute: "2-digit" } : {}),
     timeZone: "Europe/Berlin",
   });
 }
 
-function averageSeriesFromBuckets(points: { time: string; value: number | null }[]) {
+function seriesFromBuckets(
+  points: { time: string; value: number | null }[],
+  reduce: (values: number[]) => number | null = average,
+  includeTime = false
+) {
   const buckets = new Map<string, number[]>();
 
   for (const point of points) {
@@ -104,20 +141,20 @@ function averageSeriesFromBuckets(points: { time: string; value: number | null }
       continue;
     }
 
-    const label = bucketLabel(point.time);
+    const label = bucketLabel(point.time, includeTime);
     const values = buckets.get(label) ?? [];
     values.push(point.value);
     buckets.set(label, values);
   }
 
   return Array.from(buckets.entries())
-    .map(([label, values]) => ({ label, value: average(values) }))
+    .map(([label, values]) => ({ label, value: reduce(values) }))
     .filter((point): point is { label: string; value: number } => point.value != null)
     .slice(-12);
 }
 
 function buildSoilSeries(sensors: SensorMarker[], key: SoilMetricKey) {
-  return averageSeriesFromBuckets(
+  return seriesFromBuckets(
     sensors.flatMap((sensor) =>
       (sensor.history ?? []).map((reading) => ({
         time: reading.time,
@@ -132,7 +169,7 @@ function buildWeatherSeries(
   weatherSensors: SensorMarker[],
   key: WeatherMetricKey
 ) {
-  return averageSeriesFromBuckets(
+  return seriesFromBuckets(
     [
       ...stations.flatMap((station) => {
         const observations = station.observations?.length
@@ -151,6 +188,19 @@ function buildWeatherSeries(
         }))
       ),
     ]
+  );
+}
+
+function buildBicycleSeries(sensors: BicycleSensorMarker[], key: BicycleMetricKey) {
+  return seriesFromBuckets(
+    sensors.flatMap((sensor) =>
+      sensor.intervals.map((interval) => ({
+        time: interval.time,
+        value: bicycleIntervalValueFor(interval, key),
+      }))
+    ),
+    key === "bicycleCount" ? sumValues : averageIncludingZero,
+    true
   );
 }
 
@@ -251,6 +301,28 @@ function weatherSummaries(
   });
 }
 
+function bicycleSummaries(sensors: BicycleSensorMarker[]): MetricSummary[] {
+  const configs = [
+    { key: "bicycleCount", label: "Bicycle count", unit: "bikes", color: "#ef4444" },
+    { key: "bicycleAverageSpeed", label: "Average speed", unit: "km/h", color: "#14b8a6" },
+  ] as const;
+
+  return configs.map((config) => {
+    const latestValues = sensors
+      .map((sensor) => bicycleValueFor(sensor, config.key))
+      .filter((value): value is number => value != null && Number.isFinite(value));
+
+    return {
+      ...config,
+      average:
+        config.key === "bicycleCount"
+          ? sumValues(latestValues)
+          : averageIncludingZero(latestValues),
+      series: buildBicycleSeries(sensors, config.key),
+    };
+  });
+}
+
 function summarySection(title: string, summaries: MetricSummary[]) {
   const valueRows = summaries
     .filter((summary) => summary.average != null)
@@ -296,21 +368,25 @@ function tooltipHtml(
   soilSensors: SensorMarker[],
   weatherStations: WeatherStationModel[],
   weatherSensors: SensorMarker[],
+  bicycleSensors: BicycleSensorMarker[],
   visualizationMetric: VisualizationMetric
 ) {
   const safeDistrict = escapeHtml(districtName);
-  const showSoil = visualizationMetric.startsWith("soil");
-  const soil = showSoil
+  const selectedDataset = getVisualizationDataset(visualizationMetric);
+  const soil = selectedDataset === "soilSensors"
     ? summarySection("Soil / plant sensors", soilSummaries(soilSensors))
     : "";
-  const weather = showSoil
-    ? ""
-    : summarySection(
+  const weather = selectedDataset === "weatherStations"
+    ? summarySection(
         "Weather stations",
         weatherSummaries(weatherStations, weatherSensors)
-      );
+      )
+    : "";
+  const bicycle = selectedDataset === "bicycleSensors"
+    ? summarySection("Bicycle counters", bicycleSummaries(bicycleSensors))
+    : "";
 
-  if (!soil && !weather) {
+  if (!soil && !weather && !bicycle) {
     return `
       <div class="district-hover">
         <div class="district-hover-title">${safeDistrict}</div>
@@ -324,6 +400,7 @@ function tooltipHtml(
       <div class="district-hover-title">${safeDistrict}</div>
       ${soil}
       ${weather}
+      ${bicycle}
     </div>
   `;
 }
@@ -332,6 +409,7 @@ export default function DistrictLayer({
   geoData,
   temps,
   sensors,
+  bicycleSensors,
   localWeatherStations,
   visualizationMetric,
 }: DistrictLayerProps) {
@@ -362,22 +440,39 @@ export default function DistrictLayer({
       return district && normalizeName(district) === districtKey;
     });
 
-    return { soilSensors, weatherSensors, weatherStations };
+    const districtBicycleSensors = bicycleSensors.filter(
+      (sensor) =>
+        sensor.district &&
+        normalizeName(sensor.district) === districtKey
+    );
+
+    return { soilSensors, weatherSensors, weatherStations, districtBicycleSensors };
   };
 
   const visualizationValue = (districtName: string) => {
-    const { soilSensors, weatherSensors, weatherStations } = districtGroups(districtName);
+    const {
+      soilSensors,
+      weatherSensors,
+      weatherStations,
+      districtBicycleSensors,
+    } = districtGroups(districtName);
+    const selectedDataset = getVisualizationDataset(visualizationMetric);
 
-    if (visualizationMetric.startsWith("soil")) {
+    if (selectedDataset === "soilSensors") {
       const summary = soilSummaries(soilSensors).find(
         (item) => item.key === visualizationMetric
       );
       return summary?.average ?? null;
     }
 
-    const summary = weatherSummaries(weatherStations, weatherSensors).find(
-      (item) => item.key === visualizationMetric
-    );
+    const summary = selectedDataset === "weatherStations"
+      ? weatherSummaries(weatherStations, weatherSensors).find(
+          (item) => item.key === visualizationMetric
+        )
+      : bicycleSummaries(districtBicycleSensors).find(
+          (item) => item.key === visualizationMetric
+        );
+
     return summary?.average ?? null;
   };
 
@@ -408,7 +503,12 @@ export default function DistrictLayer({
   const onEachFeature = (feature: BezirkFeature, layer: L.Layer) => {
     if (layer instanceof L.Path) {
       const districtName = feature.properties.NAME;
-      const { soilSensors, weatherSensors, weatherStations } = districtGroups(districtName);
+      const {
+        soilSensors,
+        weatherSensors,
+        weatherStations,
+        districtBicycleSensors,
+      } = districtGroups(districtName);
 
       layer.bindTooltip(
         tooltipHtml(
@@ -416,6 +516,7 @@ export default function DistrictLayer({
           soilSensors,
           weatherStations,
           weatherSensors,
+          districtBicycleSensors,
           visualizationMetric
         ),
         {
@@ -431,6 +532,7 @@ export default function DistrictLayer({
       key={JSON.stringify({
         temps,
         sensorTimes: sensors.map((sensor) => sensor.latest.time),
+        bicycleTimes: bicycleSensors.map((sensor) => sensor.latest.time),
         stationTimes: localWeatherStations.map((station) => station.observation.timestamp),
         visualizationMetric,
       })}

@@ -3,6 +3,7 @@ import type { ReactElement } from "react";
 import { icon as renderFontAwesomeIcon } from "@fortawesome/fontawesome-svg-core";
 import type { IconDefinition } from "@fortawesome/fontawesome-svg-core";
 import {
+  faBicycle,
   faCloudSun,
   faDroplet,
   faFlask,
@@ -117,6 +118,10 @@ export function localWeatherIcon(source: "SIM" | "REAL", quality: string) {
 
 export function catalogWeatherIcon() {
   return fontAwesomeMarkerIcon(faCloudSun, "#f97316", 28);
+}
+
+export function bicycleIcon() {
+  return fontAwesomeMarkerIcon(faBicycle, "#ef4444", 30);
 }
 
 export function firstNonZero(values: number[]): number | null {

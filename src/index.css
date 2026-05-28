@@ -548,8 +548,8 @@ body,
 }
 
 .legend-marker svg {
-  width: 8px;
-  height: 8px;
+  width: 10px;
+  height: 10px;
 }
 
 .legend-plant {
@@ -558,6 +558,10 @@ body,
 
 .legend-weather {
   background: #f97316;
+}
+
+.legend-bicycle {
+  background: #ef4444;
 }
 
 .legend-measure {

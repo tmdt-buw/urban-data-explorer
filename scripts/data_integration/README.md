@@ -20,7 +20,7 @@ fields.
 
 ```powershell
 python scripts/data_integration/weather_catalog_source_to_target.py `
-  public/weatherstation2.json `
+  public/weatherstation_garden.json `
   public/integrated/weather-target.json `
   --station-id catalog-station-1 `
   --name "Garden weather station" `

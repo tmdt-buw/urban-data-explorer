@@ -7,20 +7,22 @@ import WeatherMap from "./components/map/WeatherMap";
 import Sidebar from "./components/sidebar/Sidebar";
 
 import {
-  fetchWeatherStations,
-  fetchSensorsWithDistricts,
+  fetchSolidSensorData,
   fetchWeatherReportFromApi,
 } from "./solidApi";
 
 import type { SensorMarker, SensorReading } from "./types/sensor";
 import type { WeatherStationModel } from "./types/weatherStationModel";
+import type { BicycleSensorMarker } from "./types/bicycleSensor";
 import type { BezirkProps } from "./types/geo";
 
 import { GEOJSON_URL } from "./config/assets";
 import { POD_WEATHER_URLS } from "./config/podWeatherUrls";
 import { CATALOG_WEATHER_STATIONS } from "./config/catalogWeatherStations";
+import { BICYCLE_SENSOR_SOURCES } from "./config/bicycleSensors";
 
 import { loadGeoJson } from "./services/geo/geoJsonService";
+import { fetchBicycleSensors } from "./services/bicycle/bicycleSensorService";
 import {
   generateLocalWeatherStations,
   loadCatalogWeatherStationsFromFiles,
@@ -43,6 +45,8 @@ export default function App() {
   const [sensors, setSensors] = useState<SensorMarker[]>([]);
   const [weatherReport, setWeatherReport] = useState<SensorReading | null>(null);
   const [lastUpdated, setLastUpdated] = useState<Date | null>(null);
+  const [bicycleSensors, setBicycleSensors] = useState<BicycleSensorMarker[]>([]);
+  const [bicycleLastUpdated, setBicycleLastUpdated] = useState<Date | null>(null);
 
   const [localWeatherStations, setLocalWeatherStations] = useState<WeatherStationModel[]>([]);
   const [localLoading, setLocalLoading] = useState(false);
@@ -158,16 +162,17 @@ export default function App() {
 
     async function loadData() {
       try {
-        const fullData = await fetchWeatherStations(POD_WEATHER_URLS, loadedGeoData);
-        const sensorMarkers = await fetchSensorsWithDistricts(POD_WEATHER_URLS, loadedGeoData);
-        const wr = await fetchWeatherReportFromApi("Wuppertal, Germany");
+        const [solidSensorData, wr] = await Promise.all([
+          fetchSolidSensorData(POD_WEATHER_URLS, loadedGeoData),
+          fetchWeatherReportFromApi("Wuppertal, Germany"),
+        ]);
 
         if (isMounted) {
-          setTemps(fullData);
-          setSensors(sensorMarkers);
+          setTemps(solidSensorData.districtWeather);
+          setSensors(solidSensorData.sensors);
           setWeatherReport(wr);
 
-          const allTimes = sensorMarkers
+          const allTimes = solidSensorData.sensors
             .map((s) => s.latest.time)
             .filter(Boolean)
             .map((t) => new Date(t).getTime());
@@ -183,6 +188,46 @@ export default function App() {
 
     loadData();
     const interval = setInterval(loadData, 3600_000);
+
+    return () => {
+      isMounted = false;
+      clearInterval(interval);
+    };
+  }, [geoData]);
+
+  useEffect(() => {
+    if (!geoData) return;
+    const loadedGeoData = geoData;
+
+    let isMounted = true;
+
+    async function loadBicycleData() {
+      try {
+        const loadedBicycleSensors = await fetchBicycleSensors(
+          BICYCLE_SENSOR_SOURCES,
+          loadedGeoData
+        );
+
+        if (isMounted) {
+          setBicycleSensors(loadedBicycleSensors);
+
+          const allTimes = loadedBicycleSensors
+            .map((sensor) => sensor.latest.time)
+            .filter(Boolean)
+            .map((time) => new Date(time).getTime())
+            .filter((time) => Number.isFinite(time));
+
+          if (allTimes.length > 0) {
+            setBicycleLastUpdated(new Date(Math.max(...allTimes)));
+          }
+        }
+      } catch (err) {
+        console.error("Error while loading bicycle sensors:", err);
+      }
+    }
+
+    loadBicycleData();
+    const interval = setInterval(loadBicycleData, 60_000);
 
     return () => {
       isMounted = false;
@@ -208,6 +253,7 @@ export default function App() {
           )}
           localError={localError}
           localLastGenerated={localLastGenerated}
+          bicycleLastUpdated={bicycleLastUpdated}
         />
 
         <div className="app-map-container">
@@ -215,6 +261,7 @@ export default function App() {
             geoData={geoData}
             temps={temps}
             sensors={sensors}
+            bicycleSensors={bicycleSensors}
             localWeatherStations={localWeatherStations}
           />
         </div>

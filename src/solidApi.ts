@@ -5,6 +5,7 @@ export type { WeatherStationModel } from "./types/weatherStationModel";
 export { normalizeName } from "./services/sensors/sensorGeo";
 
 export {
+  fetchSolidSensorData,
   fetchWeatherStations,
   fetchSensorsWithDistricts,
   fetchWeatherReportFromSensor,

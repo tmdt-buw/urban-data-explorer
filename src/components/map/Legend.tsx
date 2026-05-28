@@ -4,6 +4,7 @@ import { useEffect } from "react";
 import { icon as renderFontAwesomeIcon } from "@fortawesome/fontawesome-svg-core";
 import type { IconDefinition } from "@fortawesome/fontawesome-svg-core";
 import {
+  faBicycle,
   faCloudSun,
   faDroplet,
   faFlask,
@@ -63,6 +64,10 @@ export default function Legend({ visualizationMetric }: LegendProps) {
             <span class="legend-marker legend-weather">${iconHtml(faCloudSun)}</span>
             <span>Weather / temperature sensor</span>
           </div>
+          <div class="legend-item">
+            <span class="legend-marker legend-bicycle">${iconHtml(faBicycle)}</span>
+            <span>Bicycle counter</span>
+          </div>
 
           <div class="legend-section-title">Soil measurements</div>
           <div class="legend-item">
@@ -94,6 +99,16 @@ export default function Legend({ visualizationMetric }: LegendProps) {
           <div class="legend-item">
             <span class="legend-measure-icon">${iconHtml(faGaugeHigh)}</span>
             <span>Air pressure (hPa)</span>
+          </div>
+
+          <div class="legend-section-title">Bicycle measurements</div>
+          <div class="legend-item">
+            <span class="legend-measure-icon">${iconHtml(faBicycle)}</span>
+            <span>Bicycle count</span>
+          </div>
+          <div class="legend-item">
+            <span class="legend-measure-icon">${iconHtml(faGaugeHigh)}</span>
+            <span>Average speed (km/h)</span>
           </div>
 
           <div class="legend-section-title">${selected.label} (${selected.unit})</div>

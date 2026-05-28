@@ -3,6 +3,7 @@ import SidebarLocalStationsCard from "./SidebarLocalStationsCard";
 import SidebarWeatherCard from "./SidebarWeatherCard";
 import SidebarLastMeasurementCard from "./SidebarLastMeasurementCard";
 import SidebarLastWeatherStationCard from "./SidebarLastWeatherStationCard";
+import SidebarLastBicycleSensorCard from "./SidebarLastBicycleSensorCard";
 
 export type SidebarProps = {
   weatherReport: SensorReading | null;
@@ -15,6 +16,7 @@ export type SidebarProps = {
   hasSimulatedWeatherStations: boolean;
   localError: string | null;
   localLastGenerated: Date | null;
+  bicycleLastUpdated: Date | null;
 };
 
 export default function Sidebar({
@@ -26,6 +28,7 @@ export default function Sidebar({
   hasSimulatedWeatherStations,
   localError,
   localLastGenerated,
+  bicycleLastUpdated,
 }: SidebarProps) {
   return (
     <aside className="app-sidebar">
@@ -44,6 +47,8 @@ export default function Sidebar({
       <SidebarLastMeasurementCard lastUpdated={lastUpdated} />
 
       <SidebarLastWeatherStationCard lastUpdated={localLastGenerated} />
+
+      <SidebarLastBicycleSensorCard lastUpdated={bicycleLastUpdated} />
     </aside>
   );
 }

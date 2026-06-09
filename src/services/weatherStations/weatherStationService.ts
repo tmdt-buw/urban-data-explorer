@@ -20,8 +20,11 @@ export async function loadSingleCatalogWeatherStationFromFile(params: {
   lat: number;
   lon: number;
   altM?: number;
+  maxAgeDays?: number;
 }): Promise<WeatherStationModel> {
-  const raw = await loadCatalogWeatherStationFromFile(params.path);
+  const raw = await loadCatalogWeatherStationFromFile(params.path, {
+    maxAgeDays: params.maxAgeDays,
+  });
 
   return mapCatalogWeatherStationToModel(raw, {
     stationId: params.stationId,
@@ -34,17 +37,37 @@ export async function loadSingleCatalogWeatherStationFromFile(params: {
 }
 
 export async function loadCatalogWeatherStationsFromFiles(): Promise<WeatherStationModel[]> {
-  return Promise.all(
-    CATALOG_WEATHER_STATIONS.map(async (cfg) => {
-      const raw = await loadCatalogWeatherStationFromFile(cfg.path);
+  const stations = await Promise.all(
+    CATALOG_WEATHER_STATIONS.map(async (cfg): Promise<WeatherStationModel | null> => {
+      try {
+        const raw = await loadCatalogWeatherStationFromFile(cfg.path, {
+          maxAgeDays: cfg.maxAgeDays,
+        });
 
-      return mapCatalogWeatherStationToModel(raw, {
-        stationId: cfg.stationId,
-        name: cfg.name,
-        lat: cfg.lat,
-        lon: cfg.lon,
-        source: "REAL",
-      });
+        return mapCatalogWeatherStationToModel(raw, {
+          stationId: cfg.stationId,
+          name: cfg.name,
+          lat: cfg.lat,
+          lon: cfg.lon,
+          source: "REAL",
+        });
+      } catch (error) {
+        console.warn(
+          `Catalog weather station could not be loaded: ${cfg.stationId}`,
+          error
+        );
+        return null;
+      }
     })
   );
+
+  const loadedStations = stations.filter(
+    (station): station is WeatherStationModel => station !== null
+  );
+
+  if (loadedStations.length === 0 && CATALOG_WEATHER_STATIONS.length > 0) {
+    throw new Error("No catalog weather station could be loaded.");
+  }
+
+  return loadedStations;
 }

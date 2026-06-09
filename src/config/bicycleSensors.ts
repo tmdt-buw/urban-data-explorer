@@ -11,7 +11,7 @@ export type BicycleSensorSource = {
 
 export const BICYCLE_SENSOR_SOURCES: BicycleSensorSource[] = [
   {
-    url: "https://tmdt-solid-community-server.de/gesundestal/public/fetch-data-bicycle/bicycle_Bachstrasse_768bdf5f-6848-4350-aa31-3b2f1893318b.json",
+    url: "https://solid-community-server.tmdt.info/gesundestal/public/fetch-data-bicycle/bicycle_Bachstrasse_768bdf5f-6848-4350-aa31-3b2f1893318b.json",
     sensorId: "bicycle-bachstrasse-768bdf5f",
     deviceId: "768bdf5f-6848-4350-aa31-3b2f1893318b",
     name: "Bicycle counter Bachstrasse",
@@ -21,7 +21,7 @@ export const BICYCLE_SENSOR_SOURCES: BicycleSensorSource[] = [
     locationSource: "street name geocoded to Bachstrasse, Wuppertal",
   },
   {
-    url: "https://tmdt-solid-community-server.de/gesundestal/public/fetch-data-bicycle/bicycle_Hardtufer_743b199f-ae18-4e52-b886-fba543ad4049.json",
+    url: "https://solid-community-server.tmdt.info/gesundestal/public/fetch-data-bicycle/bicycle_Hardtufer_743b199f-ae18-4e52-b886-fba543ad4049.json",
     sensorId: "bicycle-hardtufer-743b199f",
     deviceId: "743b199f-ae18-4e52-b886-fba543ad4049",
     name: "Bicycle counter Hardtufer",
@@ -31,7 +31,7 @@ export const BICYCLE_SENSOR_SOURCES: BicycleSensorSource[] = [
     locationSource: "street name geocoded to Hardtufer, Wuppertal",
   },
   {
-    url: "https://tmdt-solid-community-server.de/gesundestal/public/fetch-data-bicycle/bicycle_Hofkamp_82378d79-79cc-4dc1-9623-c58a25a44c61.json",
+    url: "https://solid-community-server.tmdt.info/gesundestal/public/fetch-data-bicycle/bicycle_Hofkamp_82378d79-79cc-4dc1-9623-c58a25a44c61.json",
     sensorId: "bicycle-hofkamp-82378d79",
     deviceId: "82378d79-79cc-4dc1-9623-c58a25a44c61",
     name: "Bicycle counter Hofkamp",
@@ -41,7 +41,7 @@ export const BICYCLE_SENSOR_SOURCES: BicycleSensorSource[] = [
     locationSource: "street name geocoded to Hofkamp, Wuppertal",
   },
   {
-    url: "https://tmdt-solid-community-server.de/gesundestal/public/fetch-data-bicycle/bicycle_Nordbahntrasse_Bahnhof_Loh_18f572a5-2ae8-4594-bbfd-9ed0b65a605a.json",
+    url: "https://solid-community-server.tmdt.info/gesundestal/public/fetch-data-bicycle/bicycle_Nordbahntrasse_Bahnhof_Loh_18f572a5-2ae8-4594-bbfd-9ed0b65a605a.json",
     sensorId: "bicycle-nordbahntrasse-bahnhof-loh-18f572a5",
     deviceId: "18f572a5-2ae8-4594-bbfd-9ed0b65a605a",
     name: "Bicycle counter Nordbahntrasse Bahnhof Loh",
@@ -51,7 +51,7 @@ export const BICYCLE_SENSOR_SOURCES: BicycleSensorSource[] = [
     locationSource: "place name geocoded to Loher Bahnhof, Wuppertal",
   },
   {
-    url: "https://tmdt-solid-community-server.de/gesundestal/public/fetch-data-bicycle/bicycle_Nordbahntrasse_Viadukt_Wichlinghausen_980d5aad-946a-4826-951f-d8bbdc2c4b39.json",
+    url: "https://solid-community-server.tmdt.info/gesundestal/public/fetch-data-bicycle/bicycle_Nordbahntrasse_Viadukt_Wichlinghausen_980d5aad-946a-4826-951f-d8bbdc2c4b39.json",
     sensorId: "bicycle-nordbahntrasse-viadukt-wichlinghausen-980d5aad",
     deviceId: "980d5aad-946a-4826-951f-d8bbdc2c4b39",
     name: "Bicycle counter Nordbahntrasse Viadukt Wichlinghausen",

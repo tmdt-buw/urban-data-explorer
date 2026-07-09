@@ -2,9 +2,11 @@ import { useEffect, useState } from "react";
 import type { FeatureCollection, Geometry } from "geojson";
 
 import "./index.css";
+import "./LanguageSelect.css";
 
 import WeatherMap from "./components/map/WeatherMap";
 import Sidebar from "./components/sidebar/Sidebar";
+import { I18nProvider } from "./i18n";
 
 import {
   fetchSolidSensorData,
@@ -236,36 +238,42 @@ export default function App() {
   }, [geoData]);
 
   if (!geoData) {
-    return <div>Loading GeoJSON...</div>;
+    return (
+      <I18nProvider>
+        <div>Loading GeoJSON...</div>
+      </I18nProvider>
+    );
   }
 
   return (
-    <div className="app-root">
-      <div className="app-layout">
-        <Sidebar
-          weatherReport={weatherReport}
-          lastUpdated={lastUpdated}
-          onGenerateLocalWeather={handleGenerateLocalWeather}
-          onRemoveSimulatedWeather={handleRemoveSimulatedWeather}
-          localLoading={localLoading}
-          hasSimulatedWeatherStations={localWeatherStations.some(
-            (station) => station.observation.source === "SIM"
-          )}
-          localError={localError}
-          localLastGenerated={localLastGenerated}
-          bicycleLastUpdated={bicycleLastUpdated}
-        />
-
-        <div className="app-map-container">
-          <WeatherMap
-            geoData={geoData}
-            temps={temps}
-            sensors={sensors}
-            bicycleSensors={bicycleSensors}
-            localWeatherStations={localWeatherStations}
+    <I18nProvider>
+      <div className="app-root">
+        <div className="app-layout">
+          <Sidebar
+            weatherReport={weatherReport}
+            lastUpdated={lastUpdated}
+            onGenerateLocalWeather={handleGenerateLocalWeather}
+            onRemoveSimulatedWeather={handleRemoveSimulatedWeather}
+            localLoading={localLoading}
+            hasSimulatedWeatherStations={localWeatherStations.some(
+              (station) => station.observation.source === "SIM"
+            )}
+            localError={localError}
+            localLastGenerated={localLastGenerated}
+            bicycleLastUpdated={bicycleLastUpdated}
           />
+
+          <div className="app-map-container">
+            <WeatherMap
+              geoData={geoData}
+              temps={temps}
+              sensors={sensors}
+              bicycleSensors={bicycleSensors}
+              localWeatherStations={localWeatherStations}
+            />
+          </div>
         </div>
       </div>
-    </div>
+    </I18nProvider>
   );
 }

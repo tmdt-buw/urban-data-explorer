@@ -4,6 +4,7 @@ import SidebarWeatherCard from "./SidebarWeatherCard";
 import SidebarLastMeasurementCard from "./SidebarLastMeasurementCard";
 import SidebarLastWeatherStationCard from "./SidebarLastWeatherStationCard";
 import SidebarLastBicycleSensorCard from "./SidebarLastBicycleSensorCard";
+import { LanguageSelect } from "../../i18n";
 
 export type SidebarProps = {
   weatherReport: SensorReading | null;
@@ -32,6 +33,15 @@ export default function Sidebar({
 }: SidebarProps) {
   return (
     <aside className="app-sidebar">
+      <div className="sidebar-card sidebar-header-card">
+        <div className="sidebar-header-main">
+          <div className="sidebar-header-title">
+            <span className="sidebar-app-name">Environmental Monitoring</span>
+          </div>
+        </div>
+        <LanguageSelect className="language-select--standalone" />
+      </div>
+
       <SidebarWeatherCard weatherReport={weatherReport} />
 
       <SidebarLocalStationsCard

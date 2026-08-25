@@ -8,6 +8,7 @@ import type { SensorMarker, SensorReading } from "../../types/sensor";
 import type { WeatherStationModel } from "../../types/weatherStationModel";
 import type { BicycleSensorMarker } from "../../types/bicycleSensor";
 import type { BezirkProps } from "../../types/geo";
+import type { TourScenarioActivity } from "../../types/tourScenario";
 
 import FitBounds from "./FitBounds";
 import DistrictLayer from "./DistrictLayer";
@@ -16,6 +17,8 @@ import LocalWeatherStationMarkers from "./LocalWeatherStationMarkers";
 import SolidSensorMarkers from "./SolidSensorMarkers";
 import Legend from "./Legend";
 import VisualizationControl from "./VisualizationControl";
+import TourTrackLayer from "./TourTrackLayer";
+import { getVisibleTourActivities } from "./movementVisibility";
 import {
   getVisualizationDataset,
   type VisualizationMetric,
@@ -40,6 +43,8 @@ export type WeatherMapProps = {
   sensors: SensorMarker[];
   bicycleSensors: BicycleSensorMarker[];
   localWeatherStations: WeatherStationModel[];
+  tourActivities: TourScenarioActivity[] | null;
+  tourRevision: string | null;
 };
 
 export default function WeatherMap({
@@ -48,6 +53,8 @@ export default function WeatherMap({
   sensors,
   bicycleSensors,
   localWeatherStations,
+  tourActivities,
+  tourRevision,
 }: WeatherMapProps) {
   const [visualizationMetric, setVisualizationMetric] =
     useState<VisualizationMetric>("soilTemperature");
@@ -61,6 +68,10 @@ export default function WeatherMap({
     selectedDataset === "weatherStations" ? localWeatherStations : [];
   const visibleBicycleSensors =
     selectedDataset === "bicycleSensors" ? bicycleSensors : [];
+  const visibleTourActivities = getVisibleTourActivities(
+    selectedDataset,
+    tourActivities
+  );
 
   return (
     <MapContainer style={{ height: "100%", width: "100%" }} scrollWheelZoom>
@@ -87,6 +98,8 @@ export default function WeatherMap({
       <SolidSensorMarkers sensors={visibleSensors} />
 
       <BicycleSensorMarkers sensors={visibleBicycleSensors} />
+
+      <TourTrackLayer activities={visibleTourActivities} revision={tourRevision} />
 
       <VisualizationControl
         value={visualizationMetric}

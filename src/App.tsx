@@ -17,6 +17,8 @@ import type { SensorMarker, SensorReading } from "./types/sensor";
 import type { WeatherStationModel } from "./types/weatherStationModel";
 import type { BicycleSensorMarker } from "./types/bicycleSensor";
 import type { BezirkProps } from "./types/geo";
+import type { TourScenario } from "./types/tourScenario";
+import { IDLE_TOUR_SCENARIO } from "./types/tourScenario";
 
 import { GEOJSON_URL } from "./config/assets";
 import { POD_WEATHER_URLS } from "./config/podWeatherUrls";
@@ -29,6 +31,7 @@ import {
   generateLocalWeatherStations,
   loadCatalogWeatherStationsFromFiles,
 } from "./services/weatherStations/weatherStationService";
+import { fetchTourScenario } from "./services/tourScenario/tourScenarioService";
 
 export default function App() {
   const [geoData, setGeoData] =
@@ -49,6 +52,7 @@ export default function App() {
   const [lastUpdated, setLastUpdated] = useState<Date | null>(null);
   const [bicycleSensors, setBicycleSensors] = useState<BicycleSensorMarker[]>([]);
   const [bicycleLastUpdated, setBicycleLastUpdated] = useState<Date | null>(null);
+  const [tourScenario, setTourScenario] = useState<TourScenario>(IDLE_TOUR_SCENARIO);
 
   const [localWeatherStations, setLocalWeatherStations] = useState<WeatherStationModel[]>([]);
   const [localLoading, setLocalLoading] = useState(false);
@@ -198,6 +202,48 @@ export default function App() {
   }, [geoData]);
 
   useEffect(() => {
+    let cancelled = false;
+    let inFlight = false;
+    let controller: AbortController | null = null;
+
+    async function refreshTourScenario() {
+      if (cancelled || inFlight) return;
+      inFlight = true;
+      controller = new AbortController();
+      try {
+        const next = await fetchTourScenario(controller.signal);
+        if (!cancelled) setTourScenario(next);
+      } catch (error) {
+        if (!cancelled) {
+          console.error("Solid Tours scenario load error:", error);
+          setTourScenario((previous) => ({
+            ...previous,
+            status: "unavailable",
+            updatedAt: new Date().toISOString(),
+            activities: null,
+            track: null,
+            activitySummary: null,
+          }));
+        }
+      } finally {
+        inFlight = false;
+        controller = null;
+      }
+    }
+
+    void refreshTourScenario();
+    const intervalId = window.setInterval(() => {
+      void refreshTourScenario();
+    }, 30_000);
+
+    return () => {
+      cancelled = true;
+      controller?.abort();
+      window.clearInterval(intervalId);
+    };
+  }, []);
+
+  useEffect(() => {
     if (!geoData) return;
     const loadedGeoData = geoData;
 
@@ -270,6 +316,8 @@ export default function App() {
               sensors={sensors}
               bicycleSensors={bicycleSensors}
               localWeatherStations={localWeatherStations}
+              tourActivities={tourScenario.activities}
+              tourRevision={tourScenario.revision}
             />
           </div>
         </div>

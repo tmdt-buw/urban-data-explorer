@@ -6,8 +6,7 @@ export type VisualizationMetric =
   | "soilMoisture"
   | "soilWaterColumn"
   | "soilSuction"
-  | "bicycleCount"
-  | "bicycleAverageSpeed";
+  | "bicycleCount";
 
 export type VisualizationDataset = "weatherStations" | "soilSensors" | "bicycleSensors";
 
@@ -87,21 +86,12 @@ export const VISUALIZATION_CONFIGS: VisualizationConfig[] = [
   },
   {
     key: "bicycleCount",
-    label: "Bicycle count",
+    label: "Count & speed",
     dataset: "bicycleSensors",
     unit: "bikes",
     color: "#ef4444",
     grades: [0, 10, 25, 50, 100],
     colors: ["#fee2e2", "#fecaca", "#f87171", "#dc2626", "#7f1d1d"],
-  },
-  {
-    key: "bicycleAverageSpeed",
-    label: "Average speed",
-    dataset: "bicycleSensors",
-    unit: "km/h",
-    color: "#14b8a6",
-    grades: [0, 5, 10, 15, 20],
-    colors: ["#ccfbf1", "#99f6e4", "#2dd4bf", "#0f766e", "#134e4a"],
   },
 ];
 
@@ -111,7 +101,7 @@ export const VISUALIZATION_DATASETS: Array<{
 }> = [
   { key: "weatherStations", label: "Weather stations" },
   { key: "soilSensors", label: "Soil sensors" },
-  { key: "bicycleSensors", label: "Bicycle" },
+  { key: "bicycleSensors", label: "Movement" },
 ];
 
 export function getVisualizationConfig(key: VisualizationMetric) {

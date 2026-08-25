@@ -66,7 +66,7 @@ export default function Legend({ visualizationMetric }: LegendProps) {
           </div>
           <div class="legend-item">
             <span class="legend-marker legend-bicycle">${iconHtml(faBicycle)}</span>
-            <span>Bicycle counter</span>
+            <span>Movement sensor</span>
           </div>
 
           <div class="legend-section-title">Soil measurements</div>
@@ -101,7 +101,7 @@ export default function Legend({ visualizationMetric }: LegendProps) {
             <span>Air pressure (hPa)</span>
           </div>
 
-          <div class="legend-section-title">Bicycle measurements</div>
+          <div class="legend-section-title">Movement measurements</div>
           <div class="legend-item">
             <span class="legend-measure-icon">${iconHtml(faBicycle)}</span>
             <span>Bicycle count</span>
@@ -111,7 +111,11 @@ export default function Legend({ visualizationMetric }: LegendProps) {
             <span>Average speed (km/h)</span>
           </div>
 
-          <div class="legend-section-title">${selected.label} (${selected.unit})</div>
+          <div class="legend-section-title">${
+            visualizationMetric === "bicycleCount"
+              ? "Movement count (bikes)"
+              : `${selected.label} (${selected.unit})`
+          }</div>
           ${selectedRows}
         </div>
       `;

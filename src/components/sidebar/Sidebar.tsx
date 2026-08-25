@@ -5,6 +5,7 @@ import SidebarLastMeasurementCard from "./SidebarLastMeasurementCard";
 import SidebarLastWeatherStationCard from "./SidebarLastWeatherStationCard";
 import SidebarLastBicycleSensorCard from "./SidebarLastBicycleSensorCard";
 import { LanguageSelect } from "../../i18n";
+import { isDataspaceManagerEmbed } from "../../embedMode";
 
 export type SidebarProps = {
   weatherReport: SensorReading | null;
@@ -18,6 +19,7 @@ export type SidebarProps = {
   localError: string | null;
   localLastGenerated: Date | null;
   bicycleLastUpdated: Date | null;
+  embedded?: boolean;
 };
 
 export default function Sidebar({
@@ -30,17 +32,15 @@ export default function Sidebar({
   localError,
   localLastGenerated,
   bicycleLastUpdated,
+  embedded = isDataspaceManagerEmbed(),
 }: SidebarProps) {
   return (
     <aside className="app-sidebar">
-      <div className="sidebar-card sidebar-header-card">
-        <div className="sidebar-header-main">
-          <div className="sidebar-header-title">
-            <span className="sidebar-app-name">Environmental Monitoring</span>
-          </div>
+      {!embedded && (
+        <div className="sidebar-card sidebar-header-card">
+          <LanguageSelect className="language-select--standalone" />
         </div>
-        <LanguageSelect className="language-select--standalone" />
-      </div>
+      )}
 
       <SidebarWeatherCard weatherReport={weatherReport} />
 

@@ -674,6 +674,40 @@ body,
   font-size: 12px;
 }
 
+.leaflet-tooltip.tour-track-tooltip {
+  width: min(282px, calc(100vw - 40px));
+  white-space: normal;
+}
+
+.tour-track-hover__values {
+  margin: 0;
+}
+
+.tour-track-hover__values dt,
+.tour-track-hover__values dd {
+  margin: 0;
+}
+
+.tour-track-hover__values dt {
+  color: #4b5563;
+}
+
+.tour-track-hover__values dd {
+  color: #111827;
+  font-weight: 800;
+  text-align: right;
+  white-space: nowrap;
+}
+
+.tour-track-hover__notice {
+  margin: 10px 0 0;
+  padding-top: 7px;
+  border-top: 1px solid #e5e7eb;
+  color: #6b7280;
+  font-size: 11px;
+  line-height: 1.45;
+}
+
 /* =========================================
    SENSOR ICONS
    ========================================= */

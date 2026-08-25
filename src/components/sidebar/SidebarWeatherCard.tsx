@@ -29,7 +29,6 @@ export default function SidebarWeatherCard({
     <div className="sidebar-card">
       <div className="sidebar-card-header">
         <span className="sidebar-card-title">Current weather</span>
-        <span className="sidebar-card-badge">Wuppertal</span>
       </div>
 
       {weatherReport ? (

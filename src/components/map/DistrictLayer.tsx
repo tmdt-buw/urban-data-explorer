@@ -11,6 +11,12 @@ import {
   getVisualizationDataset,
   type VisualizationMetric,
 } from "./visualization";
+import {
+  MOVEMENT_HOVER_METRICS,
+  movementIntervalValueFor,
+  movementValueFor,
+  type MovementMetricKey,
+} from "./movementMetrics";
 
 import type { BezirkProps } from "../../types/geo";
 
@@ -33,10 +39,8 @@ type DistrictLayerProps = {
 
 type SoilMetricKey = "soilTemperature" | "soilMoisture" | "soilWaterColumn" | "soilSuction";
 type WeatherMetricKey = "airTemperature" | "humidity" | "airPressure";
-type BicycleMetricKey = "bicycleCount" | "bicycleAverageSpeed";
-
 type MetricSummary = {
-  key: SoilMetricKey | WeatherMetricKey | BicycleMetricKey;
+  key: SoilMetricKey | WeatherMetricKey | MovementMetricKey;
   label: string;
   unit: string;
   color: string;
@@ -102,22 +106,6 @@ function weatherSensorValueFor(reading: SensorReading, key: WeatherMetricKey) {
   if (key === "airTemperature") return reading.temperature;
   if (key === "humidity") return reading.humidity;
   return reading.pressure ?? null;
-}
-
-function bicycleValueFor(
-  sensor: BicycleSensorMarker,
-  key: BicycleMetricKey
-) {
-  if (key === "bicycleCount") return sensor.latest.totalCount;
-  return sensor.latest.averageSpeed;
-}
-
-function bicycleIntervalValueFor(
-  interval: BicycleSensorMarker["intervals"][number],
-  key: BicycleMetricKey
-) {
-  if (key === "bicycleCount") return interval.totalCount;
-  return interval.averageSpeed;
 }
 
 function bucketLabel(timestamp: string, includeTime = false) {
@@ -191,12 +179,12 @@ function buildWeatherSeries(
   );
 }
 
-function buildBicycleSeries(sensors: BicycleSensorMarker[], key: BicycleMetricKey) {
+function buildBicycleSeries(sensors: BicycleSensorMarker[], key: MovementMetricKey) {
   return seriesFromBuckets(
     sensors.flatMap((sensor) =>
       sensor.intervals.map((interval) => ({
         time: interval.time,
-        value: bicycleIntervalValueFor(interval, key),
+        value: movementIntervalValueFor(interval, key),
       }))
     ),
     key === "bicycleCount" ? sumValues : averageIncludingZero,
@@ -301,15 +289,10 @@ function weatherSummaries(
   });
 }
 
-function bicycleSummaries(sensors: BicycleSensorMarker[]): MetricSummary[] {
-  const configs = [
-    { key: "bicycleCount", label: "Bicycle count", unit: "bikes", color: "#ef4444" },
-    { key: "bicycleAverageSpeed", label: "Average speed", unit: "km/h", color: "#14b8a6" },
-  ] as const;
-
-  return configs.map((config) => {
+function movementSummaries(sensors: BicycleSensorMarker[]): MetricSummary[] {
+  return MOVEMENT_HOVER_METRICS.map((config) => {
     const latestValues = sensors
-      .map((sensor) => bicycleValueFor(sensor, config.key))
+      .map((sensor) => movementValueFor(sensor, config.key))
       .filter((value): value is number => value != null && Number.isFinite(value));
 
     return {
@@ -383,7 +366,7 @@ function tooltipHtml(
       )
     : "";
   const bicycle = selectedDataset === "bicycleSensors"
-    ? summarySection("Bicycle counters", bicycleSummaries(bicycleSensors))
+    ? summarySection("Movement", movementSummaries(bicycleSensors))
     : "";
 
   if (!soil && !weather && !bicycle) {
@@ -469,7 +452,7 @@ export default function DistrictLayer({
       ? weatherSummaries(weatherStations, weatherSensors).find(
           (item) => item.key === visualizationMetric
         )
-      : bicycleSummaries(districtBicycleSensors).find(
+      : movementSummaries(districtBicycleSensors).find(
           (item) => item.key === visualizationMetric
         );
 

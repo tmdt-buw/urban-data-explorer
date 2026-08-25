@@ -1,3 +1,4 @@
+/* eslint-disable react-refresh/only-export-components */
 import {
   createContext,
   useCallback,
@@ -59,6 +60,17 @@ const enToDe: Record<string, string> = {
   "Soil moisture by depth": "Bodenfeuchte nach Tiefe",
   "Soil water column by depth": "Bodenwassersäule nach Tiefe",
   "Soil suction by depth": "Bodensaugspannung nach Tiefe",
+  Activity: "Aktivit\u00e4t",
+  Walking: "Gehen",
+  Cycling: "Radfahren",
+  Completed: "Abgeschlossen",
+  Distance: "Distanz",
+  "Active time": "Aktive Zeit",
+  "Average pace": "Durchschnittstempo",
+  "Average speed": "Durchschnittsgeschwindigkeit",
+  "Estimated steps": "Gesch\u00e4tzte Schritte",
+  "Calculated from the planned route - not measured data.":
+    "Aus der geplanten Route berechnet \u2013 keine Messwerte.",
 };
 
 Object.assign(enToDe, {
@@ -74,7 +86,11 @@ Object.assign(enToDe, {
   "Toggle legend": "Legende umschalten",
   "Bicycle counter": "Fahrradzähler",
   "Bicycle count": "Fahrradanzahl",
+  "Count & speed": "Anzahl & Geschwindigkeit",
+  "Movement count (bikes)": "Bewegungsanzahl (Fahrr\u00e4der)",
+  "Movement sensor": "Bewegungssensor",
   "Bicycle measurements": "Fahrradmessungen",
+  "Movement measurements": "Bewegungsmessungen",
   "Weather station measurements": "Wetterstationsmessungen",
   "Weather / temperature sensor": "Wetter-/Temperatursensor",
   "Plant / soil sensor": "Pflanzen-/Bodensensor",
@@ -94,6 +110,7 @@ Object.assign(enToDe, {
   "Sensor type": "Sensortyp",
   Value: "Wert",
   Bicycle: "Fahrrad",
+  Movement: "Bewegung",
   "Soil sensors": "Bodensensoren",
   "Error:": "Fehler:",
 });

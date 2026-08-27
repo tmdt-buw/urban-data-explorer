@@ -11,42 +11,54 @@ export type TourTrack = {
   coordinates: [number, number][][];
 };
 
-export type TourActivitySummary = {
-  activityType: "walking" | "cycling";
-  completedDate: string;
-  distanceKm: number;
-  activeMinutes: number;
-  pace: {
+export type TourWalkingAggregate = {
+  activityCount: number;
+  averageActiveMinutes: number;
+  averagePace: {
     value: number;
-    unit: "min/km" | "km/h";
+    unit: "min/km";
   };
-  estimatedSteps?: number;
+  averageEstimatedSteps: number;
+};
+
+export type TourCyclingAggregate = {
+  activityCount: number;
+  averageActiveMinutes: number;
+  averageSpeed: {
+    value: number;
+    unit: "km/h";
+  };
+};
+
+export type TourRouteAggregate = {
+  contributorCount: number;
+  activityCount: number;
+  distanceKm: number;
+  walking: TourWalkingAggregate | null;
+  cycling: TourCyclingAggregate | null;
   notice: "derived-not-measured";
 };
 
-export type TourScenarioActivity = {
+export type TourScenarioRoute = {
+  routeKey: string;
   track: TourTrack;
-  activitySummary: TourActivitySummary;
+  aggregate: TourRouteAggregate;
 };
 
 export type TourScenario = {
-  schemaVersion: 1;
+  schemaVersion: 2;
   revision: string | null;
+  geometryRevision: string | null;
   status: TourScenarioStatus;
   updatedAt: string | null;
-  activities: TourScenarioActivity[] | null;
-  /** Backward-compatible alias for activities[0].track. */
-  track: TourTrack | null;
-  /** Backward-compatible alias for activities[0].activitySummary. */
-  activitySummary: TourActivitySummary | null;
+  routes: TourScenarioRoute[] | null;
 };
 
 export const IDLE_TOUR_SCENARIO: TourScenario = {
-  schemaVersion: 1,
+  schemaVersion: 2,
   revision: null,
+  geometryRevision: null,
   status: "idle",
   updatedAt: null,
-  activities: null,
-  track: null,
-  activitySummary: null,
+  routes: null,
 };

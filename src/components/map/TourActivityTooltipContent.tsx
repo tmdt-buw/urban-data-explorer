@@ -1,16 +1,15 @@
-import type { TourScenarioActivity } from "../../types/tourScenario";
+import type { TourScenarioRoute } from "../../types/tourScenario";
 import { useI18n } from "../../i18n";
-import { formatCompletedTourDate } from "./tourActivityPresentation";
 
 type TourActivityTooltipContentProps = {
-  activity: TourScenarioActivity;
+  route: TourScenarioRoute;
 };
 
 export default function TourActivityTooltipContent({
-  activity,
+  route,
 }: TourActivityTooltipContentProps) {
   const { language, t } = useI18n();
-  const { activitySummary: summary } = activity;
+  const { aggregate } = route;
   const locale = language === "de" ? "de-DE" : "en-US";
   const formatDecimal = (value: number) =>
     new Intl.NumberFormat(locale, {
@@ -22,35 +21,70 @@ export default function TourActivityTooltipContent({
     <div className="district-hover tour-track-hover">
       <dl className="district-hover-values tour-track-hover__values">
         <div className="district-hover-value">
-          <dt>{t("Activity")}</dt>
-          <dd>{t(summary.activityType === "walking" ? "Walking" : "Cycling")}</dd>
+          <dt>{t("Contributors")}</dt>
+          <dd>{aggregate.contributorCount.toLocaleString(locale)}</dd>
         </div>
         <div className="district-hover-value">
-          <dt>{t("Completed")}</dt>
-          <dd>{formatCompletedTourDate(summary.completedDate, language)}</dd>
+          <dt>{t("Completed tours")}</dt>
+          <dd>{aggregate.activityCount.toLocaleString(locale)}</dd>
         </div>
         <div className="district-hover-value">
           <dt>{t("Distance")}</dt>
-          <dd>{formatDecimal(summary.distanceKm)} km</dd>
+          <dd>{formatDecimal(aggregate.distanceKm)} km</dd>
         </div>
-        <div className="district-hover-value">
-          <dt>{t("Active time")}</dt>
-          <dd>{summary.activeMinutes} min</dd>
-        </div>
-        <div className="district-hover-value">
-          <dt>{t(summary.pace.unit === "min/km" ? "Average pace" : "Average speed")}</dt>
-          <dd>{formatDecimal(summary.pace.value)} {summary.pace.unit}</dd>
-        </div>
-        {summary.estimatedSteps != null && (
-          <div className="district-hover-value">
-            <dt>{t("Estimated steps")}</dt>
-            <dd>~{Math.round(summary.estimatedSteps).toLocaleString(locale)}</dd>
-          </div>
-        )}
       </dl>
-      <p className="tour-track-hover__notice">
-        {t("Calculated from the planned route - not measured data.")}
-      </p>
+
+      {aggregate.walking && (
+        <section aria-label={t("Walking")}>
+          <div className="district-hover-section-title">{t("Walking")}</div>
+          <dl className="district-hover-values tour-track-hover__values">
+            <div className="district-hover-value">
+              <dt>{t("Completed tours")}</dt>
+              <dd>{aggregate.walking.activityCount.toLocaleString(locale)}</dd>
+            </div>
+            <div className="district-hover-value">
+              <dt>{t("Average active time")}</dt>
+              <dd>{formatDecimal(aggregate.walking.averageActiveMinutes)} min</dd>
+            </div>
+            <div className="district-hover-value">
+              <dt>{t("Average pace")}</dt>
+              <dd>{formatDecimal(aggregate.walking.averagePace.value)} min/km</dd>
+            </div>
+            <div className="district-hover-value">
+              <dt>{t("Average estimated steps")}</dt>
+              <dd>
+                ~{Math.round(aggregate.walking.averageEstimatedSteps).toLocaleString(locale)}
+              </dd>
+            </div>
+          </dl>
+        </section>
+      )}
+
+      {aggregate.cycling && (
+        <section aria-label={t("Cycling")}>
+          <div className="district-hover-section-title">{t("Cycling")}</div>
+          <dl className="district-hover-values tour-track-hover__values">
+            <div className="district-hover-value">
+              <dt>{t("Completed tours")}</dt>
+              <dd>{aggregate.cycling.activityCount.toLocaleString(locale)}</dd>
+            </div>
+            <div className="district-hover-value">
+              <dt>{t("Average active time")}</dt>
+              <dd>{formatDecimal(aggregate.cycling.averageActiveMinutes)} min</dd>
+            </div>
+            <div className="district-hover-value">
+              <dt>{t("Average speed")}</dt>
+              <dd>{formatDecimal(aggregate.cycling.averageSpeed.value)} km/h</dd>
+            </div>
+          </dl>
+        </section>
+      )}
+
+      {aggregate.notice === "derived-not-measured" && (
+        <p className="tour-track-hover__notice">
+          {t("Calculated from the planned routes - not measured data.")}
+        </p>
+      )}
     </div>
   );
 }

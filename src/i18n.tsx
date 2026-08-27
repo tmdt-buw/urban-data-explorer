@@ -71,6 +71,15 @@ const enToDe: Record<string, string> = {
   "Estimated steps": "Gesch\u00e4tzte Schritte",
   "Calculated from the planned route - not measured data.":
     "Aus der geplanten Route berechnet \u2013 keine Messwerte.",
+  Contributors: "Spenderzahl",
+  contributors: "Spenderinnen und Spender",
+  "Completed tours": "Abgeschlossene Touren",
+  "completed tours": "abgeschlossene Touren",
+  "Average active time": "Durchschnittliche aktive Zeit",
+  "Average estimated steps": "Durchschnittlich gesch\u00e4tzte Schritte",
+  "Aggregated route": "Aggregierte Route",
+  "Calculated from the planned routes - not measured data.":
+    "Aus den geplanten Routen berechnet \u2013 keine Messwerte.",
 };
 
 Object.assign(enToDe, {

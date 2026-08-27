@@ -2,14 +2,15 @@ import { useEffect, useMemo, useRef } from "react";
 import { Pane, Polyline, Tooltip, useMap } from "react-leaflet";
 import L from "leaflet";
 
-import type { TourScenarioActivity } from "../../types/tourScenario";
+import type { TourScenarioRoute } from "../../types/tourScenario";
+import { useI18n } from "../../i18n";
 import { collectTourTrackSegments } from "./tourTrackGeometry";
 import TourActivityTooltipContent from "./TourActivityTooltipContent";
 import { TOUR_TRACK_PANE } from "./layerPanes";
 
 type TourTrackLayerProps = {
-  activities: TourScenarioActivity[] | null;
-  revision: string | null;
+  routes: TourScenarioRoute[] | null;
+  geometryRevision: string | null;
 };
 
 const TRACK_COLORS = [
@@ -21,44 +22,80 @@ const TRACK_COLORS = [
   "#0f766e",
 ];
 
-export default function TourTrackLayer({ activities, revision }: TourTrackLayerProps) {
+function stableRouteColor(routeKey: string): string {
+  let hash = 2166136261;
+  for (let index = 0; index < routeKey.length; index += 1) {
+    hash ^= routeKey.charCodeAt(index);
+    hash = Math.imul(hash, 16777619);
+  }
+  return TRACK_COLORS[(hash >>> 0) % TRACK_COLORS.length];
+}
+
+export default function TourTrackLayer({
+  routes,
+  geometryRevision,
+}: TourTrackLayerProps) {
   const map = useMap();
-  const fittedRevision = useRef<string | null>(null);
-  const segments = useMemo(() => collectTourTrackSegments(activities), [activities]);
+  const { t } = useI18n();
+  const fittedGeometryRevision = useRef<string | null>(null);
+  const segments = useMemo(() => collectTourTrackSegments(routes), [routes]);
 
   useEffect(() => {
-    if (!activities || !revision || fittedRevision.current === revision) return;
+    if (
+      !routes ||
+      !geometryRevision ||
+      fittedGeometryRevision.current === geometryRevision
+    ) {
+      return;
+    }
     const points = segments.flatMap(({ coordinates }) =>
       coordinates.map(([longitude, latitude]) => L.latLng(latitude, longitude))
     );
     if (points.length > 1) {
       map.fitBounds(L.latLngBounds(points), { padding: [36, 36], maxZoom: 15 });
-      fittedRevision.current = revision;
+      fittedGeometryRevision.current = geometryRevision;
     }
-  }, [activities, map, revision, segments]);
+  }, [geometryRevision, map, routes, segments]);
 
-  if (!activities) return null;
+  if (!routes) return null;
 
   return (
     <Pane
       name={TOUR_TRACK_PANE.name}
       style={{ zIndex: TOUR_TRACK_PANE.zIndex }}
     >
-      {segments.map(({ activityIndex, segmentIndex, coordinates }) => {
-        const activity = activities[activityIndex];
-        if (!activity) return null;
+      {segments.map(({ routeIndex, routeKey, segmentIndex, coordinates }) => {
+        const route = routes[routeIndex];
+        if (!route) return null;
+        const accessibleLabel = `${t("Aggregated route")}: ${route.aggregate.contributorCount} ${t(
+          "contributors"
+        )}, ${route.aggregate.activityCount} ${t("completed tours")}`;
 
         return (
           <Polyline
-            key={`${revision || "tour"}-${activityIndex}-${segmentIndex}`}
+            key={`${routeKey}-${segmentIndex}`}
             positions={coordinates.map(([longitude, latitude]) => [latitude, longitude])}
             pathOptions={{
-              color: TRACK_COLORS[activityIndex % TRACK_COLORS.length],
-              weight: 5,
+              color: stableRouteColor(routeKey),
+              weight: Math.min(8, 4 + Math.log2(route.aggregate.activityCount + 1)),
               opacity: 0.9,
             }}
             eventHandlers={{
               click: (event) => event.target.openTooltip(),
+              add: (event) => {
+                const layer = event.target as L.Polyline;
+                const element = layer.getElement();
+                if (!element) return;
+                element.setAttribute("tabindex", "0");
+                element.setAttribute("role", "button");
+                element.setAttribute("aria-label", accessibleLabel);
+                element.addEventListener("keydown", (keyboardEvent) => {
+                  const keyEvent = keyboardEvent as KeyboardEvent;
+                  if (keyEvent.key !== "Enter" && keyEvent.key !== " ") return;
+                  keyEvent.preventDefault();
+                  layer.openTooltip();
+                });
+              },
             }}
           >
             <Tooltip
@@ -68,7 +105,7 @@ export default function TourTrackLayer({ activities, revision }: TourTrackLayerP
               opacity={1}
               sticky
             >
-              <TourActivityTooltipContent activity={activity} />
+              <TourActivityTooltipContent route={route} />
             </Tooltip>
           </Polyline>
         );

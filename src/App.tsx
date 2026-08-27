@@ -220,9 +220,7 @@ export default function App() {
             ...previous,
             status: "unavailable",
             updatedAt: new Date().toISOString(),
-            activities: null,
-            track: null,
-            activitySummary: null,
+            routes: null,
           }));
         }
       } finally {
@@ -316,8 +314,8 @@ export default function App() {
               sensors={sensors}
               bicycleSensors={bicycleSensors}
               localWeatherStations={localWeatherStations}
-              tourActivities={tourScenario.activities}
-              tourRevision={tourScenario.revision}
+              tourRoutes={tourScenario.routes}
+              tourGeometryRevision={tourScenario.geometryRevision}
             />
           </div>
         </div>

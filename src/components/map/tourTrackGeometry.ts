@@ -1,18 +1,20 @@
-import type { TourScenarioActivity } from "../../types/tourScenario";
+import type { TourScenarioRoute } from "../../types/tourScenario";
 
 export type TourTrackSegment = {
-  activityIndex: number;
+  routeIndex: number;
+  routeKey: string;
   segmentIndex: number;
   coordinates: [number, number][];
 };
 
 export function collectTourTrackSegments(
-  activities: TourScenarioActivity[] | null
+  routes: TourScenarioRoute[] | null
 ): TourTrackSegment[] {
-  if (!activities) return [];
-  return activities.flatMap(({ track }, activityIndex) =>
+  if (!routes) return [];
+  return routes.flatMap(({ routeKey, track }, routeIndex) =>
     track.coordinates.map((coordinates, segmentIndex) => ({
-      activityIndex,
+      routeIndex,
+      routeKey,
       segmentIndex,
       coordinates,
     }))

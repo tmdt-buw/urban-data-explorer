@@ -8,7 +8,7 @@ import type { SensorMarker, SensorReading } from "../../types/sensor";
 import type { WeatherStationModel } from "../../types/weatherStationModel";
 import type { BicycleSensorMarker } from "../../types/bicycleSensor";
 import type { BezirkProps } from "../../types/geo";
-import type { TourScenarioActivity } from "../../types/tourScenario";
+import type { TourScenarioRoute } from "../../types/tourScenario";
 
 import FitBounds from "./FitBounds";
 import DistrictLayer from "./DistrictLayer";
@@ -18,7 +18,7 @@ import SolidSensorMarkers from "./SolidSensorMarkers";
 import Legend from "./Legend";
 import VisualizationControl from "./VisualizationControl";
 import TourTrackLayer from "./TourTrackLayer";
-import { getVisibleTourActivities } from "./movementVisibility";
+import { getVisibleTourRoutes } from "./movementVisibility";
 import {
   getVisualizationDataset,
   type VisualizationMetric,
@@ -43,8 +43,8 @@ export type WeatherMapProps = {
   sensors: SensorMarker[];
   bicycleSensors: BicycleSensorMarker[];
   localWeatherStations: WeatherStationModel[];
-  tourActivities: TourScenarioActivity[] | null;
-  tourRevision: string | null;
+  tourRoutes: TourScenarioRoute[] | null;
+  tourGeometryRevision: string | null;
 };
 
 export default function WeatherMap({
@@ -53,8 +53,8 @@ export default function WeatherMap({
   sensors,
   bicycleSensors,
   localWeatherStations,
-  tourActivities,
-  tourRevision,
+  tourRoutes,
+  tourGeometryRevision,
 }: WeatherMapProps) {
   const [visualizationMetric, setVisualizationMetric] =
     useState<VisualizationMetric>("soilTemperature");
@@ -68,9 +68,9 @@ export default function WeatherMap({
     selectedDataset === "weatherStations" ? localWeatherStations : [];
   const visibleBicycleSensors =
     selectedDataset === "bicycleSensors" ? bicycleSensors : [];
-  const visibleTourActivities = getVisibleTourActivities(
+  const visibleTourRoutes = getVisibleTourRoutes(
     selectedDataset,
-    tourActivities
+    tourRoutes
   );
 
   return (
@@ -99,7 +99,10 @@ export default function WeatherMap({
 
       <BicycleSensorMarkers sensors={visibleBicycleSensors} />
 
-      <TourTrackLayer activities={visibleTourActivities} revision={tourRevision} />
+      <TourTrackLayer
+        routes={visibleTourRoutes}
+        geometryRevision={tourGeometryRevision}
+      />
 
       <VisualizationControl
         value={visualizationMetric}

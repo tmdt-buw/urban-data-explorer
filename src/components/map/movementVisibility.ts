@@ -1,4 +1,4 @@
-import type { TourScenarioActivity } from "../../types/tourScenario";
+import type { TourScenarioRoute } from "../../types/tourScenario";
 import type { VisualizationDataset } from "./visualization";
 
 /**
@@ -6,9 +6,9 @@ import type { VisualizationDataset } from "./visualization";
  * counters. Keeping this decision in one place prevents routes from leaking
  * into unrelated weather or soil views.
  */
-export function getVisibleTourActivities(
+export function getVisibleTourRoutes(
   dataset: VisualizationDataset,
-  activities: TourScenarioActivity[] | null
-): TourScenarioActivity[] | null {
-  return dataset === "bicycleSensors" ? activities : null;
+  routes: TourScenarioRoute[] | null
+): TourScenarioRoute[] | null {
+  return dataset === "bicycleSensors" ? routes : null;
 }

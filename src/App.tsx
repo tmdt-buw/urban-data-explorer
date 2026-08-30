@@ -6,6 +6,7 @@ import "./LanguageSelect.css";
 
 import WeatherMap from "./components/map/WeatherMap";
 import Sidebar from "./components/sidebar/Sidebar";
+import EnvironmentalBootLoader from "./components/loading/EnvironmentalBootLoader";
 import { I18nProvider } from "./i18n";
 
 import {
@@ -284,7 +285,7 @@ export default function App() {
   if (!geoData) {
     return (
       <I18nProvider>
-        <div>Loading GeoJSON...</div>
+        <EnvironmentalBootLoader />
       </I18nProvider>
     );
   }

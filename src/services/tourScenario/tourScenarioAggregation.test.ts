@@ -33,8 +33,8 @@ const track = (
 ) => ({ type: "MultiLineString", coordinates });
 
 const aggregate = (overrides: Record<string, unknown> = {}) => ({
-  contributorCount: 3,
-  activityCount: 3,
+  contributorCount: 2,
+  activityCount: 4,
   distanceKm: 2.3,
   walking: {
     activityCount: 2,
@@ -43,7 +43,7 @@ const aggregate = (overrides: Record<string, unknown> = {}) => ({
     averageEstimatedSteps: 3100,
   },
   cycling: {
-    activityCount: 1,
+    activityCount: 2,
     averageActiveMinutes: 12.5,
     averageSpeed: { value: 14.9, unit: "km/h" },
   },
@@ -81,7 +81,7 @@ test("parses and whitelists the aggregate schema v2 boundary", () => {
 
   assert.equal(parsed.schemaVersion, 2);
   assert.equal(parsed.routes?.length, 1);
-  assert.equal(parsed.routes?.[0].aggregate.contributorCount, 3);
+  assert.equal(parsed.routes?.[0].aggregate.contributorCount, 2);
   assert.equal(parsed.routes?.[0].aggregate.walking?.averagePace.unit, "min/km");
   assert.equal(parsed.routes?.[0].aggregate.cycling?.averageSpeed.unit, "km/h");
   assert.equal("sourceWebIds" in parsed, false);
@@ -130,7 +130,7 @@ test("rejects malformed aggregate counts, units, keys and coordinates", () => {
   assert.throws(
     () =>
       parseTourScenario(
-        readyV2([route("route-a", track(), aggregate({ contributorCount: 4 }))])
+        readyV2([route("route-a", track(), aggregate({ contributorCount: 5 }))])
       ),
     /aggregate counts/
   );
@@ -163,7 +163,11 @@ test("rejects malformed aggregate counts, units, keys and coordinates", () => {
   );
 });
 
-test("rejects ready routes below the three-contributor privacy threshold", () => {
+test("accepts two contributors and rejects routes below that threshold", () => {
+  assert.equal(
+    parseTourScenario(readyV2()).routes?.[0].aggregate.contributorCount,
+    2
+  );
   assert.throws(
     () =>
       parseTourScenario(
@@ -171,12 +175,66 @@ test("rejects ready routes below the three-contributor privacy threshold", () =>
           route(
             "route-a",
             track(),
-            aggregate({ contributorCount: 2, activityCount: 3 })
+            aggregate({ contributorCount: 1 })
           ),
         ])
       ),
     /contributor threshold/
   );
+});
+
+test("accepts a route-level aggregate when walking and cycling subgroups are suppressed", () => {
+  const parsed = parseTourScenario(
+    readyV2([
+      route(
+        "same-catalog-route",
+        track(),
+        aggregate({
+          contributorCount: 2,
+          activityCount: 2,
+          walking: null,
+          cycling: null,
+        })
+      ),
+    ])
+  );
+  const aggregateResult = parsed.routes?.[0].aggregate;
+  assert.equal(aggregateResult?.contributorCount, 2);
+  assert.equal(aggregateResult?.activityCount, 2);
+  assert.equal(aggregateResult?.walking, null);
+  assert.equal(aggregateResult?.cycling, null);
+
+  const markup = renderToStaticMarkup(
+    createElement(TourActivityTooltipContent, { route: parsed.routes![0] })
+  );
+  assert.match(markup, /Contributors/);
+  assert.match(markup, /Completed tours/);
+  assert.match(markup, /Distance/);
+  assert.doesNotMatch(markup, /Walking|Cycling|Average pace|Average speed/);
+});
+
+test("allows route totals to include a privacy-suppressed activity subgroup", () => {
+  const parsed = parseTourScenario(
+    readyV2([
+      route(
+        "mixed-threshold-route",
+        track(),
+        aggregate({
+          contributorCount: 3,
+          activityCount: 3,
+          walking: null,
+          cycling: {
+            activityCount: 2,
+            averageActiveMinutes: 12.5,
+            averageSpeed: { value: 14.9, unit: "km/h" },
+          },
+        })
+      ),
+    ])
+  );
+  assert.equal(parsed.routes?.[0].aggregate.activityCount, 3);
+  assert.equal(parsed.routes?.[0].aggregate.walking, null);
+  assert.equal(parsed.routes?.[0].aggregate.cycling?.activityCount, 2);
 });
 
 test("accepts a privacy-suppressed empty ready result and enforces route limits", () => {
@@ -259,7 +317,7 @@ test("renders aggregate route values without individual completion data", () => 
 
   assert.match(markup, /class="district-hover tour-track-hover"/);
   assert.match(markup, /Contributors/);
-  assert.match(markup, />3</);
+  assert.match(markup, />2</);
   assert.match(markup, /Completed tours/);
   assert.match(markup, /Walking/);
   assert.match(markup, /13\.3 min\/km/);

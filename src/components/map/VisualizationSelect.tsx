@@ -25,9 +25,9 @@ export function VisualizationSelect({ value, onChange }: VisualizationSelectProp
   return (
     <div className="visualization-control">
       <div className="visualization-field">
-        <label htmlFor="district-visualization-sensor-type">Sensor type</label>
+        <label htmlFor="district-visualization-type">Type</label>
         <select
-          id="district-visualization-sensor-type"
+          id="district-visualization-type"
           value={selectedDataset}
           onChange={(event) =>
             handleDatasetChange(event.target.value as VisualizationDataset)

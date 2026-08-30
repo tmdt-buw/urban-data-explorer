@@ -18,7 +18,7 @@ const MAX_DISTANCE_KM = 100_000;
 const MAX_ACTIVE_MINUTES = 10_000_000;
 const MAX_PACE_OR_SPEED = 10_000;
 const MAX_ESTIMATED_STEPS = 1_000_000_000;
-const MIN_CONTRIBUTORS_PER_ROUTE = 3;
+const MIN_CONTRIBUTORS_PER_ROUTE = 2;
 const ROUTE_KEY_PATTERN = /^[A-Za-z0-9][A-Za-z0-9._:-]*$/;
 const DATASPACE_ID_PATTERN = /^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$/;
 
@@ -206,10 +206,13 @@ function parseAggregate(value: unknown): TourRouteAggregate {
   const activityCount = positiveInteger(input.activityCount, "activity count");
   const walking = parseWalkingAggregate(input.walking);
   const cycling = parseCyclingAggregate(input.cycling);
-  if (!walking && !cycling) throw new Error("Route aggregate has no activities.");
   const groupedActivityCount =
     (walking?.activityCount ?? 0) + (cycling?.activityCount ?? 0);
-  if (contributorCount > activityCount || groupedActivityCount !== activityCount) {
+  if (
+    contributorCount > activityCount ||
+    groupedActivityCount > activityCount ||
+    (walking && cycling && groupedActivityCount !== activityCount)
+  ) {
     throw new Error("Inconsistent route aggregate counts.");
   }
   return {

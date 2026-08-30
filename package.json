@@ -1,13 +1,13 @@
 {
   "name": "environmental-monitoring",
   "private": true,
-  "version": "0.3.5",
+  "version": "0.3.6",
   "type": "module",
   "scripts": {
     "dev": "vite --host 0.0.0.0 --port 5173",
     "build": "tsc -b && vite build",
     "lint": "eslint .",
-    "test": "tsx --test src/services/tourScenario/tourScenarioAggregation.test.ts src/embedMode.test.ts src/layoutCompatibility.test.ts src/components/sidebar/Sidebar.test.tsx src/components/map/VisualizationControl.test.tsx",
+    "test": "tsx --test src/services/tourScenario/tourScenarioAggregation.test.ts src/embedMode.test.ts src/layoutCompatibility.test.ts src/components/loading/EnvironmentalBootLoader.test.tsx src/components/sidebar/Sidebar.test.tsx src/components/map/VisualizationControl.test.tsx",
     "preview": "vite preview --host 0.0.0.0 --port 4173",
     "gen:weather": "tsx src/scripts/generate-local-weather.ts"
   },

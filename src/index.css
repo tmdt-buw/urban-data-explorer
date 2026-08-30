@@ -3,6 +3,9 @@
 /* Globale Basis-Styles */
 :root {
   --environmental-viewport-height: 100vh;
+  --environmental-scrollbar-track: #e8eef5;
+  --environmental-scrollbar-thumb: #7896b8;
+  --environmental-scrollbar-thumb-hover: #496d96;
   font-family: "Manrope", "Segoe UI", system-ui, -apple-system, Arial, sans-serif;
   color: #111827;
 }
@@ -22,6 +25,112 @@ body,
   height: var(--environmental-viewport-height);
   min-width: 0;
   min-height: 0;
+}
+
+/* Full-canvas data boot state. The host Dataspace startup screen is separate. */
+.environmental-loader {
+  width: 100%;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  box-sizing: border-box;
+  margin: 0;
+  padding: 3rem 1.25rem;
+  overflow: hidden;
+  color: #14253d;
+  background:
+    radial-gradient(circle at 50% 38%, rgba(23, 89, 173, 0.09), transparent 18rem),
+    #f5f7fb;
+  font-family: Manrope, Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  text-align: center;
+}
+
+.environmental-loader,
+.environmental-loader *,
+.environmental-loader *::before,
+.environmental-loader *::after {
+  box-sizing: border-box;
+}
+
+.environmental-loader--standalone {
+  height: 100vh;
+  height: 100dvh;
+  min-height: 100vh;
+  min-height: 100dvh;
+}
+
+.environmental-loader--embedded {
+  height: 100%;
+  min-height: 0;
+  flex: 1 1 auto;
+  background:
+    radial-gradient(circle at 50% 38%, rgba(23, 89, 173, 0.075), transparent 18rem),
+    #ffffff;
+}
+
+.environmental-loader__mark {
+  display: grid;
+  width: 5rem;
+  height: 5rem;
+  place-items: center;
+  border: 1px solid #cbdcf2;
+  border-radius: 1.5rem;
+  color: #1759ad;
+  background: #eff6ff;
+  box-shadow: 0 14px 30px rgba(15, 40, 74, 0.1);
+  transform: rotate(-5deg);
+}
+
+.environmental-loader__mark svg {
+  width: 2.35rem;
+  height: 2.35rem;
+  overflow: visible;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.65;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.environmental-loader h1 {
+  margin: 1.25rem 0 0.55rem;
+  color: #10284a;
+  font-size: clamp(1.8rem, 4vw, 2.8rem);
+  font-weight: 700;
+  letter-spacing: -0.035em;
+}
+
+.environmental-loader p {
+  max-width: 34rem;
+  margin: 0;
+  color: #64748b;
+  font-weight: 650;
+  line-height: 1.5;
+}
+
+.environmental-loader__rail {
+  width: min(18rem, 70vw);
+  height: 0.25rem;
+  overflow: hidden;
+  margin-top: 1.5rem;
+  border-radius: 999px;
+  background: #dce4ef;
+}
+
+.environmental-loader__rail > span {
+  display: block;
+  width: 42%;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, #1759ad, #4f8dd7);
+  animation: environmental-load 1.25s ease-in-out infinite alternate;
+}
+
+@keyframes environmental-load {
+  from { transform: translateX(-105%); }
+  to { transform: translateX(243%); }
 }
 
 /* =========================================
@@ -80,12 +189,30 @@ body,
   gap: 10px;
   box-sizing: border-box;
   overflow-y: auto;
-  scrollbar-width: none;
+  overscroll-behavior: contain;
+  scrollbar-color: var(--environmental-scrollbar-thumb) var(--environmental-scrollbar-track);
+  scrollbar-gutter: stable;
+  scrollbar-width: thin;
 }
 
 .app-sidebar::-webkit-scrollbar {
-  width: 0;
-  height: 0;
+  width: 10px;
+  height: 10px;
+}
+
+.app-sidebar::-webkit-scrollbar-track {
+  border-radius: 999px;
+  background: var(--environmental-scrollbar-track);
+}
+
+.app-sidebar::-webkit-scrollbar-thumb {
+  border: 2px solid var(--environmental-scrollbar-track);
+  border-radius: 999px;
+  background: var(--environmental-scrollbar-thumb);
+}
+
+.app-sidebar::-webkit-scrollbar-thumb:hover {
+  background: var(--environmental-scrollbar-thumb-hover);
 }
 
 /* generische Card in der Sidebar */
@@ -461,12 +588,29 @@ body,
   overscroll-behavior: contain;
   pointer-events: auto;
   touch-action: pan-y;
-  scrollbar-width: none;
+  scrollbar-color: var(--environmental-scrollbar-thumb) var(--environmental-scrollbar-track);
+  scrollbar-gutter: stable;
+  scrollbar-width: thin;
 }
 
 .info.legend::-webkit-scrollbar {
-  width: 0;
-  height: 0;
+  width: 9px;
+  height: 9px;
+}
+
+.info.legend::-webkit-scrollbar-track {
+  border-radius: 999px;
+  background: var(--environmental-scrollbar-track);
+}
+
+.info.legend::-webkit-scrollbar-thumb {
+  border: 2px solid var(--environmental-scrollbar-track);
+  border-radius: 999px;
+  background: var(--environmental-scrollbar-thumb);
+}
+
+.info.legend::-webkit-scrollbar-thumb:hover {
+  background: var(--environmental-scrollbar-thumb-hover);
 }
 
 .visualization-control-wrapper {
@@ -624,14 +768,32 @@ body,
   width: 282px;
   max-height: min(72vh, 720px);
   overflow-y: auto;
-  scrollbar-width: none;
+  overscroll-behavior: contain;
+  scrollbar-color: var(--environmental-scrollbar-thumb) var(--environmental-scrollbar-track);
+  scrollbar-gutter: stable;
+  scrollbar-width: thin;
   color: #111827;
   font-family: "Manrope", "Segoe UI", system-ui, -apple-system, Arial, sans-serif;
 }
 
 .district-hover::-webkit-scrollbar {
-  width: 0;
-  height: 0;
+  width: 9px;
+  height: 9px;
+}
+
+.district-hover::-webkit-scrollbar-track {
+  border-radius: 999px;
+  background: var(--environmental-scrollbar-track);
+}
+
+.district-hover::-webkit-scrollbar-thumb {
+  border: 2px solid var(--environmental-scrollbar-track);
+  border-radius: 999px;
+  background: var(--environmental-scrollbar-thumb);
+}
+
+.district-hover::-webkit-scrollbar-thumb:hover {
+  background: var(--environmental-scrollbar-thumb-hover);
 }
 
 .district-hover-title {
@@ -782,4 +944,13 @@ body,
 .fa-map-marker svg {
   width: 58%;
   height: 58%;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .environmental-loader__rail > span {
+    margin: 0 auto;
+    animation: none;
+    opacity: 0.62;
+    transform: none;
+  }
 }

@@ -33,6 +33,8 @@ const enToDe: Record<string, string> = {
   English: "Englisch",
   German: "Deutsch",
   "Loading GeoJSON...": "GeoJSON wird geladen...",
+  "Loading your personal environmental view …":
+    "Deine persönliche Umweltansicht wird geladen …",
   "Environmental Monitoring": "Umweltmonitoring",
   "Error while generating local weather values.":
     "Fehler beim Generieren lokaler Wetterwerte.",
@@ -116,7 +118,7 @@ Object.assign(enToDe, {
   "Soil water column (dm)": "Bodenwassersäule (dm)",
   Sensor: "Sensor",
   "Soil / plant sensor": "Boden-/Pflanzensensor",
-  "Sensor type": "Sensortyp",
+  Type: "Typ",
   Value: "Wert",
   Bicycle: "Fahrrad",
   Movement: "Bewegung",

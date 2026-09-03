@@ -74,8 +74,10 @@ const enToDe: Record<string, string> = {
   "Calculated from the planned route - not measured data.":
     "Aus der geplanten Route berechnet \u2013 keine Messwerte.",
   Contributors: "Spenderzahl",
+  contributor: "Spenderin oder Spender",
   contributors: "Spenderinnen und Spender",
   "Completed tours": "Abgeschlossene Touren",
+  "completed tour": "abgeschlossene Tour",
   "completed tours": "abgeschlossene Touren",
   "Average active time": "Durchschnittliche aktive Zeit",
   "Average estimated steps": "Durchschnittlich gesch\u00e4tzte Schritte",

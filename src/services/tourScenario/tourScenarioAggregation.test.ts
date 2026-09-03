@@ -163,11 +163,42 @@ test("rejects malformed aggregate counts, units, keys and coordinates", () => {
   );
 });
 
-test("accepts two contributors and rejects routes below that threshold", () => {
-  assert.equal(
-    parseTourScenario(readyV2()).routes?.[0].aggregate.contributorCount,
-    2
+test("accepts and renders route aggregates from one contributor", () => {
+  const parsed = parseTourScenario(
+    readyV2([
+      route(
+        "single-contributor-route",
+        track(),
+        aggregate({
+          contributorCount: 1,
+          activityCount: 1,
+          walking: {
+            activityCount: 1,
+            averageActiveMinutes: 30,
+            averagePace: { value: 13.3, unit: "min/km" },
+            averageEstimatedSteps: 3100,
+          },
+          cycling: null,
+        })
+      ),
+    ])
   );
+
+  assert.equal(
+    parsed.routes?.[0].aggregate.contributorCount,
+    1
+  );
+
+  const markup = renderToStaticMarkup(
+    createElement(TourActivityTooltipContent, { route: parsed.routes![0] })
+  );
+  assert.match(markup, /Contributors/);
+  assert.match(markup, />1</);
+  assert.match(markup, /Walking/);
+  assert.match(markup, /13\.3 min\/km/);
+});
+
+test("rejects route aggregates without a contributor", () => {
   assert.throws(
     () =>
       parseTourScenario(
@@ -175,11 +206,11 @@ test("accepts two contributors and rejects routes below that threshold", () => {
           route(
             "route-a",
             track(),
-            aggregate({ contributorCount: 1 })
+            aggregate({ contributorCount: 0 })
           ),
         ])
       ),
-    /contributor threshold/
+    /contributor count/
   );
 });
 
@@ -267,11 +298,18 @@ test("accepts a privacy-suppressed empty ready result and enforces route limits"
   );
 });
 
-test("passes through a validated optional dataspace id without changing the default URL", () => {
+test("requires a dataspace id and passes each validated instance through", () => {
   const endpoint = "/sync-worker/environmental/scenario";
   assert.equal(
     scenarioUrlWithDataspace(endpoint, "https://solid-dataspace.example/environmental-monitoring/"),
-    endpoint
+    null
+  );
+  assert.equal(
+    scenarioUrlWithDataspace(
+      `${endpoint}?dataspaceId=stadt-wuppertal`,
+      "https://solid-dataspace.example/environmental-monitoring/"
+    ),
+    null
   );
   assert.equal(
     scenarioUrlWithDataspace(

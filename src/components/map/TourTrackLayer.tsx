@@ -67,9 +67,15 @@ export default function TourTrackLayer({
       {segments.map(({ routeIndex, routeKey, segmentIndex, coordinates }) => {
         const route = routes[routeIndex];
         if (!route) return null;
-        const accessibleLabel = `${t("Aggregated route")}: ${route.aggregate.contributorCount} ${t(
-          "contributors"
-        )}, ${route.aggregate.activityCount} ${t("completed tours")}`;
+        const contributorLabel =
+          route.aggregate.contributorCount === 1
+            ? t("contributor")
+            : t("contributors");
+        const completedTourLabel =
+          route.aggregate.activityCount === 1
+            ? t("completed tour")
+            : t("completed tours");
+        const accessibleLabel = `${t("Aggregated route")}: ${route.aggregate.contributorCount} ${contributorLabel}, ${route.aggregate.activityCount} ${completedTourLabel}`;
 
         return (
           <Polyline

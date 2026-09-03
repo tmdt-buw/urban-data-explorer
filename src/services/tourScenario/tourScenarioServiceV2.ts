@@ -18,7 +18,7 @@ const MAX_DISTANCE_KM = 100_000;
 const MAX_ACTIVE_MINUTES = 10_000_000;
 const MAX_PACE_OR_SPEED = 10_000;
 const MAX_ESTIMATED_STEPS = 1_000_000_000;
-const MIN_CONTRIBUTORS_PER_ROUTE = 2;
+const MIN_CONTRIBUTORS_PER_ROUTE = 1;
 const ROUTE_KEY_PATTERN = /^[A-Za-z0-9][A-Za-z0-9._:-]*$/;
 const DATASPACE_ID_PATTERN = /^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$/;
 
@@ -292,10 +292,10 @@ export function parseTourScenario(value: unknown): TourScenario {
 export function scenarioUrlWithDataspace(
   configuredUrl: string,
   currentHref: string
-): string {
+): string | null {
   const current = new URL(currentHref);
   const requestedDataspaceId = current.searchParams.get("dataspaceId");
-  if (!requestedDataspaceId) return configuredUrl;
+  if (!requestedDataspaceId) return null;
   if (!DATASPACE_ID_PATTERN.test(requestedDataspaceId)) {
     throw new Error("Invalid dataspace identifier.");
   }
@@ -310,6 +310,16 @@ export function scenarioUrlWithDataspace(
 export async function fetchTourScenario(signal?: AbortSignal): Promise<TourScenario> {
   const configuredUrl = import.meta.env.VITE_TOUR_SCENARIO_URL || DEFAULT_SCENARIO_URL;
   const url = scenarioUrlWithDataspace(configuredUrl, window.location.href);
+  if (!url) {
+    return {
+      schemaVersion: 2,
+      revision: null,
+      geometryRevision: null,
+      status: "unavailable",
+      updatedAt: null,
+      routes: null,
+    };
+  }
   const controller = new AbortController();
   const timeoutId = window.setTimeout(() => controller.abort(), 10_000);
   const abort = () => controller.abort();

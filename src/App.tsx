@@ -34,19 +34,11 @@ import {
 } from "./services/weatherStations/weatherStationService";
 import { fetchTourScenario } from "./services/tourScenario/tourScenarioService";
 
+const DATA_REFRESH_INTERVAL_MS = 60 * 60 * 1000;
+
 export default function App() {
   const [geoData, setGeoData] =
     useState<FeatureCollection<Geometry, BezirkProps> | null>(null);
-
-  const [temps, setTemps] = useState<
-    Record<
-      string,
-      {
-        latest: { temperature: number; humidity: number };
-        history: SensorReading[];
-      }
-    >
-  >({});
 
   const [sensors, setSensors] = useState<SensorMarker[]>([]);
   const [weatherReport, setWeatherReport] = useState<SensorReading | null>(null);
@@ -59,6 +51,12 @@ export default function App() {
   const [localLoading, setLocalLoading] = useState(false);
   const [localError, setLocalError] = useState<string | null>(null);
   const [localLastGenerated, setLocalLastGenerated] = useState<Date | null>(null);
+
+  // Only the first load blocks the view; polling keeps the current map visible.
+  const [catalogLoaded, setCatalogLoaded] = useState(false);
+  const [sensorDataLoaded, setSensorDataLoaded] = useState(false);
+  const [bicycleDataLoaded, setBicycleDataLoaded] = useState(false);
+  const [tourScenarioLoaded, setTourScenarioLoaded] = useState(false);
 
   useEffect(() => {
     let isMounted = true;
@@ -108,52 +106,49 @@ export default function App() {
     );
   }
 
-  async function refreshCatalogWeatherStations(showLoading = false) {
-    if (showLoading) {
-      setLocalLoading(true);
-    }
-
-    try {
-      const stations = await loadCatalogWeatherStationsFromFiles();
-
-      setLocalWeatherStations((prev) => {
-        const nonCatalogStations = prev.filter(
-          (station) =>
-            !CATALOG_WEATHER_STATIONS.some(
-              (cfg) => cfg.stationId === station.station.stationId
-            )
-        );
-
-        return [...nonCatalogStations, ...stations];
-      });
-
-      setLocalLastGenerated(new Date());
-      setLocalError(null);
-    } catch (e: unknown) {
-      console.error(e);
-      setLocalError(
-        e instanceof Error ? e.message : "Error while updating catalog weather stations."
-      );
-    } finally {
-      if (showLoading) {
-        setLocalLoading(false);
-      }
-    }
-  }
-
   useEffect(() => {
     let cancelled = false;
+    let inFlight = false;
 
     async function pollCatalogStations() {
-      if (cancelled) return;
-      await refreshCatalogWeatherStations(false);
+      if (cancelled || inFlight) return;
+      inFlight = true;
+
+      try {
+        const stations = await loadCatalogWeatherStationsFromFiles();
+        if (cancelled) return;
+
+        setLocalWeatherStations((prev) => {
+          const nonCatalogStations = prev.filter(
+            (station) =>
+              !CATALOG_WEATHER_STATIONS.some(
+                (cfg) => cfg.stationId === station.station.stationId
+              )
+          );
+
+          return [...nonCatalogStations, ...stations];
+        });
+
+        setLocalLastGenerated(new Date());
+        setLocalError(null);
+      } catch (e: unknown) {
+        if (!cancelled) {
+          console.error(e);
+          setLocalError(
+            e instanceof Error ? e.message : "Error while updating catalog weather stations."
+          );
+        }
+      } finally {
+        inFlight = false;
+        if (!cancelled) setCatalogLoaded(true);
+      }
     }
 
     pollCatalogStations();
 
     const intervalId = window.setInterval(() => {
       pollCatalogStations();
-    }, 60_000);
+    }, DATA_REFRESH_INTERVAL_MS);
 
     return () => {
       cancelled = true;
@@ -166,18 +161,29 @@ export default function App() {
     const loadedGeoData = geoData;
 
     let isMounted = true;
+    let inFlight = false;
 
     async function loadData() {
+      if (!isMounted || inFlight) return;
+      inFlight = true;
       try {
-        const [solidSensorData, wr] = await Promise.all([
+        // A failed source must not finish the boot loader while another is pending.
+        const [sensorResult, weatherResult] = await Promise.allSettled([
           fetchSolidSensorData(POD_WEATHER_URLS, loadedGeoData),
           fetchWeatherReportFromApi("Wuppertal, Germany"),
         ]);
 
-        if (isMounted) {
-          setTemps(solidSensorData.districtWeather);
+        if (!isMounted) return;
+
+        if (weatherResult.status === "fulfilled") {
+          setWeatherReport(weatherResult.value);
+        } else {
+          console.error("Error while loading weather report:", weatherResult.reason);
+        }
+
+        if (sensorResult.status === "fulfilled") {
+          const solidSensorData = sensorResult.value;
           setSensors(solidSensorData.sensors);
-          setWeatherReport(wr);
 
           const allTimes = solidSensorData.sensors
             .map((s) => s.latest.time)
@@ -187,14 +193,19 @@ export default function App() {
           if (allTimes.length > 0) {
             setLastUpdated(new Date(Math.max(...allTimes)));
           }
+        } else {
+          console.error("Error while loading sensors:", sensorResult.reason);
         }
       } catch (err) {
         console.error("Error while loading:", err);
+      } finally {
+        inFlight = false;
+        if (isMounted) setSensorDataLoaded(true);
       }
     }
 
     loadData();
-    const interval = setInterval(loadData, 3600_000);
+    const interval = setInterval(loadData, DATA_REFRESH_INTERVAL_MS);
 
     return () => {
       isMounted = false;
@@ -227,13 +238,14 @@ export default function App() {
       } finally {
         inFlight = false;
         controller = null;
+        if (!cancelled) setTourScenarioLoaded(true);
       }
     }
 
     void refreshTourScenario();
     const intervalId = window.setInterval(() => {
       void refreshTourScenario();
-    }, 30_000);
+    }, DATA_REFRESH_INTERVAL_MS);
 
     return () => {
       cancelled = true;
@@ -247,8 +259,11 @@ export default function App() {
     const loadedGeoData = geoData;
 
     let isMounted = true;
+    let inFlight = false;
 
     async function loadBicycleData() {
+      if (!isMounted || inFlight) return;
+      inFlight = true;
       try {
         const loadedBicycleSensors = await fetchBicycleSensors(
           BICYCLE_SENSOR_SOURCES,
@@ -270,11 +285,14 @@ export default function App() {
         }
       } catch (err) {
         console.error("Error while loading bicycle sensors:", err);
+      } finally {
+        inFlight = false;
+        if (isMounted) setBicycleDataLoaded(true);
       }
     }
 
     loadBicycleData();
-    const interval = setInterval(loadBicycleData, 60_000);
+    const interval = setInterval(loadBicycleData, DATA_REFRESH_INTERVAL_MS);
 
     return () => {
       isMounted = false;
@@ -282,7 +300,13 @@ export default function App() {
     };
   }, [geoData]);
 
-  if (!geoData) {
+  if (
+    !geoData ||
+    !catalogLoaded ||
+    !sensorDataLoaded ||
+    !bicycleDataLoaded ||
+    !tourScenarioLoaded
+  ) {
     return (
       <I18nProvider>
         <EnvironmentalBootLoader />
@@ -311,7 +335,6 @@ export default function App() {
           <div className="app-map-container">
             <WeatherMap
               geoData={geoData}
-              temps={temps}
               sensors={sensors}
               bicycleSensors={bicycleSensors}
               localWeatherStations={localWeatherStations}

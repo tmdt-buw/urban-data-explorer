@@ -24,6 +24,7 @@ import type { BicycleSensorMarker } from "../../types/bicycleSensor";
 import {
   parseTourScenario,
   scenarioUrlWithDataspace,
+  sharedScenarioUrl,
 } from "./tourScenarioService";
 
 (globalThis as typeof globalThis & { React: typeof React }).React = React;
@@ -344,6 +345,31 @@ test("requires a dataspace id and passes each validated instance through", () =>
         ),
       /dataspace identifier/
     );
+  }
+});
+
+test("all five instances request the shared feed independently of their Dataspace id", () => {
+  for (const id of ["test", "test2", "stadt-wuppertal", "dace", "timberconnect"]) {
+    assert.equal(
+      sharedScenarioUrl(undefined, `https://solid-dataspace-${id}.tmdt.info/environmental-monitoring/?dataspaceId=${id}`),
+      "/sync-worker/environmental/scenario/shared"
+    );
+  }
+  assert.equal(sharedScenarioUrl(undefined, "https://dataspace.example/environmental-monitoring/"),
+    "/sync-worker/environmental/scenario/shared");
+});
+
+test("localhost uses the deployed shared worker without an instance id or credentials", () => {
+  for (const origin of ["http://localhost:5173", "http://127.0.0.1:8080", "http://[::1]:4173"]) {
+    assert.equal(sharedScenarioUrl(undefined, `${origin}/environmental-monitoring/`),
+      "https://solid-dataspace-test.tmdt.info/sync-worker/environmental/scenario/shared");
+  }
+  assert.equal(sharedScenarioUrl("https://worker.example/environmental/scenario?dataspaceId=test", "http://localhost:5173/"),
+    "https://worker.example/environmental/scenario/shared");
+  assert.equal(sharedScenarioUrl("/custom/shared?dataspaceId=test", "http://localhost:5173/?dataspaceId=test2"),
+    "/custom/shared");
+  for (const url of ["javascript:alert(1)", "https://user:secret@worker.example/shared"]) {
+    assert.throws(() => sharedScenarioUrl(url, "http://localhost:5173/"), /Invalid shared/);
   }
 });
 

@@ -8,7 +8,10 @@ import type {
   TourWalkingAggregate,
 } from "../../types/tourScenario";
 
-const DEFAULT_SCENARIO_URL = "/sync-worker/environmental/scenario";
+export const DEFAULT_SCENARIO_URL = "/sync-worker/environmental/scenario/shared";
+// All five deployed domains proxy the same worker. Local views use that worker
+// too, rather than a separate local database. Override via VITE_TOUR_SCENARIO_URL.
+const LOCAL_SHARED_WORKER_ORIGIN = "https://solid-dataspace-test.tmdt.info";
 const MAX_ROUTES = 100;
 const MAX_TRACK_POINTS = 20_000;
 const MAX_REVISION_LENGTH = 200;
@@ -308,18 +311,7 @@ export function scenarioUrlWithDataspace(
 }
 
 export async function fetchTourScenario(signal?: AbortSignal): Promise<TourScenario> {
-  const configuredUrl = import.meta.env.VITE_TOUR_SCENARIO_URL || DEFAULT_SCENARIO_URL;
-  const url = scenarioUrlWithDataspace(configuredUrl, window.location.href);
-  if (!url) {
-    return {
-      schemaVersion: 2,
-      revision: null,
-      geometryRevision: null,
-      status: "unavailable",
-      updatedAt: null,
-      routes: null,
-    };
-  }
+  const url = sharedScenarioUrl(import.meta.env.VITE_TOUR_SCENARIO_URL, window.location.href);
   const controller = new AbortController();
   const timeoutId = window.setTimeout(() => controller.abort(), 10_000);
   const abort = () => controller.abort();
@@ -340,4 +332,24 @@ export async function fetchTourScenario(signal?: AbortSignal): Promise<TourScena
     window.clearTimeout(timeoutId);
     signal?.removeEventListener("abort", abort);
   }
+}
+
+export function sharedScenarioUrl(configuredUrl: string | undefined, currentHref: string): string {
+  const current = new URL(currentHref);
+  const isLocal = ["localhost", "127.0.0.1", "[::1]"].includes(current.hostname);
+  const target = new URL(
+    configuredUrl || DEFAULT_SCENARIO_URL,
+    !configuredUrl && isLocal ? LOCAL_SHARED_WORKER_ORIGIN : current.origin
+  );
+  if (!["https:", "http:"].includes(target.protocol) || target.username || target.password) {
+    throw new Error("Invalid shared tour scenario URL.");
+  }
+  // Upgrade previously configured canonical endpoints; never apply the viewer's
+  // Dataspace id to the shared collection or fall back to a private/scoped feed.
+  target.pathname = target.pathname.replace(/\/environmental\/scenario\/?$/, "/environmental/scenario/shared");
+  target.searchParams.delete("dataspaceId");
+  target.hash = "";
+  return target.origin === current.origin
+    ? `${target.pathname}${target.search}`
+    : target.toString();
 }

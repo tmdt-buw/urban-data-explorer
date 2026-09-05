@@ -22,6 +22,14 @@ type OpenMeteoAirQualityResponse = {
 
 let openMeteoCache: { t: number; value: SensorReading | null } | null = null;
 
+async function fetchOpenMeteoJson<T>(url: string): Promise<T> {
+  const response = await fetch(url);
+  if (!response.ok) {
+    throw new Error(`Open-Meteo request failed (${response.status}).`);
+  }
+  return response.json() as Promise<T>;
+}
+
 export async function fetchWeatherReportFromApi(
   _location: string
 ): Promise<SensorReading | null> {
@@ -48,16 +56,20 @@ export async function fetchWeatherReportFromApi(
       `&current=nitrogen_dioxide,european_aqi,us_aqi` +
       `&timezone=Europe%2FBerlin`;
 
-    const [wRes, aRes] = await Promise.all([fetch(weatherUrl), fetch(airUrl)]);
+    // Wait for both response bodies, even if one request fails first.
+    const [weatherResult, airResult] = await Promise.allSettled([
+      fetchOpenMeteoJson<OpenMeteoWeatherResponse>(weatherUrl),
+      fetchOpenMeteoJson<OpenMeteoAirQualityResponse>(airUrl),
+    ]);
 
-    if (!wRes.ok) {
-      console.error("Open-Meteo weather HTTP error:", wRes.status, wRes.statusText);
+    if (weatherResult.status === "rejected") {
+      console.error("Open-Meteo weather error:", weatherResult.reason);
       openMeteoCache = { t: now, value: null };
       return null;
     }
 
-    const wData = (await wRes.json()) as OpenMeteoWeatherResponse;
-    const aData = aRes.ok ? ((await aRes.json()) as OpenMeteoAirQualityResponse) : null;
+    const wData = weatherResult.value;
+    const aData = airResult.status === "fulfilled" ? airResult.value : null;
 
     const time = wData.current?.time
       ? new Date(wData.current.time).toISOString()

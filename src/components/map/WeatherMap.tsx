@@ -1,10 +1,10 @@
 //weatherMap.tsx
-import { useState } from "react";
+import { memo, useMemo, useState } from "react";
 import { MapContainer, TileLayer } from "react-leaflet";
 import type { FeatureCollection, Geometry } from "geojson";
 import type { LatLngBoundsExpression } from "leaflet";
 
-import type { SensorMarker, SensorReading } from "../../types/sensor";
+import type { SensorMarker } from "../../types/sensor";
 import type { WeatherStationModel } from "../../types/weatherStationModel";
 import type { BicycleSensorMarker } from "../../types/bicycleSensor";
 import type { BezirkProps } from "../../types/geo";
@@ -12,6 +12,7 @@ import type { TourScenarioRoute } from "../../types/tourScenario";
 
 import FitBounds from "./FitBounds";
 import DistrictLayer from "./DistrictLayer";
+import { prepareDistrictData } from "./districtData";
 import BicycleSensorMarkers from "./BicycleSensorMarkers";
 import LocalWeatherStationMarkers from "./LocalWeatherStationMarkers";
 import SolidSensorMarkers from "./SolidSensorMarkers";
@@ -26,6 +27,13 @@ import {
 
 import "leaflet/dist/leaflet.css";
 
+const CachedSolidSensorMarkers = memo(SolidSensorMarkers);
+const CachedWeatherStationMarkers = memo(LocalWeatherStationMarkers);
+const CachedBicycleSensorMarkers = memo(BicycleSensorMarkers);
+const EMPTY_SENSORS: SensorMarker[] = [];
+const EMPTY_WEATHER_STATIONS: WeatherStationModel[] = [];
+const EMPTY_BICYCLE_SENSORS: BicycleSensorMarker[] = [];
+
 const WUPPERTAL_BOUNDS: LatLngBoundsExpression = [
   [51.1897, 7.056],
   [51.3194, 7.289],
@@ -33,13 +41,6 @@ const WUPPERTAL_BOUNDS: LatLngBoundsExpression = [
 
 export type WeatherMapProps = {
   geoData: FeatureCollection<Geometry, BezirkProps>;
-  temps: Record<
-    string,
-    {
-      latest: { temperature: number; humidity: number };
-      history: SensorReading[];
-    }
-  >;
   sensors: SensorMarker[];
   bicycleSensors: BicycleSensorMarker[];
   localWeatherStations: WeatherStationModel[];
@@ -49,7 +50,6 @@ export type WeatherMapProps = {
 
 export default function WeatherMap({
   geoData,
-  temps,
   sensors,
   bicycleSensors,
   localWeatherStations,
@@ -59,15 +59,21 @@ export default function WeatherMap({
   const [visualizationMetric, setVisualizationMetric] =
     useState<VisualizationMetric>("soilTemperature");
   const selectedDataset = getVisualizationDataset(visualizationMetric);
-  const visibleSensors = sensors.filter((sensor) => {
-    if (selectedDataset === "soilSensors") return sensor.sensorType === "plant";
-    if (selectedDataset === "weatherStations") return sensor.sensorType === "weather";
-    return false;
-  });
+  // Prepare all types before mounting the map, while the initial loader is still visible.
+  // https://react.dev/reference/react/useMemo#skipping-expensive-recalculations
+  const preparedDistricts = useMemo(
+    () => prepareDistrictData({ geoData, sensors, bicycleSensors, localWeatherStations }),
+    [geoData, sensors, bicycleSensors, localWeatherStations]
+  );
+  const soilSensors = useMemo(() => sensors.filter((sensor) => sensor.sensorType === "plant"), [sensors]);
+  const weatherSensors = useMemo(() => sensors.filter((sensor) => sensor.sensorType === "weather"), [sensors]);
+  const visibleSensors = selectedDataset === "soilSensors"
+    ? soilSensors
+    : selectedDataset === "weatherStations" ? weatherSensors : EMPTY_SENSORS;
   const visibleLocalWeatherStations =
-    selectedDataset === "weatherStations" ? localWeatherStations : [];
+    selectedDataset === "weatherStations" ? localWeatherStations : EMPTY_WEATHER_STATIONS;
   const visibleBicycleSensors =
-    selectedDataset === "bicycleSensors" ? bicycleSensors : [];
+    selectedDataset === "bicycleSensors" ? bicycleSensors : EMPTY_BICYCLE_SENSORS;
   const visibleTourRoutes = getVisibleTourRoutes(
     selectedDataset,
     tourRoutes
@@ -84,20 +90,17 @@ export default function WeatherMap({
 
       <DistrictLayer
         geoData={geoData}
-        temps={temps}
-        sensors={sensors}
-        bicycleSensors={bicycleSensors}
-        localWeatherStations={localWeatherStations}
+        prepared={preparedDistricts}
         visualizationMetric={visualizationMetric}
       />
 
-      <LocalWeatherStationMarkers
+      <CachedWeatherStationMarkers
         stations={visibleLocalWeatherStations}
       />
 
-      <SolidSensorMarkers sensors={visibleSensors} />
+      <CachedSolidSensorMarkers sensors={visibleSensors} />
 
-      <BicycleSensorMarkers sensors={visibleBicycleSensors} />
+      <CachedBicycleSensorMarkers sensors={visibleBicycleSensors} />
 
       <TourTrackLayer
         routes={visibleTourRoutes}

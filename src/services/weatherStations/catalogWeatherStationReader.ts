@@ -1,4 +1,5 @@
 import type { CatalogWeatherStationFile } from "./catalogWeatherStationMapper";
+import { fetchPublicMonitoringResource } from "../publicCache/publicMonitoringCache";
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
@@ -80,9 +81,7 @@ export async function loadCatalogWeatherStationFromFile(
   path: string,
   options: LoadCatalogWeatherStationOptions = {}
 ): Promise<CatalogWeatherStationFile> {
-  const url = `${path}${path.includes("?") ? "&" : "?"}_ts=${Date.now()}`;
-
-  const response = await fetch(url, {
+  const response = await fetchPublicMonitoringResource(path, {
     cache: "no-store",
   });
 

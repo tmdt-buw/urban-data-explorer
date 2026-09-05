@@ -325,6 +325,9 @@ export async function fetchTourScenario(signal?: AbortSignal): Promise<TourScena
       signal: controller.signal,
     });
     if (!response.ok) {
+      if (response.status === 404) {
+        throw new Error("Shared tour endpoint is missing (404). Update the central sync worker and check /sync-worker/public-cache/health. Re-approving a donation cannot fix a missing endpoint.");
+      }
       throw new Error(`Tour scenario request failed (${response.status}).`);
     }
     return parseTourScenario(await response.json());

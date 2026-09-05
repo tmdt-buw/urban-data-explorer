@@ -1,4 +1,5 @@
 import type { BicycleSensorSource } from "../../config/bicycleSensors";
+import { fetchPublicMonitoringResource } from "../publicCache/publicMonitoringCache";
 import type {
   BicycleIntervalSummary,
   BicycleSensorMarker,
@@ -28,7 +29,7 @@ async function fetchJsonWithTimeout(url: string, timeoutMs: number): Promise<unk
   const timeoutId = globalThis.setTimeout(() => controller.abort(), timeoutMs);
 
   try {
-    const response = await fetch(url, { signal: controller.signal, cache: "no-store" });
+    const response = await fetchPublicMonitoringResource(url, { signal: controller.signal, cache: "no-store" });
     if (!response.ok) {
       throw new Error(`Bicycle sensor file could not be loaded: ${url} (${response.status})`);
     }

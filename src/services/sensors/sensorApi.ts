@@ -1,4 +1,5 @@
 import type { DistrictWeatherMapping, SensorMarker, SensorReading } from "../../types/sensor";
+import { fetchPublicMonitoringResource } from "../publicCache/publicMonitoringCache";
 import {
   normalizeName,
   findDistrictForCoordinates,
@@ -33,7 +34,7 @@ async function fetchJsonWithTimeout(url: string, timeoutMs: number): Promise<unk
   const timeoutId = globalThis.setTimeout(() => controller.abort(), timeoutMs);
 
   try {
-    const res = await fetch(url, { signal: controller.signal });
+    const res = await fetchPublicMonitoringResource(url, { signal: controller.signal });
     if (!res.ok) return null;
     return res.json();
   } finally {
@@ -172,7 +173,7 @@ export async function fetchSensorsWithDistricts(
 
 export async function fetchWeatherReportFromSensor(url: string): Promise<SensorReading | null> {
   try {
-    const res = await fetch(url);
+    const res = await fetchPublicMonitoringResource(url);
     if (!res.ok) return null;
 
     const sensorData = await res.json();

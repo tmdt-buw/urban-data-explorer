@@ -1,4 +1,5 @@
 import type { SensorReading } from "../../types/sensor";
+import { fetchPublicMonitoringResource } from "../publicCache/publicMonitoringCache";
 
 type OpenMeteoWeatherResponse = {
   current?: {
@@ -23,7 +24,7 @@ type OpenMeteoAirQualityResponse = {
 let openMeteoCache: { t: number; value: SensorReading | null } | null = null;
 
 async function fetchOpenMeteoJson<T>(url: string): Promise<T> {
-  const response = await fetch(url);
+  const response = await fetchPublicMonitoringResource(url);
   if (!response.ok) {
     throw new Error(`Open-Meteo request failed (${response.status}).`);
   }

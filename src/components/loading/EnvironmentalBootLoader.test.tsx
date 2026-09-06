@@ -5,6 +5,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 
 import EnvironmentalBootLoader from "./EnvironmentalBootLoader";
 import { translateText } from "../../i18n";
+import { faTemperatureHigh } from "@fortawesome/free-solid-svg-icons";
 
 Object.assign(globalThis, { React });
 
@@ -22,6 +23,8 @@ test("exposes a translated, accessible map loading status", () => {
   assert.match(markup, /role="progressbar"/);
   assert.match(markup, /aria-label="Loading your personal environmental view …"/);
   assert.match(markup, /aria-hidden="true"/);
+  assert.match(markup, /data-icon="temperature-high"/);
+  assert.ok(markup.includes(`d="${faTemperatureHigh.icon[4]}"`));
 
   assert.equal(
     translateText("Loading your personal environmental view …", "de"),
@@ -36,4 +39,5 @@ test("exposes a translated, accessible map loading status", () => {
     <EnvironmentalBootLoader embedded />
   );
   assert.match(embeddedMarkup, /environmental-loader--embedded/);
+  assert.ok(embeddedMarkup.includes(`d="${faTemperatureHigh.icon[4]}"`));
 });

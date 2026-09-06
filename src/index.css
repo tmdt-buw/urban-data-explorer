@@ -87,11 +87,8 @@ body,
   width: 2.35rem;
   height: 2.35rem;
   overflow: visible;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 1.65;
-  stroke-linecap: round;
-  stroke-linejoin: round;
+  fill: currentColor;
+  stroke: none;
 }
 
 .environmental-loader h1 {

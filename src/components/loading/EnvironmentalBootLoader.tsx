@@ -1,5 +1,8 @@
 import { useI18n } from "../../i18n";
 import { isDataspaceManagerEmbed } from "../../embedMode";
+import { faTemperatureHigh } from "@fortawesome/free-solid-svg-icons";
+
+const [iconWidth, iconHeight, , , iconPath] = faTemperatureHigh.icon;
 
 /**
  * Full-canvas loading state used while the personal environmental view is prepared.
@@ -24,10 +27,8 @@ export default function EnvironmentalBootLoader({
       aria-busy="true"
     >
       <span className="environmental-loader__mark" aria-hidden="true">
-        <svg viewBox="0 0 24 24" focusable="false">
-          <path d="M12 21s6-5.3 6-11a6 6 0 1 0-12 0c0 5.7 6 11 6 11Z" />
-          <path d="M9.1 12.8c3.8.2 5.8-1.8 5.8-5.6-3.8-.2-5.8 1.8-5.8 5.6Z" />
-          <path d="m9.2 14.6 4.1-4.1" />
+        <svg viewBox={`0 0 ${iconWidth} ${iconHeight}`} focusable="false" data-icon={faTemperatureHigh.iconName}>
+          {(Array.isArray(iconPath) ? iconPath : [iconPath]).map((d, index) => <path key={index} d={d} />)}
         </svg>
       </span>
       <h1>{t("Environmental Monitoring")}</h1>

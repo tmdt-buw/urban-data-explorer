@@ -19,7 +19,8 @@ export default function TourActivityTooltipContent({
 
   return (
     <div className="district-hover tour-track-hover">
-      <dl className="district-hover-values tour-track-hover__values">
+      <div className="district-hover-title">Solid Tours</div>
+      <dl className="district-hover-values">
         <div className="district-hover-value">
           <dt>{t("Contributors")}</dt>
           <dd>{aggregate.contributorCount.toLocaleString(locale)}</dd>
@@ -37,7 +38,7 @@ export default function TourActivityTooltipContent({
       {aggregate.walking && (
         <section aria-label={t("Walking")}>
           <div className="district-hover-section-title">{t("Walking")}</div>
-          <dl className="district-hover-values tour-track-hover__values">
+          <dl className="district-hover-values">
             <div className="district-hover-value">
               <dt>{t("Completed tours")}</dt>
               <dd>{aggregate.walking.activityCount.toLocaleString(locale)}</dd>
@@ -63,7 +64,7 @@ export default function TourActivityTooltipContent({
       {aggregate.cycling && (
         <section aria-label={t("Cycling")}>
           <div className="district-hover-section-title">{t("Cycling")}</div>
-          <dl className="district-hover-values tour-track-hover__values">
+          <dl className="district-hover-values">
             <div className="district-hover-value">
               <dt>{t("Completed tours")}</dt>
               <dd>{aggregate.cycling.activityCount.toLocaleString(locale)}</dd>
@@ -78,12 +79,6 @@ export default function TourActivityTooltipContent({
             </div>
           </dl>
         </section>
-      )}
-
-      {aggregate.notice === "derived-not-measured" && (
-        <p className="tour-track-hover__notice">
-          {t("Calculated from the planned routes - not measured data.")}
-        </p>
       )}
     </div>
   );

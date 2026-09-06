@@ -5,6 +5,7 @@ import React, { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 
 import TourActivityTooltipContent from "../../components/map/TourActivityTooltipContent";
+import { I18nProvider } from "../../i18n";
 import {
   MOVEMENT_HOVER_METRICS,
   movementValueFor,
@@ -380,6 +381,8 @@ test("renders aggregate route values without individual completion data", () => 
   );
 
   assert.match(markup, /class="district-hover tour-track-hover"/);
+  assert.match(markup, /class="district-hover-title">Solid Tours</);
+  assert.equal((markup.match(/<dl class="district-hover-values">/g) ?? []).length, 3);
   assert.match(markup, /Contributors/);
   assert.match(markup, />2</);
   assert.match(markup, /Completed tours/);
@@ -388,8 +391,56 @@ test("renders aggregate route values without individual completion data", () => 
   assert.match(markup, /~3,100/);
   assert.match(markup, /Cycling/);
   assert.match(markup, /14\.9 km\/h/);
-  assert.match(markup, /Calculated from the planned routes - not measured data\./);
+  assert.doesNotMatch(markup, /Calculated from|not measured data|tour-track-hover__notice/);
   assert.doesNotMatch(markup, /Activities|2026-08-20|WebID|profile\/card/);
+});
+
+test("renders only the available activity section without a footer", () => {
+  for (const mode of ["walking", "cycling"] as const) {
+    const otherMode = mode === "walking" ? "cycling" : "walking";
+    const parsed = parseTourScenario(readyV2([
+      route("route-a", track(), aggregate({ activityCount: 2, [otherMode]: null })),
+    ]));
+    const markup = renderToStaticMarkup(
+      createElement(TourActivityTooltipContent, { route: parsed.routes![0] })
+    );
+
+    assert.equal((markup.match(/<section /g) ?? []).length, 1);
+    assert.match(markup, mode === "walking" ? /aria-label="Walking"/ : /aria-label="Cycling"/);
+    assert.doesNotMatch(markup, mode === "walking" ? /Cycling|km\/h/ : /Walking|min\/km|steps/);
+    assert.doesNotMatch(markup, /Calculated from|tour-track-hover__notice/);
+    assert.equal(parsed.routes![0].aggregate.notice, "derived-not-measured");
+  }
+});
+
+test("keeps German labels and localized values in the shared tooltip layout", (context) => {
+  const previousWindow = Object.getOwnPropertyDescriptor(globalThis, "window");
+  context.after(() => {
+    if (previousWindow) Object.defineProperty(globalThis, "window", previousWindow);
+    else Reflect.deleteProperty(globalThis, "window");
+  });
+  Object.defineProperty(globalThis, "window", {
+    configurable: true,
+    value: { location: { search: "?lang=de" }, get parent() { return this; } },
+  });
+
+  const parsed = parseTourScenario(readyV2());
+  const markup = renderToStaticMarkup(
+    createElement(I18nProvider, {
+      language: "de",
+      children: createElement(TourActivityTooltipContent, { route: parsed.routes![0] }),
+    })
+  );
+
+  assert.match(markup, /class="district-hover-title">Solid Tours</);
+  assert.match(markup, /Abgeschlossene Touren/);
+  assert.match(markup, /aria-label="Gehen"/);
+  assert.match(markup, /aria-label="Radfahren"/);
+  assert.match(markup, /Durchschnittlich geschätzte Schritte/);
+  assert.match(markup, /~3\.100/);
+  assert.match(markup, /13,3 min\/km/);
+  assert.match(markup, /14,9 km\/h/);
+  assert.doesNotMatch(markup, /Calculated from|Aus den geplanten Routen|tour-track-hover__notice/);
 });
 
 test("shows aggregate routes only with the Movement sensor type", () => {

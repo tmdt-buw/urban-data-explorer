@@ -811,6 +811,7 @@ body,
 .district-hover-values {
   display: grid;
   gap: 4px;
+  margin: 0;
 }
 
 .district-hover-value {
@@ -820,13 +821,22 @@ body,
   font-size: 12px;
 }
 
-.district-hover-value span {
+.district-hover-value span,
+.district-hover-value dt {
   color: #4b5563;
 }
 
-.district-hover-value strong {
+.district-hover-value strong,
+.district-hover-value dd {
   color: #111827;
+  font-weight: 700;
+  text-align: right;
   white-space: nowrap;
+}
+
+.district-hover-value dt,
+.district-hover-value dd {
+  margin: 0;
 }
 
 .district-hover-chart {
@@ -868,33 +878,13 @@ body,
   white-space: normal;
 }
 
-.tour-track-hover__values {
-  margin: 0;
+.tour-track-hover {
+  width: 100%;
 }
 
-.tour-track-hover__values dt,
-.tour-track-hover__values dd {
-  margin: 0;
-}
-
-.tour-track-hover__values dt {
-  color: #4b5563;
-}
-
-.tour-track-hover__values dd {
-  color: #111827;
-  font-weight: 800;
-  text-align: right;
-  white-space: nowrap;
-}
-
-.tour-track-hover__notice {
-  margin: 10px 0 0;
-  padding-top: 7px;
-  border-top: 1px solid #e5e7eb;
-  color: #6b7280;
-  font-size: 11px;
-  line-height: 1.45;
+.tour-track-hover dt {
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 
 /* =========================================

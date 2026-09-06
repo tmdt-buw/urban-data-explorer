@@ -56,6 +56,14 @@ test("stops the indeterminate loader animation when reduced motion is requested"
   );
 });
 
+test("tour tooltips share the district value styles and fit narrow screens", () => {
+  assert.match(css, /\.district-hover-value span,\s*\.district-hover-value dt\s*\{/);
+  assert.match(css, /\.district-hover-value strong,\s*\.district-hover-value dd\s*\{/);
+  assert.match(css, /\.tour-track-hover\s*\{[^}]*width:\s*100%/s);
+  assert.match(css, /\.tour-track-hover dt\s*\{[^}]*min-width:\s*0[^}]*overflow-wrap:\s*anywhere/s);
+  assert.doesNotMatch(css, /tour-track-hover__notice/);
+});
+
 test("matches the shared full-app loader geometry in standalone and embed", () => {
   assert.match(
     css,

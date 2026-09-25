@@ -1,6 +1,6 @@
 # Environmental Monitoring
 
-## Shared Solid Tours donations
+## Shared City Tours donations
 
 All deployed views load `/sync-worker/environmental/scenario/shared` from the
 single shared Solid Data Connection Sync Worker. The current `dataspaceId` is

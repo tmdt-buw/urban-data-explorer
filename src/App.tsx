@@ -227,7 +227,7 @@ export default function App() {
         if (!cancelled) setTourScenario(next);
       } catch (error) {
         if (!cancelled) {
-          console.error("Solid Tours scenario load error:", error);
+          console.error("City Tours scenario load error:", error);
           setTourScenario((previous) => ({
             ...previous,
             status: "unavailable",

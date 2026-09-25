@@ -19,7 +19,7 @@ export default function TourActivityTooltipContent({
 
   return (
     <div className="district-hover tour-track-hover">
-      <div className="district-hover-title">Solid Tours</div>
+      <div className="district-hover-title">City Tours</div>
       <dl className="district-hover-values">
         <div className="district-hover-value">
           <dt>{t("Contributors")}</dt>

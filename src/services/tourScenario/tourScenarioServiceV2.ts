@@ -93,16 +93,16 @@ type TrackPointBudget = { count: number };
 function parseTrack(value: unknown, pointBudget: TrackPointBudget): TourTrack {
   const input = objectValue(value);
   if (input.type !== "MultiLineString" || !Array.isArray(input.coordinates)) {
-    throw new Error("Invalid Solid Tours track.");
+    throw new Error("Invalid City Tours track.");
   }
 
   const coordinates = input.coordinates.map((segment) => {
     if (!Array.isArray(segment) || segment.length < 2) {
-      throw new Error("Invalid Solid Tours track segment.");
+      throw new Error("Invalid City Tours track segment.");
     }
     return segment.map((point) => {
       if (!Array.isArray(point) || point.length !== 2) {
-        throw new Error("Invalid Solid Tours coordinate.");
+        throw new Error("Invalid City Tours coordinate.");
       }
       const [longitude, latitude] = point;
       if (
@@ -115,17 +115,17 @@ function parseTrack(value: unknown, pointBudget: TrackPointBudget): TourTrack {
         latitude < -90 ||
         latitude > 90
       ) {
-        throw new Error("Invalid Solid Tours coordinate.");
+        throw new Error("Invalid City Tours coordinate.");
       }
       pointBudget.count += 1;
       if (pointBudget.count > MAX_TRACK_POINTS) {
-        throw new Error("Solid Tours routes contain too many track points.");
+        throw new Error("City Tours routes contain too many track points.");
       }
       return [longitude, latitude] as [number, number];
     });
   });
 
-  if (coordinates.length === 0) throw new Error("Solid Tours track is empty.");
+  if (coordinates.length === 0) throw new Error("City Tours track is empty.");
   return { type: "MultiLineString", coordinates };
 }
 
@@ -136,7 +136,7 @@ function parseRouteKey(value: unknown): string {
     value.length > MAX_ROUTE_KEY_LENGTH ||
     !ROUTE_KEY_PATTERN.test(value)
   ) {
-    throw new Error("Invalid Solid Tours route key.");
+    throw new Error("Invalid City Tours route key.");
   }
   return value;
 }
@@ -235,14 +235,14 @@ function parseAggregate(value: unknown): TourRouteAggregate {
 
 function parseRoutes(value: unknown): TourScenarioRoute[] {
   if (!Array.isArray(value) || value.length > MAX_ROUTES) {
-    throw new Error("Invalid Solid Tours routes collection.");
+    throw new Error("Invalid City Tours routes collection.");
   }
   const pointBudget: TrackPointBudget = { count: 0 };
   const routeKeys = new Set<string>();
   return value.map((route) => {
     const input = objectValue(route);
     const routeKey = parseRouteKey(input.routeKey);
-    if (routeKeys.has(routeKey)) throw new Error("Duplicate Solid Tours route key.");
+    if (routeKeys.has(routeKey)) throw new Error("Duplicate City Tours route key.");
     routeKeys.add(routeKey);
     return {
       routeKey,

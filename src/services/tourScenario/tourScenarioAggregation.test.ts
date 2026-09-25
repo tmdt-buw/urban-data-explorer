@@ -381,7 +381,7 @@ test("renders aggregate route values without individual completion data", () => 
   );
 
   assert.match(markup, /class="district-hover tour-track-hover"/);
-  assert.match(markup, /class="district-hover-title">Solid Tours</);
+  assert.match(markup, /class="district-hover-title">City Tours</);
   assert.equal((markup.match(/<dl class="district-hover-values">/g) ?? []).length, 3);
   assert.match(markup, /Contributors/);
   assert.match(markup, />2</);
@@ -432,7 +432,7 @@ test("keeps German labels and localized values in the shared tooltip layout", (c
     })
   );
 
-  assert.match(markup, /class="district-hover-title">Solid Tours</);
+  assert.match(markup, /class="district-hover-title">City Tours</);
   assert.match(markup, /Abgeschlossene Touren/);
   assert.match(markup, /aria-label="Gehen"/);
   assert.match(markup, /aria-label="Radfahren"/);
@@ -498,12 +498,12 @@ test("keeps the existing combined Movement count and speed presentation", () => 
   );
 });
 
-test("keeps Solid Tours details out of the sidebar", () => {
+test("keeps City Tours details out of the sidebar", () => {
   const sidebarSource = readFileSync(
     new URL("../../components/sidebar/Sidebar.tsx", import.meta.url),
     "utf8"
   );
-  assert.doesNotMatch(sidebarSource, /TourActivity|tourScenario|Solid Tours/);
+  assert.doesNotMatch(sidebarSource, /TourActivity|tourScenario|City Tours/);
 });
 
 test("collects stable route-keyed segments and keeps them above districts", () => {
@@ -529,7 +529,7 @@ test("collects stable route-keyed segments and keeps them above districts", () =
       ["route-b", 1, 0],
     ]
   );
-  assert.equal(TOUR_TRACK_PANE.name, "solid-tours-tracks");
+  assert.equal(TOUR_TRACK_PANE.name, "city-tours-tracks");
   assert.ok(TOUR_TRACK_PANE.zIndex > LEAFLET_OVERLAY_PANE_Z_INDEX);
   assert.ok(TOUR_TRACK_PANE.zIndex < 600);
 });

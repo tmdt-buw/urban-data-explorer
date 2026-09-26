@@ -345,7 +345,7 @@ function summarySection(title: string, summaries: MetricSummary[]) {
 function tooltipHtml(districtName: string, section: string) {
   return `
     <div class="district-hover">
-      <div class="district-hover-title">${escapeHtml(districtName)}</div>
+      <div class="district-hover-title" translate="no">${escapeHtml(districtName)}</div>
       ${section || '<div class="district-hover-empty">No sensor data preloaded for this district.</div>'}
     </div>
   `;

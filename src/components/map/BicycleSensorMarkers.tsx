@@ -40,11 +40,11 @@ export default function BicycleSensorMarkers({ sensors }: BicycleSensorMarkersPr
           >
             <Tooltip direction="top" offset={[0, -8]} sticky>
               <div style={{ minWidth: 280 }}>
-                <strong>{sensor.name}</strong>
+                <strong translate="no">{sensor.name}</strong>
                 <br />
-                Street: {sensor.streetName}
+                Street: <span translate="no">{sensor.streetName}</span>
                 <br />
-                District: {sensor.district ?? "-"}
+                District: <span translate="no">{sensor.district ?? "-"}</span>
                 <br />
                 Latest interval: {latest.totalCount} bikes
                 <br />
@@ -61,15 +61,15 @@ export default function BicycleSensorMarkers({ sensors }: BicycleSensorMarkersPr
 
             <Popup>
               <div style={{ lineHeight: 1.4, maxWidth: 320 }}>
-                <strong>{sensor.name}</strong>
+                <strong translate="no">{sensor.name}</strong>
                 <br />
-                Device: {sensor.deviceId}
+                Device: <span translate="no">{sensor.deviceId}</span>
                 <br />
-                Street: {sensor.streetName}
+                Street: <span translate="no">{sensor.streetName}</span>
                 <br />
                 Coordinates: {sensor.lat.toFixed(5)}, {sensor.lng.toFixed(5)}
                 <br />
-                District: {sensor.district ?? "-"}
+                District: <span translate="no">{sensor.district ?? "-"}</span>
                 <br />
                 Location: {sensor.locationSource}
                 <br />

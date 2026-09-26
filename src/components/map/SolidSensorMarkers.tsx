@@ -98,7 +98,7 @@ export default function SolidSensorMarkers({ sensors }: SolidSensorMarkersProps)
                       : "Sensor"}
                   </strong>
                   <br />
-                  {s.district ? `District: ${s.district}` : "District: -"}
+                  District: <span translate="no">{s.district || "-"}</span>
                   <br />
                   Temp: {temp != null ? `${temp} \u00b0C` : "-"}
                   <br />
@@ -116,7 +116,7 @@ export default function SolidSensorMarkers({ sensors }: SolidSensorMarkersProps)
                   <br />
                   Coordinates: {s.lat.toFixed(5)}, {s.lng.toFixed(5)}
                   <br />
-                  District: {s.district ?? "-"}
+                  District: <span translate="no">{s.district ?? "-"}</span>
                   <br />
                   <br />
                   Temp total: {temp != null ? `${temp} \u00b0C` : "-"}

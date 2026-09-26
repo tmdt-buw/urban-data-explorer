@@ -29,6 +29,37 @@ type ParentWindow = Window & {
 };
 
 const enToDe: Record<string, string> = {
+  "Weather station": "Wetterstation",
+  "Soil / plant sensors": "Boden-/Pflanzensensoren",
+  "Street:": "Straße:",
+  "District:": "Stadtbezirk:",
+  "Device:": "Gerät:",
+  "Coordinates:": "Koordinaten:",
+  "Location:": "Standort:",
+  "Time:": "Zeit:",
+  "Source:": "Quelle:",
+  "Model:": "Modell:",
+  "Quality:": "Qualitätskennzeichen:",
+  "Air temperature:": "Lufttemperatur:",
+  "Humidity:": "Luftfeuchtigkeit:",
+  "Air pressure:": "Luftdruck:",
+  "Temp:": "Temperatur:",
+  "Moisture:": "Bodenfeuchte:",
+  "Water column:": "Wassersäule:",
+  "Soil suction:": "Bodensaugspannung:",
+  "Temp total:": "Temperatur gesamt:",
+  "Moisture total:": "Bodenfeuchte gesamt:",
+  "Water column total:": "Wassersäule gesamt:",
+  "Soil suction total:": "Bodensaugspannung gesamt:",
+  "Latest interval:": "Letztes Messintervall:",
+  "Left / right:": "Links / rechts:",
+  "Avg speed:": "Durchschnittsgeschwindigkeit:",
+  "Average speed:": "Durchschnittsgeschwindigkeit:",
+  "Total count:": "Gesamtzahl:",
+  "Left count:": "Anzahl links:",
+  "Right count:": "Anzahl rechts:",
+  "Packets in interval:": "Datenpakete im Messintervall:",
+  "bikes": "Fahrräder",
   Language: "Sprache",
   English: "Englisch",
   German: "Deutsch",
@@ -100,7 +131,7 @@ Object.assign(enToDe, {
   "Bicycle counter": "Fahrradzähler",
   "Bicycle count": "Fahrradanzahl",
   "Count & speed": "Anzahl & Geschwindigkeit",
-  "Movement count (bikes)": "Bewegungsanzahl (Fahrr\u00e4der)",
+  "Movement count (bikes)": "Gezählte Fahrräder",
   "Movement sensor": "Bewegungssensor",
   "Bicycle measurements": "Fahrradmessungen",
   "Movement measurements": "Bewegungsmessungen",
@@ -200,9 +231,9 @@ export function translateText(value: string | null | undefined, language: Suppor
   if (typeof value !== "string" || !value.trim()) return value || "";
   const body = value.trim();
   if (language === "de") {
-    return enToDe[body] ? withOriginalWhitespace(value, enToDe[body]) : value;
+    return Object.prototype.hasOwnProperty.call(enToDe, body) ? withOriginalWhitespace(value, enToDe[body]) : value;
   }
-  return deToEn[body] ? withOriginalWhitespace(value, deToEn[body]) : value;
+  return Object.prototype.hasOwnProperty.call(deToEn, body) ? withOriginalWhitespace(value, deToEn[body]) : value;
 }
 
 function translateElementAttributes(element: Element, language: SupportedLanguage): void {
@@ -215,6 +246,11 @@ function translateElementAttributes(element: Element, language: SupportedLanguag
 }
 
 function translateNode(node: Node, language: SupportedLanguage): void {
+  // User data and code are not UI copy. Respect the HTML translation boundary
+  // across embedded apps as well as in the standalone document.
+  // https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Global_attributes/translate
+  const element = node.nodeType === Node.ELEMENT_NODE ? node as Element : node.parentElement;
+  if (element?.closest('[translate="no"], .notranslate, [data-i18n-skip], [contenteditable]:not([contenteditable="false"])')) return;
   if (node.nodeType === Node.TEXT_NODE) {
     const next = translateText(node.nodeValue || "", language);
     if (next !== node.nodeValue) node.nodeValue = next;
@@ -223,20 +259,19 @@ function translateNode(node: Node, language: SupportedLanguage): void {
 
   if (node.nodeType !== Node.ELEMENT_NODE) return;
 
-  const element = node as Element;
-  const tagName = element.tagName;
+  const tagName = element!.tagName;
   if (["SCRIPT", "STYLE", "NOSCRIPT", "CODE", "PRE", "TEXTAREA"].includes(tagName)) {
     return;
   }
 
-  translateElementAttributes(element, language);
+  translateElementAttributes(element!, language);
   node.childNodes.forEach((child) => translateNode(child, language));
 }
 
-function applyDocumentTranslations(language: SupportedLanguage): void {
-  if (!document.body) return;
+export function applyDocumentTranslations(language: SupportedLanguage, root: Node = document.body): void {
+  if (!root) return;
   document.documentElement.lang = language;
-  translateNode(document.body, language);
+  translateNode(root, language);
 }
 
 function installDomTranslator(getLanguage: () => SupportedLanguage): () => void {

@@ -63,7 +63,7 @@ test("prepares every metric and type, including unselected datasets", () => {
   assert.equal(prepared.values.get("airPressure"), 1010);
   assert.equal(prepared.values.get("bicycleCount"), 10);
   assert.match(prepared.tooltips.soilSensors, /Soil temperature/);
-  assert.match(prepared.tooltips.weatherStations, /Weather stations/);
+  assert.match(prepared.tooltips.weatherStations, /Weather/);
   assert.match(prepared.tooltips.bicycleSensors, /Average speed/);
   assert.match(prepared.tooltips.bicycleSensors, /10\.0 km\/h/);
   assert.doesNotMatch(prepared.tooltips.weatherStations, /Soil temperature|Bicycle count/);
@@ -77,7 +77,7 @@ test("keeps no-data districts distinct from measured zero and escapes their name
   const empty = prepared.get("empty <district>")!;
   assert.ok([...empty.values.values()].every(value => value === null));
   for (const html of Object.values(empty.tooltips)) {
-    assert.match(html, /No sensor data preloaded/);
+    assert.match(html, /No sensor data preloaded|No measurements in this interval/);
     assert.match(html, /Empty &lt;district&gt;/);
     assert.doesNotMatch(html, /Empty <district>/);
   }

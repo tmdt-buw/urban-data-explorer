@@ -21,6 +21,7 @@ export type DistrictDataSources = {
   sensors: SensorMarker[];
   bicycleSensors: BicycleSensorMarker[];
   localWeatherStations: WeatherStationModel[];
+  weatherPeriodLabel?: string;
 };
 
 export type DistrictPresentation = {
@@ -36,6 +37,7 @@ type MetricSummary = {
   unit: string;
   color: string;
   average: number | null;
+  stationCount?: number;
   series: { label: string; value: number }[];
 };
 
@@ -152,26 +154,29 @@ function buildWeatherSeries(
   weatherSensors: SensorMarker[],
   key: WeatherMetricKey
 ) {
-  return seriesFromBuckets(
-    [
-      ...stations.flatMap((station) => {
-        const observations = station.observations?.length
-          ? station.observations
-          : [station.observation];
-
-        return observations.map((observation) => ({
-          time: observation.timestamp,
-          value: weatherValueFor(observation, key),
-        }));
-      }),
-      ...weatherSensors.flatMap((sensor) =>
-        (sensor.history ?? []).map((reading) => ({
-          time: reading.time,
-          value: weatherSensorValueFor(reading, key),
-        }))
-      ),
-    ]
-  );
+  const buckets = new Map<number, Map<string, number[]>>();
+  const add = (id: string, timestamp: string, value: number | null) => {
+    const time = Date.parse(timestamp);
+    if (!Number.isFinite(time) || value == null || !Number.isFinite(value)) return;
+    const sensors = buckets.get(time) ?? new Map<string, number[]>();
+    const values = sensors.get(id) ?? [];
+    values.push(value); sensors.set(id, values); buckets.set(time, sensors);
+  };
+  for (const station of stations) {
+    for (const observation of station.observations ?? [station.observation]) {
+      add(station.station.stationId, observation.timestamp, weatherValueFor(observation, key));
+    }
+  }
+  for (const sensor of weatherSensors) {
+    for (const reading of sensor.history ?? [sensor.latest]) add(sensor.id, reading.time, weatherSensorValueFor(reading, key));
+  }
+  return [...buckets].sort(([a], [b]) => a - b).slice(-12).map(([time, sensors]) => ({
+    label: new Date(time).toLocaleString("en-GB", {
+      timeZone: "Europe/Berlin", year: "numeric", month: "2-digit", day: "2-digit",
+      ...(stations[0]?.period?.resolution === "day" ? {} : { hour: "2-digit", minute: "2-digit" }),
+    }),
+    value: averageIncludingZero([...sensors.values()].map(values => averageIncludingZero(values)!))!,
+  }));
 }
 
 function buildBicycleSeries(sensors: BicycleSensorMarker[], key: MovementMetricKey) {
@@ -266,7 +271,7 @@ function weatherSummaries(
   const configs = [
     { key: "airTemperature", label: "Air temperature", unit: "&deg;C", color: "#f97316" },
     { key: "humidity", label: "Humidity", unit: "%", color: "#0ea5e9" },
-    { key: "airPressure", label: "Air pressure", unit: "hPa", color: "#6366f1" },
+    { key: "airPressure", label: "Sea-level pressure", unit: "hPa", color: "#6366f1" },
   ] as const;
 
   return configs.map((config) => {
@@ -278,7 +283,8 @@ function weatherSummaries(
 
     return {
       ...config,
-      average: average(latestValues),
+      average: averageIncludingZero(latestValues),
+      stationCount: latestValues.length,
       series: buildWeatherSeries(stations, weatherSensors, config.key),
     };
   });
@@ -309,6 +315,7 @@ function summarySection(title: string, summaries: MetricSummary[]) {
         <div class="district-hover-value">
           <span>${summary.label}</span>
           <strong>${summary.average!.toFixed(1)} ${summary.unit}</strong>
+          ${summary.stationCount == null ? "" : `<small>${summary.stationCount} <span>stations</span></small>`}
         </div>
       `
     )
@@ -364,6 +371,7 @@ export function prepareDistrictData({
   sensors,
   bicycleSensors,
   localWeatherStations,
+  weatherPeriodLabel,
 }: DistrictDataSources): Map<string, DistrictPresentation> {
   const groups = new Map<string, DistrictGroup>();
   for (const feature of geoData.features) {
@@ -403,7 +411,12 @@ export function prepareDistrictData({
       ])),
       tooltips: {
         soilSensors: tooltipHtml(name, summarySection("Soil / plant sensors", summaries.soilSensors)),
-        weatherStations: tooltipHtml(name, summarySection("Weather stations", summaries.weatherStations)),
+        weatherStations: tooltipHtml(name,
+          (weatherPeriodLabel ? `<div translate="no">${escapeHtml(weatherPeriodLabel)}</div>` : "") +
+          summarySection("Weather", summaries.weatherStations) +
+          (group.stations.some(s => s.station.locationAccuracy === "approximate" && s.observation.qualityFlag !== "MISSING")
+            ? '<p>Includes approximate sensor locations.</p>' : "") +
+          (summaries.weatherStations.every(s => s.average === null) ? '<div class="district-hover-empty">No measurements in this interval.</div>' : "")),
         bicycleSensors: tooltipHtml(name, summarySection("Movement", summaries.bicycleSensors)),
       },
     });

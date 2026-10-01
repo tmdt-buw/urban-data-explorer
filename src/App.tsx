@@ -23,13 +23,12 @@ import { IDLE_TOUR_SCENARIO } from "./types/tourScenario";
 
 import { GEOJSON_URL } from "./config/assets";
 import { POD_WEATHER_URLS } from "./config/podWeatherUrls";
-import { CATALOG_WEATHER_STATIONS } from "./config/catalogWeatherStations";
 import { BICYCLE_SENSOR_SOURCES } from "./config/bicycleSensors";
 
+import { findDistrictForCoordinates } from "./services/sensors/sensorGeo";
 import { loadGeoJson } from "./services/geo/geoJsonService";
 import { fetchBicycleSensors } from "./services/bicycle/bicycleSensorService";
 import {
-  generateLocalWeatherStations,
   loadCatalogWeatherStationsFromFiles,
 } from "./services/weatherStations/weatherStationService";
 import { fetchTourScenario } from "./services/tourScenario/tourScenarioService";
@@ -48,9 +47,8 @@ export default function App() {
   const [tourScenario, setTourScenario] = useState<TourScenario>(IDLE_TOUR_SCENARIO);
 
   const [localWeatherStations, setLocalWeatherStations] = useState<WeatherStationModel[]>([]);
-  const [localLoading, setLocalLoading] = useState(false);
   const [localError, setLocalError] = useState<string | null>(null);
-  const [localLastGenerated, setLocalLastGenerated] = useState<Date | null>(null);
+  const [weatherLastMeasured, setWeatherLastMeasured] = useState<Date | null>(null);
 
   // Only the first load blocks the view; polling keeps the current map visible.
   const [catalogLoaded, setCatalogLoaded] = useState(false);
@@ -77,36 +75,9 @@ export default function App() {
     };
   }, []);
 
-  async function handleGenerateLocalWeather() {
-    if (!geoData) return;
-
-    setLocalLoading(true);
-    setLocalError(null);
-
-    try {
-      const models = await generateLocalWeatherStations(geoData);
-      setLocalWeatherStations((prev) => [
-        ...prev.filter((station) => station.observation.source !== "SIM"),
-        ...models,
-      ]);
-      setLocalLastGenerated(new Date());
-    } catch (e: unknown) {
-      console.error(e);
-      setLocalError(
-        e instanceof Error ? e.message : "Error while generating local weather values."
-      );
-    } finally {
-      setLocalLoading(false);
-    }
-  }
-
-  function handleRemoveSimulatedWeather() {
-    setLocalWeatherStations((prev) =>
-      prev.filter((station) => station.observation.source !== "SIM")
-    );
-  }
-
   useEffect(() => {
+    if (!geoData) return;
+    const cityDistricts = geoData;
     let cancelled = false;
     let inFlight = false;
 
@@ -115,22 +86,15 @@ export default function App() {
       inFlight = true;
 
       try {
-        const stations = await loadCatalogWeatherStationsFromFiles();
+        const result = await loadCatalogWeatherStationsFromFiles();
         if (cancelled) return;
-
-        setLocalWeatherStations((prev) => {
-          const nonCatalogStations = prev.filter(
-            (station) =>
-              !CATALOG_WEATHER_STATIONS.some(
-                (cfg) => cfg.stationId === station.station.stationId
-              )
-          );
-
-          return [...nonCatalogStations, ...stations];
-        });
-
-        setLocalLastGenerated(new Date());
-        setLocalError(null);
+        const cityStations = result.stations.filter(({ station }) =>
+          findDistrictForCoordinates(station.location.lat, station.location.lon, cityDistricts) !== null
+        );
+        setLocalWeatherStations(cityStations);
+        const latest = cityStations.reduce((max, station) => Math.max(max, Date.parse(station.observation.timestamp)), 0);
+        setWeatherLastMeasured(latest ? new Date(latest) : null);
+        setLocalError(result.failedSources.length ? result.failedSources.join(", ") : null);
       } catch (e: unknown) {
         if (!cancelled) {
           console.error(e);
@@ -154,7 +118,7 @@ export default function App() {
       cancelled = true;
       window.clearInterval(intervalId);
     };
-  }, []);
+  }, [geoData]);
 
   useEffect(() => {
     if (!geoData) return;
@@ -321,14 +285,8 @@ export default function App() {
           <Sidebar
             weatherReport={weatherReport}
             lastUpdated={lastUpdated}
-            onGenerateLocalWeather={handleGenerateLocalWeather}
-            onRemoveSimulatedWeather={handleRemoveSimulatedWeather}
-            localLoading={localLoading}
-            hasSimulatedWeatherStations={localWeatherStations.some(
-              (station) => station.observation.source === "SIM"
-            )}
             localError={localError}
-            localLastGenerated={localLastGenerated}
+            weatherLastMeasured={weatherLastMeasured}
             bicycleLastUpdated={bicycleLastUpdated}
           />
 

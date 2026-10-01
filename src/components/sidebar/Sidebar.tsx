@@ -1,5 +1,4 @@
 import type { SensorReading } from "../../types/sensor";
-import SidebarLocalStationsCard from "./SidebarLocalStationsCard";
 import SidebarWeatherCard from "./SidebarWeatherCard";
 import SidebarLastMeasurementCard from "./SidebarLastMeasurementCard";
 import SidebarLastWeatherStationCard from "./SidebarLastWeatherStationCard";
@@ -11,13 +10,8 @@ export type SidebarProps = {
   weatherReport: SensorReading | null;
   lastUpdated: Date | null;
 
-  onGenerateLocalWeather: () => void;
-  onRemoveSimulatedWeather: () => void;
-
-  localLoading: boolean;
-  hasSimulatedWeatherStations: boolean;
   localError: string | null;
-  localLastGenerated: Date | null;
+  weatherLastMeasured: Date | null;
   bicycleLastUpdated: Date | null;
   embedded?: boolean;
 };
@@ -25,12 +19,8 @@ export type SidebarProps = {
 export default function Sidebar({
   weatherReport,
   lastUpdated,
-  onGenerateLocalWeather,
-  onRemoveSimulatedWeather,
-  localLoading,
-  hasSimulatedWeatherStations,
   localError,
-  localLastGenerated,
+  weatherLastMeasured,
   bicycleLastUpdated,
   embedded = isDataspaceManagerEmbed(),
 }: SidebarProps) {
@@ -44,19 +34,15 @@ export default function Sidebar({
 
       <SidebarWeatherCard weatherReport={weatherReport} />
 
-      <SidebarLocalStationsCard
-        onGenerateLocalWeather={onGenerateLocalWeather}
-        onRemoveSimulatedWeather={onRemoveSimulatedWeather}
-        localLoading={localLoading}
-        hasSimulatedWeatherStations={hasSimulatedWeatherStations}
-        localError={localError}
-      />
+      {localError && <div className="sidebar-card sidebar-alert" role="status">
+        <strong>Unavailable weather sources:</strong> <span translate="no">{localError}</span>
+      </div>}
 
       <div className="sidebar-spacer" />
 
       <SidebarLastMeasurementCard lastUpdated={lastUpdated} />
 
-      <SidebarLastWeatherStationCard lastUpdated={localLastGenerated} />
+      <SidebarLastWeatherStationCard lastUpdated={weatherLastMeasured} />
 
       <SidebarLastBicycleSensorCard lastUpdated={bicycleLastUpdated} />
     </aside>

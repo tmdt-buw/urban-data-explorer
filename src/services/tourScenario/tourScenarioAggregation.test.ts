@@ -446,7 +446,7 @@ test("keeps German labels and localized values in the shared tooltip layout", (c
 test("shows aggregate routes only with the Movement sensor type", () => {
   const routes = parseTourScenario(readyV2()).routes;
   const labels = VISUALIZATION_DATASETS.map(({ label }) => label);
-  assert.deepEqual(labels, ["Weather stations", "Soil sensors", "Movement"]);
+  assert.deepEqual(labels, ["Weather", "Soil sensors", "Movement"]);
   assert.equal(getVisibleTourRoutes("weatherStations", routes), null);
   assert.equal(getVisibleTourRoutes("soilSensors", routes), null);
   assert.equal(getVisibleTourRoutes("bicycleSensors", routes), routes);

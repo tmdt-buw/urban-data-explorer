@@ -110,14 +110,8 @@ export function thermoIcon(temp?: number) {
   return fontAwesomeMarkerIcon(faTemperatureHalf, color, 30);
 }
 
-export function localWeatherIcon(source: "SIM" | "REAL", quality: string) {
-  void source;
-  void quality;
-  return fontAwesomeMarkerIcon(faCloudSun, "#f97316", 28);
-}
-
-export function catalogWeatherIcon() {
-  return fontAwesomeMarkerIcon(faCloudSun, "#f97316", 28);
+export function catalogWeatherIcon(color = "#f97316") {
+  return fontAwesomeMarkerIcon(faCloudSun, color, 28);
 }
 
 export function bicycleIcon() {

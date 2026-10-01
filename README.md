@@ -1,3 +1,30 @@
+## Weather map and history
+
+The **Weather** type combines fixed, public catalog sources: two private weather
+stations, Sensor.Community Wuppertal, and DWD Wuppertal-Buchenhofen daily climate
+observations. The former simulated weather stations and generators are removed.
+Source URLs and official DWD coordinates are in `src/config/weatherSources.ts`.
+The configured catalog snapshots are historical; loading them does not enable a
+live feed or create new measurements.
+
+The slider selects one hour or one Berlin calendar day. Only daily mode includes
+DWD daily means. Markers and district means use the same interval, missing values
+stay missing, and zero is valid. Each station contributes one interval mean per
+metric, regardless of its reporting frequency. District assignment uses the
+published point inside the existing district polygons. Approximate public sensor
+positions are labeled; private station coordinates remain configured locations.
+Only stations inside the Wuppertal district polygons appear on the map or contribute
+to the weather timeline, station counts and district means. The DWD Gevelsberg
+source is excluded.
+
+Only explicitly sea-level-referenced pressure enters the pressure map and district
+means. Pa is converted to hPa. Other reported pressures remain available in the
+station popup. Historical and incomplete data, unavailable sources and empty
+intervals are visible. No interpolation or forward-filling is performed.
+
+The adapter, time-bin, zero/missing-value, pressure-reference and spatial
+aggregation regression checks run with `npm test`.
+
 # Environmental Monitoring
 
 ## Shared City Tours donations
@@ -95,3 +122,16 @@ export default defineConfig([
   },
 ])
 ```
+
+## Solid Sync gzip weather history
+
+The garden station prefers `weatherstation_garden.json.gz`. On HTTP 404 only, it
+falls back to the configured legacy `.json` URL during migration. Other failures,
+including corrupt gzip, are surfaced as unavailable data rather than silently
+showing the stale legacy history. The station's coordinates and mapper are unchanged.
+
+The reader accepts stored gzip via `DecompressionStream` and already-decoded JSON
+from the public cache, detecting gzip bytes to avoid double decompression. Expanded
+JSON is limited to 128 MiB. Deploy the updated cache worker and Monitoring before
+Solid Sync 0.6.0. The add-on then imports the valid legacy history into one gzip file.
+Run `npm test` and `npm run build` to verify the reader and existing UI.

@@ -5,6 +5,11 @@ export type WeatherStationModel = {
     name: string;
     location: { lat: number; lon: number; altM?: number };
     status: "active" | "inactive";
+    provider?: string;
+    catalogUrl?: string;
+    locationAccuracy?: "reported" | "approximate" | "configured";
+    resolution?: "instant" | "daily";
+    dataWarning?: string;
   };
 
   channels: Array<{
@@ -28,9 +33,11 @@ export type WeatherStationModel = {
     stationId: string;
     timestamp: string; // ISO
     values: {
-      air_temperature: number;
-      relative_humidity: number;
-      air_pressure: number;
+      air_temperature: number | null;
+      relative_humidity: number | null;
+      /** Sea-level pressure only, in hPa. Unknown/station pressure is kept separately. */
+      air_pressure: number | null;
+      reported_pressure?: number | null;
 
       wind_speed_10m?: number; // km/h
       nitrogen_dioxide?: number; // µg/m³
@@ -38,12 +45,13 @@ export type WeatherStationModel = {
       us_aqi?: number; // AQI
       uv_index?: number; // 0..11+
 
-      sound_level_db?: number; // ✅ NEU: dB(A) (SIM)
+      sound_level_db?: number;
     };
-    qualityFlag: "SIMULATED" | "OK" | "SUSPECT" | "MISSING";
-    source: "SIM" | "REAL";
+    qualityFlag: "OK" | "SUSPECT" | "MISSING";
+    source: "REAL";
     model: { name: string; version: string };
   };
 
+  period?: { resolution: "hour" | "day"; time: number; latestMeasurement?: string };
   observations?: WeatherStationModel["observation"][];
 };

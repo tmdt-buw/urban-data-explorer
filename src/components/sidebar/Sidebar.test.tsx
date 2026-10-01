@@ -15,12 +15,8 @@ function renderSidebar(embedded: boolean): string {
     <Sidebar
       weatherReport={null}
       lastUpdated={null}
-      onGenerateLocalWeather={() => undefined}
-      onRemoveSimulatedWeather={() => undefined}
-      localLoading={false}
-      hasSimulatedWeatherStations={false}
       localError={null}
-      localLastGenerated={null}
+      weatherLastMeasured={null}
       bicycleLastUpdated={null}
       embedded={embedded}
     />
@@ -43,4 +39,8 @@ test("does not show Wuppertal beside Current weather", () => {
   const markup = renderSidebar(false);
   assert.match(markup, />Current weather</);
   assert.doesNotMatch(markup, />Wuppertal</);
+});
+
+test("simulation actions are removed from both sidebar surfaces", () => {
+  for (const embedded of [true, false]) assert.doesNotMatch(renderSidebar(embedded), /simulat|Create.*station|Remove.*station/i);
 });

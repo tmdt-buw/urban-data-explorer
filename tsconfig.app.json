@@ -26,7 +26,6 @@
   },
   "include": ["src"],
   "exclude": [
-    "src/scripts/generate-local-weather.ts",
     "src/**/*.test.ts",
     "src/**/*.test.tsx"
   ]

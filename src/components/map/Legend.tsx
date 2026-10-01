@@ -28,6 +28,7 @@ export default function Legend({ visualizationMetric }: LegendProps) {
   const map = useMap();
 
   useEffect(() => {
+    let onResize: (() => void) | undefined;
     const legend = new L.Control({ position: "topright" });
 
     (legend as L.Control).onAdd = () => {
@@ -87,7 +88,7 @@ export default function Legend({ visualizationMetric }: LegendProps) {
             <span>Soil suction (pF)</span>
           </div>
 
-          <div class="legend-section-title">Weather station measurements</div>
+          <div class="legend-section-title">Weather measurements</div>
           <div class="legend-item">
             <span class="legend-measure-icon">${iconHtml(faTemperatureHalf)}</span>
             <span>Air temperature (&deg;C)</span>
@@ -98,7 +99,7 @@ export default function Legend({ visualizationMetric }: LegendProps) {
           </div>
           <div class="legend-item">
             <span class="legend-measure-icon">${iconHtml(faGaugeHigh)}</span>
-            <span>Air pressure (hPa)</span>
+            <span>Sea-level pressure (hPa)</span>
           </div>
 
           <div class="legend-section-title">Movement measurements</div>
@@ -128,7 +129,17 @@ export default function Legend({ visualizationMetric }: LegendProps) {
       ) as HTMLElement | null;
 
       if (toggleBtn && content) {
-        let collapsed = false;
+        let collapsed = map.getSize().x < 600;
+        content.style.display = collapsed ? "none" : "block";
+        toggleBtn.textContent = collapsed ? "+" : "-";
+        onResize = () => {
+          if (map.getSize().x < 600) {
+            collapsed = true;
+            content.style.display = "none";
+            toggleBtn.textContent = "+";
+          }
+        };
+        map.on("resize", onResize);
         toggleBtn.addEventListener("click", () => {
           collapsed = !collapsed;
           content.style.display = collapsed ? "none" : "block";
@@ -141,6 +152,7 @@ export default function Legend({ visualizationMetric }: LegendProps) {
 
     legend.addTo(map);
     return () => {
+      if (onResize) map.off("resize", onResize);
       legend.remove();
     };
   }, [map, visualizationMetric]);

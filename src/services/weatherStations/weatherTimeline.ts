@@ -1,0 +1,89 @@
+import type { WeatherStationModel } from "../../types/weatherStationModel";
+import { mean } from "./weatherValues";
+export type WeatherResolution = "hour" | "day";
+type Observation = WeatherStationModel["observation"];
+const HOUR = 3600000;
+const DAY = 24 * HOUR;
+const dayFormatter = new Intl.DateTimeFormat("en-CA", {
+  timeZone: "Europe/Berlin", year: "numeric", month: "2-digit", day: "2-digit",
+});
+export function weatherDay(time: number): string {
+  const parts = dayFormatter.formatToParts(new Date(time));
+  const get = (type: string) => parts.find(p => p.type === type)!.value;
+  return `${get("year")}-${get("month")}-${get("day")}`;
+}
+// Daily keys are calendar labels encoded at UTC midnight, not measurement instants.
+export function weatherBucket(time: number, resolution: WeatherResolution): number {
+  return resolution === "hour" ? Math.floor(time / HOUR) * HOUR : Date.parse(`${weatherDay(time)}T00:00:00Z`);
+}
+export function formatWeatherPeriod(time: number, resolution: WeatherResolution, language = "en"): string {
+  const locale = language === "de" ? "de-DE" : "en-GB";
+  if (resolution === "day") return new Date(time).toLocaleDateString(locale, { timeZone: "UTC" });
+  const options = { timeZone: "Europe/Berlin", hour: "2-digit", minute: "2-digit" } as const;
+  return `${new Date(time).toLocaleDateString(locale, { timeZone: "Europe/Berlin" })} · ${new Date(time).toLocaleTimeString(locale, options)}–${new Date(time + HOUR).toLocaleTimeString(locale, options)} (${new Date(time).toLocaleTimeString(locale, { ...options, timeZoneName: "shortOffset" }).split(" ").pop()})`;
+}
+export type WeatherTimeline = {
+  resolution: WeatherResolution;
+  times: number[];
+  stations: WeatherStationModel[];
+  buckets: Map<string, Map<number, Observation>>;
+  latestMeasurements: Map<string, Map<number, string>>;
+};
+export function buildWeatherTimeline(stations: WeatherStationModel[], resolution: WeatherResolution): WeatherTimeline {
+  const eligible = stations.filter(s => resolution === "day" || s.station.resolution !== "daily");
+  const buckets: WeatherTimeline["buckets"] = new Map();
+  const latestMeasurements: WeatherTimeline["latestMeasurements"] = new Map();
+  let min = Infinity; let max = -Infinity;
+  for (const station of eligible) {
+    const rawBuckets = new Map<number, Observation[]>();
+    const unique = new Map((station.observations?.length ? station.observations : [station.observation]).map(o => [o.timestamp, o]));
+    for (const observation of unique.values()) {
+      const time = Date.parse(observation.timestamp);
+      if (!Number.isFinite(time) || observation.qualityFlag === "MISSING") continue;
+      if (![observation.values.air_temperature, observation.values.relative_humidity, observation.values.air_pressure].some(v => v !== null && Number.isFinite(v))) continue;
+      const key = weatherBucket(time, resolution);
+      const list = rawBuckets.get(key) ?? [];
+      list.push(observation); rawBuckets.set(key, list);
+      min = Math.min(min, key); max = Math.max(max, key);
+    }
+    const result = new Map<number, Observation>();
+    const latest = new Map<number, string>();
+    for (const [key, observations] of [...rawBuckets].sort(([a], [b]) => a - b)) {
+      const last = observations.reduce((a, b) => Date.parse(a.timestamp) > Date.parse(b.timestamp) ? a : b);
+      latest.set(key, last.timestamp);
+      result.set(key, { ...last, timestamp: new Date(key + (resolution === "day" ? 12 * HOUR : 0)).toISOString(),
+        values: {
+          air_temperature: mean(observations.map(o => o.values.air_temperature)),
+          relative_humidity: mean(observations.map(o => o.values.relative_humidity)),
+          air_pressure: mean(observations.map(o => o.values.air_pressure)),
+          reported_pressure: mean(observations.map(o => o.values.reported_pressure)),
+        } });
+    }
+    buckets.set(station.station.stationId, result);
+    latestMeasurements.set(station.station.stationId, latest);
+  }
+  const times: number[] = [];
+  const step = resolution === "day" ? DAY : HOUR;
+  for (let time = min; time <= max; time += step) times.push(time);
+  return { resolution, times, stations: eligible, buckets, latestMeasurements };
+}
+export function selectWeatherFrame(timeline: WeatherTimeline, time: number): WeatherStationModel[] {
+  if (!Number.isFinite(time)) return [];
+  const step = timeline.resolution === "day" ? DAY : HOUR;
+  return timeline.stations.map(station => {
+    const buckets = timeline.buckets.get(station.station.stationId)!;
+    const selected = buckets.get(time);
+    const history: Observation[] = [];
+    for (let key = time - 11 * step; key <= time; key += step) {
+      const observation = buckets.get(key);
+      if (observation) history.push(observation);
+    }
+    return { ...station,
+      observation: selected ?? { ...station.observation, timestamp: new Date(time).toISOString(),
+        qualityFlag: "MISSING", values: { air_temperature: null, relative_humidity: null, air_pressure: null } },
+      observations: history,
+      period: { resolution: timeline.resolution, time,
+        latestMeasurement: timeline.latestMeasurements.get(station.station.stationId)?.get(time) },
+    };
+  });
+}

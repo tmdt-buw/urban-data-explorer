@@ -1,153 +1,52 @@
 import type { WeatherStationModel } from "../../types/weatherStationModel";
+import { weatherNumber } from "./weatherValues";
 
 type CatalogMeasurement = {
-  entity_id: string;
   state: string;
-  attributes?: {
-    state_class?: string;
-    unit_of_measurement?: string;
-    device_class?: string;
-    friendly_name?: string;
-  };
-  last_changed?: string;
+  attributes?: { unit_of_measurement?: string };
   last_updated?: string;
 };
-
-type CatalogMeasurements = {
-  temperature?: CatalogMeasurement;
-  humidity?: CatalogMeasurement;
-  air_pressure?: CatalogMeasurement;
-  relative_air_pressure?: CatalogMeasurement;
-  absolute_air_pressure?: CatalogMeasurement;
-  [key: string]: CatalogMeasurement | undefined;
-};
-
-type CatalogEntry = {
-  captured_at: string;
-  measurements: CatalogMeasurements;
-};
-
 export type CatalogWeatherStationFile = {
   profile?: string;
-  resource_path?: string;
   updated_at?: string;
-  entries: CatalogEntry[];
+  truncated?: boolean;
+  entries: { captured_at: string; measurements: Record<string, CatalogMeasurement | undefined> }[];
 };
-
-function toNumber(value?: string): number {
-  const parsed = Number(value);
-  return Number.isFinite(parsed) ? parsed : 0;
+function pressure(measurement?: CatalogMeasurement): number | null {
+  const value = weatherNumber(measurement?.state, 100, 120000);
+  if (value === null) return null;
+  const unit = measurement?.attributes?.unit_of_measurement;
+  if (unit !== "hPa" && unit !== "mbar" && unit !== "Pa") return null;
+  return weatherNumber(unit === "Pa" ? value / 100 : value, 300, 1100);
 }
-
-function getMeasurement(
-  entry: CatalogEntry | undefined,
-  keys: string[]
-): CatalogMeasurement | undefined {
-  for (const key of keys) {
-    const measurement = entry?.measurements?.[key];
-    if (measurement) return measurement;
-  }
-  return undefined;
-}
-
-function getPressureMeasurement(entry: CatalogEntry | undefined): CatalogMeasurement | undefined {
-  return getMeasurement(entry, [
-    "air_pressure",
-    "relative_air_pressure",
-    "absolute_air_pressure",
-  ]);
-}
-
-export function mapCatalogWeatherStationToModel(
-  raw: CatalogWeatherStationFile,
-  params: {
-    stationId: string;
-    name?: string;
-    lat: number;
-    lon: number;
-    altM?: number;
-    source?: "SIM" | "REAL";
-  }
-): WeatherStationModel {
-  const latestEntry = raw.entries?.[raw.entries.length - 1];
-  const latestTemperature = latestEntry?.measurements.temperature;
-  const latestHumidity = latestEntry?.measurements.humidity;
-  const latestPressure = getPressureMeasurement(latestEntry);
-
-  const t = toNumber(latestTemperature?.state);
-  const rh = toNumber(latestHumidity?.state);
-  const p = toNumber(latestPressure?.state);
-
+export function mapCatalogWeatherStationToModel(raw: CatalogWeatherStationFile, params: {
+  stationId: string; name?: string; lat: number; lon: number; altM?: number;
+  catalogUrl?: string; source?: "REAL";
+}): WeatherStationModel {
+  const observations: WeatherStationModel["observation"][] = raw.entries
+    .filter(entry => Number.isFinite(Date.parse(entry.captured_at)) && entry.measurements)
+    .map(entry => ({
+      stationId: params.stationId, timestamp: entry.captured_at,
+      values: {
+        air_temperature: weatherNumber(entry.measurements.temperature?.state),
+        relative_humidity: weatherNumber(entry.measurements.humidity?.state, 0, 100),
+        // Only the explicitly relative reading has a known sea-level reference.
+        air_pressure: pressure(entry.measurements.relative_air_pressure),
+        reported_pressure: pressure(entry.measurements.absolute_air_pressure ?? entry.measurements.air_pressure),
+      },
+      qualityFlag: raw.truncated ? "SUSPECT" : "OK", source: "REAL",
+      model: { name: "semantic-data-catalog-json", version: "2" },
+    }));
+  observations.sort((a, b) => Date.parse(a.timestamp) - Date.parse(b.timestamp));
+  if (!observations.length) throw new Error("No valid weather observations.");
   return {
     station: {
-      stationId: params.stationId,
-      name: params.name ?? raw.profile ?? params.stationId,
-      location: {
-        lat: params.lat,
-        lon: params.lon,
-        altM: params.altM,
-      },
-      status: "active",
+      stationId: params.stationId, name: params.name ?? raw.profile ?? params.stationId,
+      location: { lat: params.lat, lon: params.lon, altM: params.altM }, status: "active",
+      provider: "Private weather station", locationAccuracy: "configured", resolution: "instant",
+      catalogUrl: params.catalogUrl,
+      dataWarning: raw.truncated ? "Incomplete source file; complete observations only." : undefined,
     },
-
-    channels: [
-      {
-        channelId: `${params.stationId}-temp`,
-        phenomenon: "air_temperature",
-        unit: latestTemperature?.attributes?.unit_of_measurement ?? "\u00b0C",
-        samplingIntervalSec: 60,
-        validRange: { min: -30, max: 50 },
-      },
-      {
-        channelId: `${params.stationId}-rh`,
-        phenomenon: "relative_humidity",
-        unit: latestHumidity?.attributes?.unit_of_measurement ?? "%",
-        samplingIntervalSec: 60,
-        validRange: { min: 0, max: 100 },
-      },
-      {
-        channelId: `${params.stationId}-press`,
-        phenomenon: "air_pressure",
-        unit: latestPressure?.attributes?.unit_of_measurement ?? "hPa",
-        samplingIntervalSec: 60,
-        validRange: { min: 850, max: 1100 },
-      },
-    ],
-
-    observation: {
-      stationId: params.stationId,
-      timestamp: latestEntry?.captured_at ?? raw.updated_at ?? new Date().toISOString(),
-      values: {
-        air_temperature: t,
-        relative_humidity: rh,
-        air_pressure: p,
-      },
-      qualityFlag: "OK",
-      source: params.source ?? "REAL",
-      model: {
-        name: "semantic-data-catalog-json",
-        version: "1.0",
-      },
-    },
-
-    observations: raw.entries.map((entry) => {
-      const pressure = getPressureMeasurement(entry);
-
-      return {
-        stationId: params.stationId,
-        timestamp: entry.captured_at,
-        values: {
-          air_temperature: toNumber(entry.measurements.temperature?.state),
-          relative_humidity: toNumber(entry.measurements.humidity?.state),
-          air_pressure: toNumber(pressure?.state),
-        },
-        qualityFlag: "OK",
-        source: params.source ?? "REAL",
-        model: {
-          name: "semantic-data-catalog-json",
-          version: "1.0",
-        },
-      };
-    }),
+    channels: [], observation: observations[observations.length - 1], observations,
   };
 }

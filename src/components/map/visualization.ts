@@ -99,7 +99,7 @@ export const VISUALIZATION_DATASETS: Array<{
   key: VisualizationDataset;
   label: string;
 }> = [
-  { key: "weatherStations", label: "Weather stations" },
+  { key: "weatherStations", label: "Weather" },
   { key: "soilSensors", label: "Soil sensors" },
   { key: "bicycleSensors", label: "Movement" },
 ];

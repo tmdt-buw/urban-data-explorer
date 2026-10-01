@@ -1,73 +1,31 @@
-import type { FeatureCollection, Geometry } from "geojson";
+import { CATALOG_WEATHER_STATIONS } from "../../config/catalogWeatherStations";
+import { DWD_WEATHER_SOURCES, SENSOR_COMMUNITY_SOURCE } from "../../config/weatherSources";
 import type { WeatherStationModel } from "../../types/weatherStationModel";
-import type { BezirkProps } from "../../types/geo";
-
-import { generateLocalWeatherStationsFromGeoData } from "../../scripts/generate-local-weather.browser";
 import { loadCatalogWeatherStationFromFile } from "./catalogWeatherStationReader";
 import { mapCatalogWeatherStationToModel } from "./catalogWeatherStationMapper";
-import { CATALOG_WEATHER_STATIONS } from "../../config/catalogWeatherStations";
+import { parseCommunityWeather, parseDwdWeather } from "./weatherSourceAdapters";
 
-export async function generateLocalWeatherStations(
-  geoData: FeatureCollection<Geometry, BezirkProps>
-): Promise<WeatherStationModel[]> {
-  return generateLocalWeatherStationsFromGeoData(geoData);
+async function readSource(url: string): Promise<string> {
+  const response = await fetch(url, { credentials: "omit", cache: "no-store", signal: AbortSignal.timeout(45000) });
+  if (!response.ok) throw new Error(`HTTP ${response.status}`);
+  return response.text();
 }
-
-export async function loadSingleCatalogWeatherStationFromFile(params: {
-  path: string;
-  stationId: string;
-  name?: string;
-  lat: number;
-  lon: number;
-  altM?: number;
-  maxAgeDays?: number;
-}): Promise<WeatherStationModel> {
-  const raw = await loadCatalogWeatherStationFromFile(params.path, {
-    maxAgeDays: params.maxAgeDays,
+export async function loadCatalogWeatherStationsFromFiles(): Promise<{
+  stations: WeatherStationModel[]; failedSources: string[];
+}> {
+  const sources = [
+    ...CATALOG_WEATHER_STATIONS.map(config => ({ name: config.name,
+      load: async () => [mapCatalogWeatherStationToModel(await loadCatalogWeatherStationFromFile(config.path, { preferGzip: config.preferGzip }), config)] })),
+    { name: "Sensor.Community", load: async () => parseCommunityWeather(JSON.parse(await readSource(SENSOR_COMMUNITY_SOURCE.measurementsUrl))) },
+    ...DWD_WEATHER_SOURCES.map(config => ({ name: config.name,
+      load: async () => [parseDwdWeather(await readSource(config.url), config)] })),
+  ];
+  const results = await Promise.allSettled(sources.map(source => source.load()));
+  const stations: WeatherStationModel[] = [];
+  const failedSources: string[] = [];
+  results.forEach((result, i) => {
+    if (result.status === "fulfilled") stations.push(...result.value);
+    else { failedSources.push(sources[i].name); console.warn("Weather source unavailable", sources[i].name, result.reason); }
   });
-
-  return mapCatalogWeatherStationToModel(raw, {
-    stationId: params.stationId,
-    name: params.name,
-    lat: params.lat,
-    lon: params.lon,
-    altM: params.altM,
-    source: "REAL",
-  });
-}
-
-export async function loadCatalogWeatherStationsFromFiles(): Promise<WeatherStationModel[]> {
-  const stations = await Promise.all(
-    CATALOG_WEATHER_STATIONS.map(async (cfg): Promise<WeatherStationModel | null> => {
-      try {
-        const raw = await loadCatalogWeatherStationFromFile(cfg.path, {
-          maxAgeDays: cfg.maxAgeDays,
-        });
-
-        return mapCatalogWeatherStationToModel(raw, {
-          stationId: cfg.stationId,
-          name: cfg.name,
-          lat: cfg.lat,
-          lon: cfg.lon,
-          source: "REAL",
-        });
-      } catch (error) {
-        console.warn(
-          `Catalog weather station could not be loaded: ${cfg.stationId}`,
-          error
-        );
-        return null;
-      }
-    })
-  );
-
-  const loadedStations = stations.filter(
-    (station): station is WeatherStationModel => station !== null
-  );
-
-  if (loadedStations.length === 0 && CATALOG_WEATHER_STATIONS.length > 0) {
-    throw new Error("No catalog weather station could be loaded.");
-  }
-
-  return loadedStations;
+  return { stations, failedSources };
 }

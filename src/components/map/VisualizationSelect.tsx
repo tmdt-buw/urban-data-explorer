@@ -1,3 +1,4 @@
+import { useI18n } from "../../i18n";
 import {
   VISUALIZATION_DATASETS,
   getMetricsForDataset,
@@ -12,6 +13,7 @@ type VisualizationSelectProps = {
 };
 
 export function VisualizationSelect({ value, onChange }: VisualizationSelectProps) {
+  const { t } = useI18n();
   const selectedDataset = getVisualizationDataset(value);
   const availableMetrics = getMetricsForDataset(selectedDataset);
 
@@ -25,7 +27,7 @@ export function VisualizationSelect({ value, onChange }: VisualizationSelectProp
   return (
     <div className="visualization-control">
       <div className="visualization-field">
-        <label htmlFor="district-visualization-type">Type</label>
+        <label htmlFor="district-visualization-type">{t("Type")}</label>
         <select
           id="district-visualization-type"
           value={selectedDataset}
@@ -35,7 +37,7 @@ export function VisualizationSelect({ value, onChange }: VisualizationSelectProp
         >
           {VISUALIZATION_DATASETS.map((dataset) => (
             <option key={dataset.key} value={dataset.key}>
-              {dataset.label}
+              {t(dataset.label)}
             </option>
           ))}
         </select>
@@ -43,7 +45,7 @@ export function VisualizationSelect({ value, onChange }: VisualizationSelectProp
 
       {selectedDataset !== "bicycleSensors" && (
         <div className="visualization-field">
-          <label htmlFor="district-visualization-metric">Value</label>
+          <label htmlFor="district-visualization-metric">{t("Value")}</label>
           <select
             id="district-visualization-metric"
             value={value}
@@ -51,7 +53,7 @@ export function VisualizationSelect({ value, onChange }: VisualizationSelectProp
           >
             {availableMetrics.map((config) => (
               <option key={config.key} value={config.key}>
-                {config.label}
+                {t(config.label)}
               </option>
             ))}
           </select>

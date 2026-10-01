@@ -1,6 +1,6 @@
 //weatherMap.tsx
-import { memo, useMemo, useState } from "react";
-import { MapContainer, TileLayer } from "react-leaflet";
+import { memo, useEffect, useMemo, useState } from "react";
+import { MapContainer, TileLayer, useMap } from "react-leaflet";
 import type { FeatureCollection, Geometry } from "geojson";
 import type { LatLngBoundsExpression } from "leaflet";
 
@@ -11,13 +11,18 @@ import type { BezirkProps } from "../../types/geo";
 import type { TourScenarioRoute } from "../../types/tourScenario";
 
 import FitBounds from "./FitBounds";
+import WeatherTimelineControl from "./WeatherTimelineControl";
+import { findDistrictForCoordinates } from "../../services/sensors/sensorGeo";
+import { useWeatherTimeline } from "../../services/weatherStations/useWeatherTimeline";
+import { formatWeatherPeriod } from "../../services/weatherStations/weatherTimeline";
+import { useI18n } from "../../i18n";
 import DistrictLayer from "./DistrictLayer";
 import { prepareDistrictData } from "./districtData";
 import BicycleSensorMarkers from "./BicycleSensorMarkers";
 import LocalWeatherStationMarkers from "./LocalWeatherStationMarkers";
 import SolidSensorMarkers from "./SolidSensorMarkers";
 import Legend from "./Legend";
-import VisualizationControl from "./VisualizationControl";
+import { VisualizationSelect } from "./VisualizationSelect";
 import TourTrackLayer from "./TourTrackLayer";
 import { getVisibleTourRoutes } from "./movementVisibility";
 import {
@@ -57,21 +62,31 @@ export default function WeatherMap({
   tourGeometryRevision,
 }: WeatherMapProps) {
   const [visualizationMetric, setVisualizationMetric] =
-    useState<VisualizationMetric>("soilTemperature");
+    useState<VisualizationMetric>("airTemperature");
   const selectedDataset = getVisualizationDataset(visualizationMetric);
-  // Prepare all types before mounting the map, while the initial loader is still visible.
-  // https://react.dev/reference/react/useMemo#skipping-expensive-recalculations
+  const { language } = useI18n();
+  const soilSensors = useMemo(() => sensors.filter(sensor => sensor.sensorType === "plant"), [sensors]);
+  const allWeather = useMemo(() => [...localWeatherStations, ...sensors.filter(sensor => sensor.sensorType === "weather").map(sensor => {
+    const observations: WeatherStationModel["observation"][] = (sensor.history?.length ? sensor.history : [sensor.latest]).map(reading => ({
+      stationId: sensor.id, timestamp: reading.time,
+      values: { air_temperature: reading.temperature, relative_humidity: reading.humidity,
+        air_pressure: null, reported_pressure: reading.pressure ?? null },
+      qualityFlag: "OK", source: "REAL", model: { name: "solid-weather", version: "1" },
+    }));
+    return { station: { stationId: sensor.id, name: sensor.id, location: { lat: sensor.lat, lon: sensor.lng }, status: "active" as const },
+      channels: [], observation: observations[observations.length - 1], observations };
+  })].filter(({ station }) =>
+    findDistrictForCoordinates(station.location.lat, station.location.lon, geoData) !== null
+  ), [localWeatherStations, sensors, geoData]);
+  const weather = useWeatherTimeline(allWeather, selectedDataset === "weatherStations");
+  const periodLabel = Number.isFinite(weather.time) ? formatWeatherPeriod(weather.time, weather.resolution, language) : "";
   const preparedDistricts = useMemo(
-    () => prepareDistrictData({ geoData, sensors, bicycleSensors, localWeatherStations }),
-    [geoData, sensors, bicycleSensors, localWeatherStations]
+    () => prepareDistrictData({ geoData, sensors: soilSensors, bicycleSensors,
+      localWeatherStations: weather.frame, weatherPeriodLabel: periodLabel }),
+    [geoData, soilSensors, bicycleSensors, weather.frame, periodLabel]
   );
-  const soilSensors = useMemo(() => sensors.filter((sensor) => sensor.sensorType === "plant"), [sensors]);
-  const weatherSensors = useMemo(() => sensors.filter((sensor) => sensor.sensorType === "weather"), [sensors]);
-  const visibleSensors = selectedDataset === "soilSensors"
-    ? soilSensors
-    : selectedDataset === "weatherStations" ? weatherSensors : EMPTY_SENSORS;
-  const visibleLocalWeatherStations =
-    selectedDataset === "weatherStations" ? localWeatherStations : EMPTY_WEATHER_STATIONS;
+  const visibleSensors = selectedDataset === "soilSensors" ? soilSensors : EMPTY_SENSORS;
+  const visibleLocalWeatherStations = selectedDataset === "weatherStations" ? weather.frame : EMPTY_WEATHER_STATIONS;
   const visibleBicycleSensors =
     selectedDataset === "bicycleSensors" ? bicycleSensors : EMPTY_BICYCLE_SENSORS;
   const visibleTourRoutes = getVisibleTourRoutes(
@@ -80,39 +95,54 @@ export default function WeatherMap({
   );
 
   return (
-    <MapContainer style={{ height: "100%", width: "100%" }} scrollWheelZoom>
-      <TileLayer
-        attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
-        url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
-      />
+    <div className="weather-map-layout">
+      <MapContainer scrollWheelZoom>
+        <MapResizeObserver />
+        <TileLayer
+          attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
+          url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
+        />
 
-      <FitBounds bounds={WUPPERTAL_BOUNDS} />
+        <FitBounds bounds={WUPPERTAL_BOUNDS} />
 
-      <DistrictLayer
-        geoData={geoData}
-        prepared={preparedDistricts}
-        visualizationMetric={visualizationMetric}
-      />
+        <DistrictLayer
+          geoData={geoData}
+          prepared={preparedDistricts}
+          visualizationMetric={visualizationMetric}
+        />
 
-      <CachedWeatherStationMarkers
-        stations={visibleLocalWeatherStations}
-      />
+        <CachedWeatherStationMarkers
+          stations={visibleLocalWeatherStations}
+          metric={visualizationMetric}
+        />
 
-      <CachedSolidSensorMarkers sensors={visibleSensors} />
+        <CachedSolidSensorMarkers sensors={visibleSensors} />
 
-      <CachedBicycleSensorMarkers sensors={visibleBicycleSensors} />
+        <CachedBicycleSensorMarkers sensors={visibleBicycleSensors} />
 
-      <TourTrackLayer
-        routes={visibleTourRoutes}
-        geometryRevision={tourGeometryRevision}
-      />
+        <TourTrackLayer
+          routes={visibleTourRoutes}
+          geometryRevision={tourGeometryRevision}
+        />
 
-      <VisualizationControl
-        value={visualizationMetric}
-        onChange={setVisualizationMetric}
-      />
-
-      <Legend visualizationMetric={visualizationMetric} />
-    </MapContainer>
+        <Legend visualizationMetric={visualizationMetric} />
+      </MapContainer>
+      <div className="weather-map-controls">
+        <VisualizationSelect value={visualizationMetric} onChange={value => { weather.pause(); setVisualizationMetric(value); }} />
+        {selectedDataset === "weatherStations" && <WeatherTimelineControl controller={weather} metric={visualizationMetric} />}
+      </div>
+    </div>
   );
+}
+
+function MapResizeObserver() {
+  const map = useMap();
+  useEffect(() => {
+    // A footer size change does not trigger window.resize.
+    // https://leafletjs.com/reference.html#map-invalidatesize
+    const observer = new ResizeObserver(() => map.invalidateSize({ animate: false }));
+    observer.observe(map.getContainer());
+    return () => observer.disconnect();
+  }, [map]);
+  return null;
 }

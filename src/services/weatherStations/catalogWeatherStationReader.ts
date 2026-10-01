@@ -1,10 +1,13 @@
 import type { CatalogWeatherStationFile } from "./catalogWeatherStationMapper";
 import { fetchPublicMonitoringResource } from "../publicCache/publicMonitoringCache";
+import { readWeatherJson } from "./readWeatherJson";
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
 type LoadCatalogWeatherStationOptions = {
   maxAgeDays?: number;
+  preferGzip?: boolean;
+  fetchResource?: typeof fetchPublicMonitoringResource;
 };
 
 function repairTruncatedCatalogJson(text: string): string | null {
@@ -40,7 +43,7 @@ function parseCatalogWeatherStationJson(
           `Catalog weather station file is truncated; using complete entries only: ${path}`,
           parseMessage
         );
-        return parsed;
+        return { ...parsed, truncated: true };
       } catch {
         // Fall through to the original parse error below.
       }
@@ -81,9 +84,19 @@ export async function loadCatalogWeatherStationFromFile(
   path: string,
   options: LoadCatalogWeatherStationOptions = {}
 ): Promise<CatalogWeatherStationFile> {
-  const response = await fetchPublicMonitoringResource(path, {
+  const fetchResource = options.fetchResource ?? fetchPublicMonitoringResource;
+  const gzipUrl = new URL(path, "https://relative.invalid");
+  if (!gzipUrl.pathname.endsWith(".gz")) gzipUrl.pathname += ".gz";
+  const gzipPath = /^https?:\/\//i.test(path) ? gzipUrl.href : `${gzipUrl.pathname}${gzipUrl.search}`;
+  const requestOptions = {
     cache: "no-store",
-  });
+    signal: AbortSignal.timeout(45000),
+  } satisfies RequestInit;
+  let response = await fetchResource(options.preferGzip ? gzipPath : path, requestOptions);
+  if (options.preferGzip && response.status === 404 && gzipPath !== path) {
+    await response.body?.cancel();
+    response = await fetchResource(path, requestOptions);
+  }
 
   if (!response.ok) {
     throw new Error(
@@ -91,7 +104,8 @@ export async function loadCatalogWeatherStationFromFile(
     );
   }
 
-  const text = await response.text();
+  const text = await readWeatherJson(response);
   const raw = parseCatalogWeatherStationJson(text, path);
+  if (!Array.isArray(raw.entries)) throw new Error("Weather source has no observation list.");
   return filterRecentEntries(raw, options.maxAgeDays);
 }

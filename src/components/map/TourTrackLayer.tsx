@@ -41,6 +41,13 @@ export default function TourTrackLayer({
   const segments = useMemo(() => collectTourTrackSegments(routes), [routes]);
 
   useEffect(() => {
+    if (!segments.length) return;
+    const attribution = 'Radrouten-Vorlagen: <a href="https://www.offenedaten-wuppertal.de/dataset/radrouten-wuppertal" target="_blank" rel="noreferrer">© Stadt Wuppertal</a> · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noreferrer">CC BY 4.0</a>';
+    map.attributionControl.addAttribution(attribution);
+    return () => { map.attributionControl.removeAttribution(attribution); };
+  }, [map, segments.length]);
+
+  useEffect(() => {
     if (
       !routes ||
       !geometryRevision ||

@@ -1,5 +1,5 @@
 //weatherMap.tsx
-import { memo, useEffect, useMemo, useState } from "react";
+import { memo, useEffect, useMemo } from "react";
 import { MapContainer, TileLayer, useMap } from "react-leaflet";
 import type { FeatureCollection, Geometry } from "geojson";
 import type { LatLngBoundsExpression } from "leaflet";
@@ -11,9 +11,8 @@ import type { BezirkProps } from "../../types/geo";
 import type { TourScenarioRoute } from "../../types/tourScenario";
 
 import FitBounds from "./FitBounds";
-import WeatherTimelineControl from "./WeatherTimelineControl";
-import { findDistrictForCoordinates } from "../../services/sensors/sensorGeo";
-import { useWeatherTimeline } from "../../services/weatherStations/useWeatherTimeline";
+import "./WeatherTimelineControl.css";
+import type { useWeatherTimeline } from "../../services/weatherStations/useWeatherTimeline";
 import { formatWeatherPeriod } from "../../services/weatherStations/weatherTimeline";
 import { useI18n } from "../../i18n";
 import DistrictLayer from "./DistrictLayer";
@@ -22,7 +21,7 @@ import BicycleSensorMarkers from "./BicycleSensorMarkers";
 import LocalWeatherStationMarkers from "./LocalWeatherStationMarkers";
 import SolidSensorMarkers from "./SolidSensorMarkers";
 import Legend from "./Legend";
-import { VisualizationSelect } from "./VisualizationSelect";
+import SidebarToggleControl from "./SidebarToggleControl";
 import TourTrackLayer from "./TourTrackLayer";
 import { getVisibleTourRoutes } from "./movementVisibility";
 import {
@@ -45,40 +44,31 @@ const WUPPERTAL_BOUNDS: LatLngBoundsExpression = [
 ];
 
 export type WeatherMapProps = {
+  sidebarOpen: boolean;
+  onToggleSidebar: () => void;
   geoData: FeatureCollection<Geometry, BezirkProps>;
   sensors: SensorMarker[];
   bicycleSensors: BicycleSensorMarker[];
-  localWeatherStations: WeatherStationModel[];
+  weather: ReturnType<typeof useWeatherTimeline>;
+  visualizationMetric: VisualizationMetric;
   tourRoutes: TourScenarioRoute[] | null;
   tourGeometryRevision: string | null;
 };
 
 export default function WeatherMap({
+  sidebarOpen,
+  onToggleSidebar,
   geoData,
   sensors,
   bicycleSensors,
-  localWeatherStations,
+  weather,
+  visualizationMetric,
   tourRoutes,
   tourGeometryRevision,
 }: WeatherMapProps) {
-  const [visualizationMetric, setVisualizationMetric] =
-    useState<VisualizationMetric>("airTemperature");
   const selectedDataset = getVisualizationDataset(visualizationMetric);
   const { language } = useI18n();
   const soilSensors = useMemo(() => sensors.filter(sensor => sensor.sensorType === "plant"), [sensors]);
-  const allWeather = useMemo(() => [...localWeatherStations, ...sensors.filter(sensor => sensor.sensorType === "weather").map(sensor => {
-    const observations: WeatherStationModel["observation"][] = (sensor.history?.length ? sensor.history : [sensor.latest]).map(reading => ({
-      stationId: sensor.id, timestamp: reading.time,
-      values: { air_temperature: reading.temperature, relative_humidity: reading.humidity,
-        air_pressure: null, reported_pressure: reading.pressure ?? null },
-      qualityFlag: "OK", source: "REAL", model: { name: "solid-weather", version: "1" },
-    }));
-    return { station: { stationId: sensor.id, name: sensor.id, location: { lat: sensor.lat, lon: sensor.lng }, status: "active" as const },
-      channels: [], observation: observations[observations.length - 1], observations };
-  })].filter(({ station }) =>
-    findDistrictForCoordinates(station.location.lat, station.location.lon, geoData) !== null
-  ), [localWeatherStations, sensors, geoData]);
-  const weather = useWeatherTimeline(allWeather, selectedDataset === "weatherStations");
   const periodLabel = Number.isFinite(weather.time) ? formatWeatherPeriod(weather.time, weather.resolution, language) : "";
   const preparedDistricts = useMemo(
     () => prepareDistrictData({ geoData, sensors: soilSensors, bicycleSensors,
@@ -98,6 +88,7 @@ export default function WeatherMap({
     <div className="weather-map-layout">
       <MapContainer scrollWheelZoom>
         <MapResizeObserver />
+        <SidebarToggleControl open={sidebarOpen} onToggle={onToggleSidebar} />
         <TileLayer
           attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
           url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
@@ -127,10 +118,6 @@ export default function WeatherMap({
 
         <Legend visualizationMetric={visualizationMetric} />
       </MapContainer>
-      <div className="weather-map-controls">
-        <VisualizationSelect value={visualizationMetric} onChange={value => { weather.pause(); setVisualizationMetric(value); }} />
-        {selectedDataset === "weatherStations" && <WeatherTimelineControl controller={weather} metric={visualizationMetric} />}
-      </div>
     </div>
   );
 }
@@ -138,7 +125,7 @@ export default function WeatherMap({
 function MapResizeObserver() {
   const map = useMap();
   useEffect(() => {
-    // A footer size change does not trigger window.resize.
+    // Sidebar and viewport size changes must keep the map aligned.
     // https://leafletjs.com/reference.html#map-invalidatesize
     const observer = new ResizeObserver(() => map.invalidateSize({ animate: false }));
     observer.observe(map.getContainer());

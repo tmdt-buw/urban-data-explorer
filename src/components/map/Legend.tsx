@@ -1,24 +1,11 @@
+import { useEffect, useId, useMemo, useState } from "react";
+import { createPortal } from "react-dom";
 import { useMap } from "react-leaflet";
 import L from "leaflet";
-import { useEffect } from "react";
-import { icon as renderFontAwesomeIcon } from "@fortawesome/fontawesome-svg-core";
-import type { IconDefinition } from "@fortawesome/fontawesome-svg-core";
-import {
-  faBicycle,
-  faCloudSun,
-  faDroplet,
-  faFlask,
-  faGaugeHigh,
-  faRulerVertical,
-  faSeedling,
-  faTemperatureHalf,
-} from "@fortawesome/free-solid-svg-icons";
-
-import {
-  getVisualizationConfig,
-  legendRows,
-  type VisualizationMetric,
-} from "./visualization";
+import { icon as renderIcon } from "@fortawesome/fontawesome-svg-core";
+import { faBicycle, faCloudSun, faSeedling } from "@fortawesome/free-solid-svg-icons";
+import { useI18n } from "../../i18n";
+import { getMetricColor, getVisualizationConfig, type VisualizationMetric } from "./visualization";
 
 type LegendProps = {
   visualizationMetric: VisualizationMetric;
@@ -26,136 +13,92 @@ type LegendProps = {
 
 export default function Legend({ visualizationMetric }: LegendProps) {
   const map = useMap();
+  const { t } = useI18n();
+  const contentId = useId();
+  const [collapsed, setCollapsed] = useState(() => map.getSize().x < 600);
+  const container = useMemo(() => L.DomUtil.create("div", "info legend"), []);
+  const selected = getVisualizationConfig(visualizationMetric);
+  const isWeather = selected.dataset === "weatherStations";
+  const isMovement = selected.dataset === "bicycleSensors";
+  const markerIcon = isWeather ? faCloudSun : isMovement ? faBicycle : faSeedling;
+  const markerColor = isWeather ? selected.color : isMovement ? "#ef4444" : "#16a34a";
+  const markerLabel = isWeather ? "Weather station" : isMovement ? "Bicycle counter" : "Soil sensor";
+  const metricLabel = isMovement ? "Bicycle count" : selected.label;
+  const unit = isMovement ? t("bikes") : selected.unit.replace("&deg;", "°");
 
   useEffect(() => {
-    let onResize: (() => void) | undefined;
-    const legend = new L.Control({ position: "topright" });
-
-    (legend as L.Control).onAdd = () => {
-      const div = L.DomUtil.create("div", "info legend");
-      L.DomEvent.disableClickPropagation(div);
-      L.DomEvent.disableScrollPropagation(div);
-
-      const iconHtml = (definition: IconDefinition) =>
-        renderFontAwesomeIcon(definition).html.join("");
-
-      const selected = getVisualizationConfig(visualizationMetric);
-      const selectedRows = legendRows(visualizationMetric)
-        .map(
-          (row) => `
-            <div class="legend-item">
-              <i style="background:${row.color}"></i>
-              <span>${row.label}</span>
-            </div>`
-        )
-        .join("");
-
-      div.innerHTML = `
-        <div class="legend-header">
-          <span class="legend-header-title">Legend</span>
-          <button type="button" class="legend-toggle" aria-label="Toggle legend">-</button>
-        </div>
-        <div class="legend-content">
-          <div class="legend-section-title">Sensors</div>
-          <div class="legend-item">
-            <span class="legend-marker legend-plant">${iconHtml(faSeedling)}</span>
-            <span>Plant / soil sensor</span>
-          </div>
-          <div class="legend-item">
-            <span class="legend-marker legend-weather">${iconHtml(faCloudSun)}</span>
-            <span>Weather / temperature sensor</span>
-          </div>
-          <div class="legend-item">
-            <span class="legend-marker legend-bicycle">${iconHtml(faBicycle)}</span>
-            <span>Movement sensor</span>
-          </div>
-
-          <div class="legend-section-title">Soil measurements</div>
-          <div class="legend-item">
-            <span class="legend-measure-icon">${iconHtml(faTemperatureHalf)}</span>
-            <span>Soil temperature (&deg;C)</span>
-          </div>
-          <div class="legend-item">
-            <span class="legend-measure-icon">${iconHtml(faDroplet)}</span>
-            <span>Soil moisture (%)</span>
-          </div>
-          <div class="legend-item">
-            <span class="legend-measure-icon">${iconHtml(faRulerVertical)}</span>
-            <span>Soil water column (dm)</span>
-          </div>
-          <div class="legend-item">
-            <span class="legend-measure-icon">${iconHtml(faFlask)}</span>
-            <span>Soil suction (pF)</span>
-          </div>
-
-          <div class="legend-section-title">Weather measurements</div>
-          <div class="legend-item">
-            <span class="legend-measure-icon">${iconHtml(faTemperatureHalf)}</span>
-            <span>Air temperature (&deg;C)</span>
-          </div>
-          <div class="legend-item">
-            <span class="legend-measure-icon">${iconHtml(faDroplet)}</span>
-            <span>Humidity (%)</span>
-          </div>
-          <div class="legend-item">
-            <span class="legend-measure-icon">${iconHtml(faGaugeHigh)}</span>
-            <span>Sea-level pressure (hPa)</span>
-          </div>
-
-          <div class="legend-section-title">Movement measurements</div>
-          <div class="legend-item">
-            <span class="legend-measure-icon">${iconHtml(faBicycle)}</span>
-            <span>Bicycle count</span>
-          </div>
-          <div class="legend-item">
-            <span class="legend-measure-icon">${iconHtml(faGaugeHigh)}</span>
-            <span>Average speed (km/h)</span>
-          </div>
-
-          <div class="legend-section-title">${
-            visualizationMetric === "bicycleCount"
-              ? "Movement count (bikes)"
-              : `${selected.label} (${selected.unit})`
-          }</div>
-          ${selectedRows}
-        </div>
-      `;
-
-      const toggleBtn = div.querySelector(
-        ".legend-toggle"
-      ) as HTMLButtonElement | null;
-      const content = div.querySelector(
-        ".legend-content"
-      ) as HTMLElement | null;
-
-      if (toggleBtn && content) {
-        let collapsed = map.getSize().x < 600;
-        content.style.display = collapsed ? "none" : "block";
-        toggleBtn.textContent = collapsed ? "+" : "-";
-        onResize = () => {
-          if (map.getSize().x < 600) {
-            collapsed = true;
-            content.style.display = "none";
-            toggleBtn.textContent = "+";
-          }
-        };
-        map.on("resize", onResize);
-        toggleBtn.addEventListener("click", () => {
-          collapsed = !collapsed;
-          content.style.display = collapsed ? "none" : "block";
-          toggleBtn.textContent = collapsed ? "+" : "-";
-        });
-      }
-
-      return div;
+    L.DomEvent.disableClickPropagation(container);
+    L.DomEvent.disableScrollPropagation(container);
+    L.DomEvent.on(container, "keydown", L.DomEvent.stopPropagation);
+    const control = new L.Control({ position: "topright" });
+    control.onAdd = () => container;
+    control.addTo(map);
+    const onResize = () => {
+      if (map.getSize().x < 600) setCollapsed(true);
     };
-
-    legend.addTo(map);
+    map.on("resize", onResize);
     return () => {
-      if (onResize) map.off("resize", onResize);
-      legend.remove();
+      map.off("resize", onResize);
+      L.DomEvent.off(container, "keydown", L.DomEvent.stopPropagation);
+      control.remove();
     };
-  }, [map, visualizationMetric]);
+  }, [container, map]);
 
-  return null;
+  return createPortal(
+    <section className={`map-legend${collapsed ? " map-legend--collapsed" : ""}`} aria-label={t("Legend")}>
+      <button
+        type="button"
+        className="legend-toggle"
+        aria-expanded={!collapsed}
+        aria-controls={contentId}
+        aria-label={t(collapsed ? "Expand legend" : "Collapse legend")}
+        onClick={() => setCollapsed((value) => !value)}
+      >
+        <svg className="legend-symbol" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.4" aria-hidden="true">
+          <path d="m10 3 7 4-7 4-7-4 7-4Z M3 10l7 4 7-4 M3 13l7 4 7-4" />
+        </svg>
+        <span>{t("Legend")}</span>
+        <svg className="legend-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true">
+          <path d={collapsed ? "m4 6 4 4 4-4" : "m4 10 4-4 4 4"} />
+        </svg>
+      </button>
+      <div id={contentId} className="legend-content" hidden={collapsed}>
+        <div className="legend-metric">
+          <span className="legend-metric-name">{t(metricLabel)}</span>
+          <span className="legend-unit">{unit}</span>
+        </div>
+        <div className="legend-ramp" aria-hidden="true">
+          {selected.colors.map((color) => <span key={color} style={{ backgroundColor: color }} />)}
+        </div>
+        <ul className="legend-ranges" aria-label={t("Color scale")}>
+          {selected.colors.map((color, index) => {
+            // Match the map's actual thresholds, including values below the first grade.
+            const upper = selected.grades[index + 1];
+            const label = index === 0 ? `≤ ${upper}` : upper == null
+              ? `> ${selected.grades[index]}` : `> ${selected.grades[index]} – ${upper}`;
+            return <li key={color}>
+              <span className="legend-swatch" style={{ backgroundColor: color }} aria-hidden="true" />
+              <span translate="no">{label}</span>
+            </li>;
+          })}
+        </ul>
+        <div className="legend-map-key">
+          <div className="legend-key-row">
+            <span className="legend-station-symbol" style={{ backgroundColor: markerColor }} aria-hidden="true"
+              dangerouslySetInnerHTML={{ __html: renderIcon(markerIcon).html.join("") }} />
+            <span>{t(markerLabel)}</span>
+          </div>
+          <div className="legend-key-row">
+            <span className="legend-area-symbol" style={{ backgroundColor: selected.colors[2] }} aria-hidden="true" />
+            <span>{t("District")}</span>
+          </div>
+          <div className="legend-key-row legend-key-row--missing">
+            <span className="legend-swatch" style={{ backgroundColor: getMetricColor(visualizationMetric, null) }} aria-hidden="true" />
+            <span>{t("No data")}</span>
+          </div>
+        </div>
+      </div>
+    </section>,
+    container
+  );
 }

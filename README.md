@@ -4,12 +4,28 @@ The **Weather** type combines fixed, public catalog sources: two private weather
 stations, Sensor.Community Wuppertal, and DWD Wuppertal-Buchenhofen daily climate
 observations. The former simulated weather stations and generators are removed.
 Source URLs and official DWD coordinates are in `src/config/weatherSources.ts`.
-The configured catalog snapshots are historical; loading them does not enable a
-live feed or create new measurements.
+The hourly refresh discovers current files through the public Pod containers:
+Sensor.Community `measurements/` and DWD's
+`daily-climate/wuppertal-buchenhofen-nordrhein-westfalen-05717/`.
+DWD selection uses the latest measurement end date in the CSV filename, never
+container order or modification time; its rolling daily series is loaded in full.
+Sensor.Community starts with the latest snapshot and loads only the selected
+interval plus the preceding 11 intervals for popup history (four concurrent
+requests, 384 cached snapshots). Scrubbing cancels obsolete requests. Failed archive requests are visible and retryable; incomplete
+Sensor.Community intervals are excluded from averages. Actual measurement
+timestamps determine values, and missing intervals are never forward-filled.
+The server import controls freshness; refreshing the app does not create new
+measurements or fall back silently to the former July snapshots.
 
-The slider selects one hour or one Berlin calendar day. Only daily mode includes
-DWD daily means. Markers and district means use the same interval, missing values
-stay missing, and zero is valid. Each station contributes one interval mean per
+The map menu button toggles the left sidebar; Escape closes it. On narrow screens
+it starts closed and opens over the map. Date and metric selections persist.
+Type/value selection sits at the bottom left of the map. The time slider,
+date picker and latest-data navigation are together in the left sidebar. Both the
+slider and date picker select one Berlin calendar day; the weather view is fixed
+to daily means, including DWD observations. Markers and district means use the same interval, missing values
+stay missing, and zero is valid. Previously discovered stations remain visible as
+gray markers during loading, failed requests and days without measurements; their
+missing values never contribute to district means. Each station contributes one interval mean per
 metric, regardless of its reporting frequency. District assignment uses the
 published point inside the existing district polygons. Approximate public sensor
 positions are labeled; private station coordinates remain configured locations.

@@ -314,7 +314,9 @@ function summarySection(title: string, summaries: MetricSummary[]) {
       (summary) => `
         <div class="district-hover-value">
           <span>${summary.label}</span>
-          <strong>${summary.average!.toFixed(1)} ${summary.unit}</strong>
+          ${summary.stationCount == null
+            ? `<strong>${summary.average!.toFixed(1)} ${summary.unit}</strong>`
+            : `<strong class="district-weather-reading"><span>${summary.average!.toFixed(1)}</span> <span class="district-weather-unit">${summary.unit}</span></strong>`}
           ${summary.stationCount == null ? "" : `<small>${summary.stationCount} <span>stations</span></small>`}
         </div>
       `

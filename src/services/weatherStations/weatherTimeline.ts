@@ -78,12 +78,40 @@ export function selectWeatherFrame(timeline: WeatherTimeline, time: number): Wea
       const observation = buckets.get(key);
       if (observation) history.push(observation);
     }
+    const positioned = selected ?? history[history.length - 1];
     return { ...station,
+      station: positioned?.location ? { ...station.station, location: positioned.location,
+        locationAccuracy: positioned.locationAccuracy ?? station.station.locationAccuracy } : station.station,
       observation: selected ?? { ...station.observation, timestamp: new Date(time).toISOString(),
         qualityFlag: "MISSING", values: { air_temperature: null, relative_humidity: null, air_pressure: null } },
       observations: history,
       period: { resolution: timeline.resolution, time,
         latestMeasurement: timeline.latestMeasurements.get(station.station.stationId)?.get(time) },
     };
+  });
+}
+
+// Retain station identities across archive windows without retaining their time series.
+export function rememberWeatherStations(known: WeatherStationModel[], incoming: WeatherStationModel[]): WeatherStationModel[] {
+  const registry = new Map(known.map(station => [station.station.stationId, station]));
+  for (const station of incoming) {
+    const previous = registry.get(station.station.stationId);
+    if (!previous || Date.parse(station.observation.timestamp) >= Date.parse(previous.observation.timestamp)) {
+      registry.set(station.station.stationId, { ...station, observations: [] });
+    }
+  }
+  return [...registry.values()];
+}
+
+export function retainWeatherStationMarkers(known: WeatherStationModel[], frame: WeatherStationModel[], time: number, resolution: WeatherResolution): WeatherStationModel[] {
+  if (!Number.isFinite(time)) return [];
+  const current = new Map(frame.map(station => [station.station.stationId, station]));
+  const registry = rememberWeatherStations(known, frame);
+  return registry.map(station => current.get(station.station.stationId) ?? {
+    ...station,
+    observation: { ...station.observation, timestamp: new Date(time).toISOString(),
+      qualityFlag: "MISSING", values: { air_temperature: null, relative_humidity: null, air_pressure: null } },
+    observations: [],
+    period: { resolution, time },
   });
 }

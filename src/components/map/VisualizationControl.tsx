@@ -24,6 +24,7 @@ export default function VisualizationControl({
   useEffect(() => {
     L.DomEvent.disableClickPropagation(container);
     L.DomEvent.disableScrollPropagation(container);
+    L.DomEvent.on(container, "keydown", L.DomEvent.stopPropagation);
 
     const control = new L.Control({ position: "bottomleft" });
     control.onAdd = () => container;
@@ -31,12 +32,15 @@ export default function VisualizationControl({
     control.addTo(map);
 
     return () => {
+      L.DomEvent.off(container, "keydown", L.DomEvent.stopPropagation);
       control.remove();
     };
   }, [container, map]);
 
   return createPortal(
-    <VisualizationSelect value={value} onChange={onChange} />,
+    <div className="map-controls-panel">
+      <VisualizationSelect value={value} onChange={onChange} />
+    </div>,
     container
   );
 }

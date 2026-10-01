@@ -8,7 +8,7 @@ type CommunityReading = {
   location: { latitude: string; longitude: string; indoor: number; exact_location?: number };
   sensordatavalues: { value_type: string; value: string | number }[];
 };
-export function parseCommunityWeather(data: unknown): WeatherStationModel[] {
+export function parseCommunityWeather(data: unknown, { allowEmpty = false } = {}): WeatherStationModel[] {
   if (!Array.isArray(data)) throw new Error("Invalid Sensor.Community response.");
   const groups = new Map<string, WeatherStationModel>();
   for (const item of data as CommunityReading[]) {
@@ -26,6 +26,7 @@ export function parseCommunityWeather(data: unknown): WeatherStationModel[] {
     const reported = weatherNumber(values.pressure, 30000, 110000);
     const observation: WeatherStationModel["observation"] = {
       stationId: id, timestamp: new Date(timestamp).toISOString(),
+      location: { lat, lon }, locationAccuracy: item.location.exact_location === 1 ? "reported" : "approximate",
       values: { air_temperature: temperature, relative_humidity: humidity,
         air_pressure: pressure === null ? null : pressure / 100,
         reported_pressure: reported === null ? null : reported / 100 },
@@ -52,7 +53,7 @@ export function parseCommunityWeather(data: unknown): WeatherStationModel[] {
     station.observations = [...new Map(station.observations!.map(o => [o.timestamp, o])).values()]
       .sort((a, b) => Date.parse(a.timestamp) - Date.parse(b.timestamp));
   }
-  if (!groups.size) throw new Error("No valid Sensor.Community weather observations.");
+  if (!groups.size && !allowEmpty) throw new Error("No valid Sensor.Community weather observations.");
   return [...groups.values()];
 }
 export function parseDwdWeather(csv: string, config: {

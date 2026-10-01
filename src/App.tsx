@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import type { FeatureCollection, Geometry } from "geojson";
 
 import "./index.css";
@@ -6,6 +6,7 @@ import "./LanguageSelect.css";
 
 import WeatherMap from "./components/map/WeatherMap";
 import Sidebar from "./components/sidebar/Sidebar";
+import "./components/sidebar/Sidebar.css";
 import EnvironmentalBootLoader from "./components/loading/EnvironmentalBootLoader";
 import { I18nProvider } from "./i18n";
 
@@ -33,9 +34,14 @@ import {
 } from "./services/weatherStations/weatherStationService";
 import { fetchTourScenario } from "./services/tourScenario/tourScenarioService";
 
+import { useWeatherTimeline } from "./services/weatherStations/useWeatherTimeline";
+import { getVisualizationDataset, type VisualizationMetric } from "./components/map/visualization";
+import type { WeatherSnapshot } from "./services/weatherStations/weatherArchive";
+
 const DATA_REFRESH_INTERVAL_MS = 60 * 60 * 1000;
 
 export default function App() {
+  const [sidebarOpen, setSidebarOpen] = useState(() => !window.matchMedia("(max-width: 600px)").matches);
   const [geoData, setGeoData] =
     useState<FeatureCollection<Geometry, BezirkProps> | null>(null);
 
@@ -47,6 +53,7 @@ export default function App() {
   const [tourScenario, setTourScenario] = useState<TourScenario>(IDLE_TOUR_SCENARIO);
 
   const [localWeatherStations, setLocalWeatherStations] = useState<WeatherStationModel[]>([]);
+  const [communityArchive, setCommunityArchive] = useState<WeatherSnapshot[]>([]);
   const [localError, setLocalError] = useState<string | null>(null);
   const [weatherLastMeasured, setWeatherLastMeasured] = useState<Date | null>(null);
 
@@ -92,6 +99,7 @@ export default function App() {
           findDistrictForCoordinates(station.location.lat, station.location.lon, cityDistricts) !== null
         );
         setLocalWeatherStations(cityStations);
+        setCommunityArchive(result.communityArchive);
         const latest = cityStations.reduce((max, station) => Math.max(max, Date.parse(station.observation.timestamp)), 0);
         setWeatherLastMeasured(latest ? new Date(latest) : null);
         setLocalError(result.failedSources.length ? result.failedSources.join(", ") : null);
@@ -264,6 +272,22 @@ export default function App() {
     };
   }, [geoData]);
 
+  const [visualizationMetric, setVisualizationMetric] = useState<VisualizationMetric>("airTemperature");
+  const selectedDataset = getVisualizationDataset(visualizationMetric);
+  const allWeather = useMemo(() => [...localWeatherStations, ...sensors.filter(sensor => sensor.sensorType === "weather").map(sensor => {
+    const observations: WeatherStationModel["observation"][] = (sensor.history?.length ? sensor.history : [sensor.latest]).map(reading => ({
+      stationId: sensor.id, timestamp: reading.time,
+      values: { air_temperature: reading.temperature, relative_humidity: reading.humidity,
+        air_pressure: null, reported_pressure: reading.pressure ?? null },
+      qualityFlag: "OK", source: "REAL", model: { name: "solid-weather", version: "1" },
+    }));
+    return { station: { stationId: sensor.id, name: sensor.id, location: { lat: sensor.lat, lon: sensor.lng }, status: "active" as const },
+      channels: [], observation: observations[observations.length - 1], observations };
+  })].filter(({ station }) =>
+    geoData !== null && findDistrictForCoordinates(station.location.lat, station.location.lon, geoData) !== null
+  ), [localWeatherStations, sensors, geoData]);
+  const weather = useWeatherTimeline(allWeather, selectedDataset === "weatherStations", communityArchive, geoData ?? undefined);
+
   if (
     !geoData ||
     !catalogLoaded ||
@@ -280,22 +304,34 @@ export default function App() {
 
   return (
     <I18nProvider>
-      <div className="app-root">
+      <div className="app-root" onKeyDown={event => {
+        if (event.key === "Escape" && sidebarOpen) {
+          setSidebarOpen(false);
+          document.getElementById("environmental-sidebar-toggle")?.focus();
+        }
+      }}>
         <div className="app-layout">
           <Sidebar
+            open={sidebarOpen}
             weatherReport={weatherReport}
             lastUpdated={lastUpdated}
             localError={localError}
             weatherLastMeasured={weatherLastMeasured}
             bicycleLastUpdated={bicycleLastUpdated}
+            weather={selectedDataset === "weatherStations" ? weather : undefined}
+            visualizationMetric={visualizationMetric}
+            onVisualizationChange={setVisualizationMetric}
           />
 
           <div className="app-map-container">
             <WeatherMap
+              sidebarOpen={sidebarOpen}
+              onToggleSidebar={() => setSidebarOpen(open => !open)}
               geoData={geoData}
               sensors={sensors}
               bicycleSensors={bicycleSensors}
-              localWeatherStations={localWeatherStations}
+              weather={weather}
+              visualizationMetric={visualizationMetric}
               tourRoutes={tourScenario.routes}
               tourGeometryRevision={tourScenario.geometryRevision}
             />

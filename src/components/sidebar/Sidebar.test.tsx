@@ -19,6 +19,8 @@ function renderSidebar(embedded: boolean): string {
       weatherLastMeasured={null}
       bicycleLastUpdated={null}
       embedded={embedded}
+      visualizationMetric="airTemperature"
+      onVisualizationChange={() => undefined}
     />
   );
 }

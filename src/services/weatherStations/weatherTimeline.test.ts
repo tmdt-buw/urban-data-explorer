@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import type { WeatherStationModel } from "../../types/weatherStationModel";
-import { buildWeatherTimeline, selectWeatherFrame, weatherBucket } from "./weatherTimeline";
+import { buildWeatherTimeline, selectWeatherFrame, weatherBucket, rememberWeatherStations, retainWeatherStationMarkers } from "./weatherTimeline";
 import { parseCommunityWeather, parseDwdWeather } from "./weatherSourceAdapters";
 import { mapCatalogWeatherStationToModel } from "./catalogWeatherStationMapper";
 import { prepareDistrictData } from "../../components/map/districtData";
@@ -110,4 +110,46 @@ test("time-series grouping does not merge different years", () => {
   const a = station("a", [["2025-01-01T12:00:00Z", 1, 50, null], ["2026-01-01T12:00:00Z", 3, 50, null]], true);
   assert.match(district([a]).tooltips.weatherStations, /2025/);
   assert.match(district([a]).tooltips.weatherStations, /2026/);
+});
+
+test("known stations remain empty markers while archive data is loading, unavailable or outside its date range", () => {
+  const a = station("known", [[h, 20, 60, 1000]]);
+  const day = Date.parse("2026-10-01T00:00:00Z");
+  const frame = retainWeatherStationMarkers([a], [], day, "day");
+  assert.equal(frame.length, 1);
+  assert.deepEqual(frame[0].station.location, a.station.location);
+  assert.equal(frame[0].observation.qualityFlag, "MISSING");
+  assert.deepEqual(frame[0].observation.values, { air_temperature: null, relative_humidity: null, air_pressure: null });
+  assert.deepEqual(frame[0].observations, []);
+  assert.equal(frame[0].period?.latestMeasurement, undefined);
+  assert.equal(district(frame).values.get("airTemperature"), null);
+});
+
+test("stations discovered in history survive later empty windows without leaking old readings", () => {
+  const a = station("initial", [[h, 20, 60, 1000]]);
+  const b = station("historical", [[h, 0, 40, 1000]]);
+  let known = rememberWeatherStations([], [a]);
+  known = rememberWeatherStations(known, [b]);
+  known = rememberWeatherStations(known, []);
+  const day = weatherBucket(Date.parse(h), "day");
+  const current = selectWeatherFrame(buildWeatherTimeline([a], "day"), day);
+  const frame = retainWeatherStationMarkers(known, current, day, "day");
+  assert.deepEqual(frame.map(s => s.station.stationId), ["initial", "historical"]);
+  assert.equal(frame[1].observation.qualityFlag, "MISSING");
+  assert.equal(district(frame).values.get("airTemperature"), 20);
+  assert.ok(known.every(s => s.observations?.length === 0));
+});
+
+test("current observations restore values and their historical location without duplicate markers", () => {
+  const a = station("a", [["2026-10-01T10:00:00Z", 20, 60, 1000]]);
+  const historical = station("a", [[h, 0, 40, 1000]]);
+  historical.station.location = { lat: 51.24, lon: 7.12 };
+  const known = rememberWeatherStations([a], [historical]);
+  assert.deepEqual(known[0].station.location, a.station.location);
+  const day = weatherBucket(Date.parse(h), "day");
+  const current = selectWeatherFrame(buildWeatherTimeline([historical], "day"), day);
+  const frame = retainWeatherStationMarkers(known, current, day, "day");
+  assert.equal(frame.length, 1);
+  assert.equal(frame[0].observation.values.air_temperature, 0);
+  assert.deepEqual(frame[0].station.location, historical.station.location);
 });

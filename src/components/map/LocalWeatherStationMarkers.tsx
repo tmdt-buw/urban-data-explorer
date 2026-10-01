@@ -24,7 +24,6 @@ export default function LocalWeatherStationMarkers({ stations, metric }: {
         <dt>{t("Sea-level pressure")}</dt><dd>{value(v.air_pressure)} hPa</dd>
       </dl>
       {observation.qualityFlag === "MISSING" && <p>{t("No measurements in this interval.")}</p>}
-      {station.locationAccuracy === "approximate" && <p>{t("Approximate published location; district assignment may be uncertain.")}</p>}
     </div>;
     return <Marker key={station.stationId} position={[station.location.lat, station.location.lon]}
       title={station.name} opacity={selectedValue == null ? 0.5 : 1}

@@ -32,6 +32,8 @@ export type WeatherStationModel = {
   observation: {
     stationId: string;
     timestamp: string; // ISO
+    location?: { lat: number; lon: number };
+    locationAccuracy?: "reported" | "approximate";
     values: {
       air_temperature: number | null;
       relative_humidity: number | null;

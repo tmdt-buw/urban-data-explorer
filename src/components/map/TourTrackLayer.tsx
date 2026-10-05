@@ -112,6 +112,8 @@ export default function TourTrackLayer({
             }}
           >
             <Tooltip
+              // Override the inherited route pane so paths cannot cover the tooltip.
+              pane="tooltipPane"
               className="district-hover-tooltip tour-track-tooltip"
               direction="top"
               offset={[0, -8]}

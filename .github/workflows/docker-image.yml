@@ -19,4 +19,7 @@ jobs:
           context: .
           file: ./Dockerfile
           push: true
-          tags: son1i/environmental-monitoring:latest
+          labels: org.opencontainers.image.revision=${{ github.sha }}
+          tags: |
+            son1i/environmental-monitoring:latest
+            son1i/environmental-monitoring:sha-${{ github.sha }}

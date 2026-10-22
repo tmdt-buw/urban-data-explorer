@@ -1,19 +1,17 @@
+import type {StationPresence} from './types/catalogStation';
 import { useEffect, useMemo, useState } from "react";
 import type { FeatureCollection, Geometry } from "geojson";
 
 import "./index.css";
+import "./components/map/StationStatus.css";
 import "./LanguageSelect.css";
 
 import WeatherMap from "./components/map/WeatherMap";
 import Sidebar from "./components/sidebar/Sidebar";
 import "./components/sidebar/Sidebar.css";
+import "./components/sidebar/CatalogSources.css";
 import EnvironmentalBootLoader from "./components/loading/EnvironmentalBootLoader";
 import { I18nProvider } from "./i18n";
-
-import {
-  fetchSolidSensorData,
-  fetchWeatherReportFromApi,
-} from "./solidApi";
 
 import type { SensorMarker, SensorReading } from "./types/sensor";
 import type { WeatherStationModel } from "./types/weatherStationModel";
@@ -23,15 +21,11 @@ import type { TourScenario } from "./types/tourScenario";
 import { IDLE_TOUR_SCENARIO } from "./types/tourScenario";
 
 import { GEOJSON_URL } from "./config/assets";
-import { POD_WEATHER_URLS } from "./config/podWeatherUrls";
-import { BICYCLE_SENSOR_SOURCES } from "./config/bicycleSensors";
 
 import { findDistrictForCoordinates } from "./services/sensors/sensorGeo";
 import { loadGeoJson } from "./services/geo/geoJsonService";
-import { fetchBicycleSensors } from "./services/bicycle/bicycleSensorService";
-import {
-  loadCatalogWeatherStationsFromFiles,
-} from "./services/weatherStations/weatherStationService";
+import {loadRegistrySources} from './services/catalogSources/catalogSourceService';
+import type {SourceFile} from './services/catalogSources/types';
 import { fetchTourScenario } from "./services/tourScenario/tourScenarioService";
 
 import { useWeatherTimeline } from "./services/weatherStations/useWeatherTimeline";
@@ -47,20 +41,17 @@ export default function App() {
 
   const [sensors, setSensors] = useState<SensorMarker[]>([]);
   const [weatherReport, setWeatherReport] = useState<SensorReading | null>(null);
-  const [lastUpdated, setLastUpdated] = useState<Date | null>(null);
   const [bicycleSensors, setBicycleSensors] = useState<BicycleSensorMarker[]>([]);
-  const [bicycleLastUpdated, setBicycleLastUpdated] = useState<Date | null>(null);
   const [tourScenario, setTourScenario] = useState<TourScenario>(IDLE_TOUR_SCENARIO);
 
   const [localWeatherStations, setLocalWeatherStations] = useState<WeatherStationModel[]>([]);
   const [communityArchive, setCommunityArchive] = useState<WeatherSnapshot[]>([]);
+  const [catalogStations,setCatalogStations]=useState<StationPresence[]>([]);
+  const [sourceFiles,setSourceFiles]=useState<SourceFile[]>([]);
   const [localError, setLocalError] = useState<string | null>(null);
-  const [weatherLastMeasured, setWeatherLastMeasured] = useState<Date | null>(null);
 
   // Only the first load blocks the view; polling keeps the current map visible.
   const [catalogLoaded, setCatalogLoaded] = useState(false);
-  const [sensorDataLoaded, setSensorDataLoaded] = useState(false);
-  const [bicycleDataLoaded, setBicycleDataLoaded] = useState(false);
   const [tourScenarioLoaded, setTourScenarioLoaded] = useState(false);
 
   useEffect(() => {
@@ -82,108 +73,26 @@ export default function App() {
     };
   }, []);
 
-  useEffect(() => {
-    if (!geoData) return;
-    const cityDistricts = geoData;
-    let cancelled = false;
-    let inFlight = false;
-
-    async function pollCatalogStations() {
-      if (cancelled || inFlight) return;
-      inFlight = true;
-
-      try {
-        const result = await loadCatalogWeatherStationsFromFiles();
-        if (cancelled) return;
-        const cityStations = result.stations.filter(({ station }) =>
-          findDistrictForCoordinates(station.location.lat, station.location.lon, cityDistricts) !== null
-        );
-        setLocalWeatherStations(cityStations);
-        setCommunityArchive(result.communityArchive);
-        const latest = cityStations.reduce((max, station) => Math.max(max, Date.parse(station.observation.timestamp)), 0);
-        setWeatherLastMeasured(latest ? new Date(latest) : null);
-        setLocalError(result.failedSources.length ? result.failedSources.join(", ") : null);
-      } catch (e: unknown) {
-        if (!cancelled) {
-          console.error(e);
-          setLocalError(
-            e instanceof Error ? e.message : "Error while updating catalog weather stations."
-          );
-        }
-      } finally {
-        inFlight = false;
-        if (!cancelled) setCatalogLoaded(true);
-      }
+  useEffect(()=>{
+    if(!geoData)return;
+    const geo=geoData;let cancelled=false,inFlight=false,generation=0;const controller=new AbortController();
+    async function refresh(){
+      if(cancelled||inFlight)return;inFlight=true;const epoch=++generation;
+      const files=new Map<string,SourceFile>();let publishTimer:ReturnType<typeof setTimeout>|null=null;
+      const publish=()=>{publishTimer=null;if(!cancelled&&epoch===generation)setSourceFiles([...files.values()]);};
+      const onFile=(file:SourceFile)=>{if(cancelled||epoch!==generation)return;files.set(file.id,{...files.get(file.id),...file});if(!publishTimer)publishTimer=setTimeout(publish,100);};
+      try{
+        const result=await loadRegistrySources({geoData:geo,onFile,signal:controller.signal,onCatalogStations:stations=>{if(!cancelled&&epoch===generation){setCatalogStations(stations);setCatalogLoaded(true);}}});
+        if(cancelled)return;
+        setLocalWeatherStations(result.weatherStations.filter(({station})=>station.catalogStation||station.kind==='water'||findDistrictForCoordinates(station.location.lat,station.location.lon,geo)!==null));
+        setSensors(result.sensors);setBicycleSensors(result.bicycles);setWeatherReport(result.weatherReport);
+        setCommunityArchive(result.communityArchive);setCatalogStations(result.stations);setLocalError(null);
+      }catch(error){if(!cancelled){setLocalError(error instanceof Error?error.message:'Catalog unavailable.');setLocalWeatherStations([]);setSensors([]);setBicycleSensors([]);setWeatherReport(null);setCommunityArchive([]);setCatalogStations([]);}}
+      finally{if(publishTimer)clearTimeout(publishTimer);publish();inFlight=false;if(!cancelled)setCatalogLoaded(true);}
     }
-
-    pollCatalogStations();
-
-    const intervalId = window.setInterval(() => {
-      pollCatalogStations();
-    }, DATA_REFRESH_INTERVAL_MS);
-
-    return () => {
-      cancelled = true;
-      window.clearInterval(intervalId);
-    };
-  }, [geoData]);
-
-  useEffect(() => {
-    if (!geoData) return;
-    const loadedGeoData = geoData;
-
-    let isMounted = true;
-    let inFlight = false;
-
-    async function loadData() {
-      if (!isMounted || inFlight) return;
-      inFlight = true;
-      try {
-        // A failed source must not finish the boot loader while another is pending.
-        const [sensorResult, weatherResult] = await Promise.allSettled([
-          fetchSolidSensorData(POD_WEATHER_URLS, loadedGeoData),
-          fetchWeatherReportFromApi("Wuppertal, Germany"),
-        ]);
-
-        if (!isMounted) return;
-
-        if (weatherResult.status === "fulfilled") {
-          setWeatherReport(weatherResult.value);
-        } else {
-          console.error("Error while loading weather report:", weatherResult.reason);
-        }
-
-        if (sensorResult.status === "fulfilled") {
-          const solidSensorData = sensorResult.value;
-          setSensors(solidSensorData.sensors);
-
-          const allTimes = solidSensorData.sensors
-            .map((s) => s.latest.time)
-            .filter(Boolean)
-            .map((t) => new Date(t).getTime());
-
-          if (allTimes.length > 0) {
-            setLastUpdated(new Date(Math.max(...allTimes)));
-          }
-        } else {
-          console.error("Error while loading sensors:", sensorResult.reason);
-        }
-      } catch (err) {
-        console.error("Error while loading:", err);
-      } finally {
-        inFlight = false;
-        if (isMounted) setSensorDataLoaded(true);
-      }
-    }
-
-    loadData();
-    const interval = setInterval(loadData, DATA_REFRESH_INTERVAL_MS);
-
-    return () => {
-      isMounted = false;
-      clearInterval(interval);
-    };
-  }, [geoData]);
+    void refresh();const interval=setInterval(()=>void refresh(),DATA_REFRESH_INTERVAL_MS);
+    return()=>{cancelled=true;controller.abort();clearInterval(interval);};
+  },[geoData]);
 
   useEffect(() => {
     let cancelled = false;
@@ -226,52 +135,6 @@ export default function App() {
     };
   }, []);
 
-  useEffect(() => {
-    if (!geoData) return;
-    const loadedGeoData = geoData;
-
-    let isMounted = true;
-    let inFlight = false;
-
-    async function loadBicycleData() {
-      if (!isMounted || inFlight) return;
-      inFlight = true;
-      try {
-        const loadedBicycleSensors = await fetchBicycleSensors(
-          BICYCLE_SENSOR_SOURCES,
-          loadedGeoData
-        );
-
-        if (isMounted) {
-          setBicycleSensors(loadedBicycleSensors);
-
-          const allTimes = loadedBicycleSensors
-            .map((sensor) => sensor.latest.time)
-            .filter(Boolean)
-            .map((time) => new Date(time).getTime())
-            .filter((time) => Number.isFinite(time));
-
-          if (allTimes.length > 0) {
-            setBicycleLastUpdated(new Date(Math.max(...allTimes)));
-          }
-        }
-      } catch (err) {
-        console.error("Error while loading bicycle sensors:", err);
-      } finally {
-        inFlight = false;
-        if (isMounted) setBicycleDataLoaded(true);
-      }
-    }
-
-    loadBicycleData();
-    const interval = setInterval(loadBicycleData, DATA_REFRESH_INTERVAL_MS);
-
-    return () => {
-      isMounted = false;
-      clearInterval(interval);
-    };
-  }, [geoData]);
-
   const [visualizationMetric, setVisualizationMetric] = useState<VisualizationMetric>("airTemperature");
   const selectedDataset = getVisualizationDataset(visualizationMetric);
   const allWeather = useMemo(() => [...localWeatherStations, ...sensors.filter(sensor => sensor.sensorType === "weather").map(sensor => {
@@ -281,18 +144,16 @@ export default function App() {
         air_pressure: null, reported_pressure: reading.pressure ?? null },
       qualityFlag: "OK", source: "REAL", model: { name: "solid-weather", version: "1" },
     }));
-    return { station: { stationId: sensor.id, name: sensor.id, location: { lat: sensor.lat, lon: sensor.lng }, status: "active" as const },
+    return { station: { stationId: sensor.id, name: sensor.id, location: { lat: sensor.lat, lon: sensor.lng }, status: "active" as const, catalogStation:sensor.catalogStation },
       channels: [], observation: observations[observations.length - 1], observations };
   })].filter(({ station }) =>
-    geoData !== null && findDistrictForCoordinates(station.location.lat, station.location.lon, geoData) !== null
+    station.catalogStation || ("kind" in station && station.kind === "water") || (geoData !== null && findDistrictForCoordinates(station.location.lat, station.location.lon, geoData) !== null)
   ), [localWeatherStations, sensors, geoData]);
-  const weather = useWeatherTimeline(allWeather, selectedDataset === "weatherStations", communityArchive, geoData ?? undefined);
+  const weather = useWeatherTimeline(allWeather, selectedDataset === "weatherStations", communityArchive, geoData ?? undefined, visualizationMetric, catalogStations);
 
   if (
     !geoData ||
     !catalogLoaded ||
-    !sensorDataLoaded ||
-    !bicycleDataLoaded ||
     !tourScenarioLoaded
   ) {
     return (
@@ -305,7 +166,7 @@ export default function App() {
   return (
     <I18nProvider>
       <div className="app-root" onKeyDown={event => {
-        if (event.key === "Escape" && sidebarOpen) {
+        if (event.key === "Escape" && sidebarOpen && !event.defaultPrevented) {
           setSidebarOpen(false);
           document.getElementById("environmental-sidebar-toggle")?.focus();
         }
@@ -314,10 +175,8 @@ export default function App() {
           <Sidebar
             open={sidebarOpen}
             weatherReport={weatherReport}
-            lastUpdated={lastUpdated}
             localError={localError}
-            weatherLastMeasured={weatherLastMeasured}
-            bicycleLastUpdated={bicycleLastUpdated}
+            sourceFiles={sourceFiles}
             weather={selectedDataset === "weatherStations" ? weather : undefined}
             visualizationMetric={visualizationMetric}
             onVisualizationChange={setVisualizationMetric}
@@ -328,7 +187,8 @@ export default function App() {
               sidebarOpen={sidebarOpen}
               onToggleSidebar={() => setSidebarOpen(open => !open)}
               geoData={geoData}
-              sensors={sensors}
+              catalogStations={catalogStations}
+            sensors={sensors}
               bicycleSensors={bicycleSensors}
               weather={weather}
               visualizationMetric={visualizationMetric}

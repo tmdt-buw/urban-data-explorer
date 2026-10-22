@@ -1,6 +1,5 @@
 import type { WeatherStationModel } from "../../types/weatherStationModel";
 import { weatherNumber } from "./weatherValues";
-import { SENSOR_COMMUNITY_SOURCE } from "../../config/weatherSources";
 
 type CommunityReading = {
   timestamp: string;
@@ -8,7 +7,7 @@ type CommunityReading = {
   location: { latitude: string; longitude: string; indoor: number; exact_location?: number };
   sensordatavalues: { value_type: string; value: string | number }[];
 };
-export function parseCommunityWeather(data: unknown, { allowEmpty = false } = {}): WeatherStationModel[] {
+export function parseCommunityWeather(data: unknown, { allowEmpty = false, catalogUrl = "" } = {}): WeatherStationModel[] {
   if (!Array.isArray(data)) throw new Error("Invalid Sensor.Community response.");
   const groups = new Map<string, WeatherStationModel>();
   for (const item of data as CommunityReading[]) {
@@ -37,7 +36,7 @@ export function parseCommunityWeather(data: unknown, { allowEmpty = false } = {}
       station = { station: { stationId: id, name: `Sensor.Community ${item.sensor.id} (${item.sensor.sensor_type?.name ?? "Sensor"})`,
         location: { lat, lon }, status: "active", provider: "Sensor.Community",
         locationAccuracy: item.location.exact_location === 1 ? "reported" : "approximate",
-        resolution: "instant", catalogUrl: SENSOR_COMMUNITY_SOURCE.catalogUrl },
+        resolution: "instant", catalogUrl },
         channels: [], observation, observations: [] };
       groups.set(id, station);
     }
@@ -73,14 +72,15 @@ export function parseDwdWeather(csv: string, config: {
     if (!Number.isFinite(Date.parse(timestamp)) || new Date(timestamp).toISOString().slice(0, 10) !== timestamp.slice(0, 10)) continue;
     const air_temperature = weatherNumber(row.TMK);
     const relative_humidity = weatherNumber(row.UPM, 0, 100);
-    if (air_temperature === null && relative_humidity === null) continue;
-    observations.push({ stationId: id, timestamp, values: { air_temperature, relative_humidity,
+    const wind_speed = weatherNumber(row.FM, 0, 150);
+    if (air_temperature === null && relative_humidity === null && wind_speed === null) continue;
+    observations.push({ stationId: id, timestamp, values: { air_temperature, relative_humidity, wind_speed,
       // PM is station pressure, not sea-level pressure; never pool the two.
       air_pressure: null, reported_pressure: weatherNumber(row.PM, 300, 1100) },
       qualityFlag: "OK", source: "REAL", model: { name: "dwd-daily", version: "1" } });
   }
   observations.sort((a, b) => Date.parse(a.timestamp) - Date.parse(b.timestamp));
-  if (!observations.length) throw new Error("No valid DWD temperature/humidity observations.");
+  if (!observations.length) throw new Error("No valid DWD weather observations.");
   return { station: { stationId: id, name: config.name, location: { lat: config.lat, lon: config.lon },
     status: "active", provider: "DWD", resolution: "daily", locationAccuracy: "reported", catalogUrl: config.catalogUrl },
     channels: [], observation: observations[observations.length - 1], observations };

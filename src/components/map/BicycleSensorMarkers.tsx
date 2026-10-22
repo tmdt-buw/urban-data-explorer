@@ -1,3 +1,5 @@
+import StationStatus from "./StationStatus";
+import {catalogPresenceIcon} from "./mapUtils";
 import { Marker, Popup, Tooltip } from "react-leaflet";
 
 import type { BicycleSensorMarker } from "../../types/bicycleSensor";
@@ -35,12 +37,14 @@ export default function BicycleSensorMarkers({ sensors }: BicycleSensorMarkersPr
         return (
           <Marker
             key={sensor.id}
+            title={sensor.name}
             position={[sensor.lat, sensor.lng]}
-            icon={bicycleIcon()}
+            icon={sensor.catalogStation&&sensor.catalogStation.status!=="available"?catalogPresenceIcon("bicycle",sensor.catalogStation.status):bicycleIcon()}
           >
             <Tooltip direction="top" offset={[0, -8]} sticky>
               <div style={{ minWidth: 280 }}>
                 <strong translate="no">{sensor.name}</strong>
+                {sensor.catalogStation&&<StationStatus station={sensor.catalogStation}/>}
                 <br />
                 Street: <span translate="no">{sensor.streetName}</span>
                 <br />
@@ -59,9 +63,10 @@ export default function BicycleSensorMarkers({ sensors }: BicycleSensorMarkersPr
               </div>
             </Tooltip>
 
-            <Popup>
+            <Popup autoPanPaddingTopLeft={[10, 80]}>
               <div style={{ lineHeight: 1.4, maxWidth: 320 }}>
                 <strong translate="no">{sensor.name}</strong>
+                {sensor.catalogStation&&<StationStatus station={sensor.catalogStation}/>}
                 <br />
                 Device: <span translate="no">{sensor.deviceId}</span>
                 <br />

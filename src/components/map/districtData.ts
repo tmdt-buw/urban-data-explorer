@@ -1,3 +1,4 @@
+import { weatherMetricValue } from '../../services/weatherStations/weatherMetric';
 import type { FeatureCollection, Geometry } from "geojson";
 import type { SensorMarker, SensorReading } from "../../types/sensor";
 import type { WeatherStationModel } from "../../types/weatherStationModel";
@@ -30,7 +31,7 @@ export type DistrictPresentation = {
 };
 
 type SoilMetricKey = "soilTemperature" | "soilMoisture" | "soilWaterColumn" | "soilSuction";
-type WeatherMetricKey = "airTemperature" | "humidity" | "airPressure";
+type WeatherMetricKey = "airTemperature" | "humidity" | "airPressure" | "windSpeed" | "precipitation" | "waterTemperature";
 type MetricSummary = {
   key: SoilMetricKey | WeatherMetricKey | MovementMetricKey;
   label: string;
@@ -90,15 +91,13 @@ function weatherValueFor(
   observation: WeatherStationModel["observation"],
   key: WeatherMetricKey
 ) {
-  if (key === "airTemperature") return observation.values.air_temperature;
-  if (key === "humidity") return observation.values.relative_humidity;
-  return observation.values.air_pressure;
+  return weatherMetricValue(observation.values, key);
 }
 
 function weatherSensorValueFor(reading: SensorReading, key: WeatherMetricKey) {
   if (key === "airTemperature") return reading.temperature;
   if (key === "humidity") return reading.humidity;
-  return reading.pressure ?? null;
+  return key === "airPressure" ? reading.pressure ?? null : null;
 }
 
 // Reuse formatters instead of constructing one for every historical reading.
@@ -272,6 +271,9 @@ function weatherSummaries(
     { key: "airTemperature", label: "Air temperature", unit: "&deg;C", color: "#f97316" },
     { key: "humidity", label: "Humidity", unit: "%", color: "#0ea5e9" },
     { key: "airPressure", label: "Sea-level pressure", unit: "hPa", color: "#6366f1" },
+    { key: "windSpeed", label: "Wind speed", unit: "m/s", color: "#0284c7" },
+    { key: "precipitation", label: "Precipitation (available intervals)", unit: "mm", color: "#0284c7" },
+    { key: "waterTemperature", label: "Water temperature", unit: "°C", color: "#0284c7" },
   ] as const;
 
   return configs.map((config) => {

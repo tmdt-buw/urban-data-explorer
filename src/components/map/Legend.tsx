@@ -97,6 +97,11 @@ export default function Legend({ visualizationMetric }: LegendProps) {
             <span>{t("No data")}</span>
           </div>
         </div>
+        {['weatherStations','soilSensors','bicycleSensors'].includes(selected.dataset)&&<div className="legend-source-status">
+          <div><span style={{background:'#94a3b8'}}/>{t('No recent measurements')} ◷</div>
+          <div><span style={{background:'#d97706'}}/>{t('Source unreachable')} !</div>
+          <div><span style={{background:'#b91c1c'}}/>{t('Data cannot be interpreted')} !</div>
+        </div>}
       </div>
     </section>,
     container

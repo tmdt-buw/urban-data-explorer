@@ -1,3 +1,4 @@
+import type {StationPresence} from "./catalogStation";
 export type BicycleIntervalSummary = {
   time: string;
   intervalLabel: string;
@@ -24,6 +25,7 @@ export type BicycleSensorReading = {
 };
 
 export type BicycleSensorMarker = {
+  catalogStation?: StationPresence;
   id: string;
   deviceId: string;
   name: string;

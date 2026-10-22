@@ -97,3 +97,13 @@ test("aborted navigation stops queued downloads and never reports a completed wi
   controller.abort();
   await assert.rejects(loading, { name: "AbortError" }); assert.equal(calls, 4);
 });
+
+test('catalog archive cache is scoped to the registry snapshot, so revoked access is rechecked', async () => {
+  let calls = 0;
+  const snapshot = { url: base + 'registry-scoped.json', time: 0, cacheScope: 'city|revision-one',
+    readText: async () => { calls++; return '[]'; } };
+  await loadCommunitySnapshot(snapshot);
+  await loadCommunitySnapshot(snapshot);
+  assert.equal(calls, 1);
+  await assert.rejects(loadCommunitySnapshot({ ...snapshot, cacheScope: 'other-city|revision-two', readText: async () => { throw Error('Forbidden'); } }), /Forbidden/);
+});

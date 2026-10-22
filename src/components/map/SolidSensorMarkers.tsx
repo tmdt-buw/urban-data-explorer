@@ -1,3 +1,5 @@
+import StationStatus from "./StationStatus";
+import {catalogPresenceIcon} from "./mapUtils";
 import { Fragment, useState } from "react";
 import { Marker, Popup, Tooltip } from "react-leaflet";
 import L from "leaflet";
@@ -38,6 +40,8 @@ export default function SolidSensorMarkers({ sensors }: SolidSensorMarkersProps)
         else if (s.sensorType === "weather") icon = thermoIcon(s.latest.temperature);
         else icon = stationarySensorIcon;
 
+        if(s.catalogStation&&s.catalogStation.status!=="available")icon=catalogPresenceIcon("soil",s.catalogStation.status);
+
         const tempDepth = firstNonZero(s.latest.temperaturesByDepth);
         const moistDepth = firstNonZero(s.latest.moistureByDepth);
         const waterDepth = firstNonZero(s.latest.waterColumnByDepth);
@@ -76,6 +80,7 @@ export default function SolidSensorMarkers({ sensors }: SolidSensorMarkersProps)
         return (
           <Fragment key={s.id}>
             <Marker
+              title={s.catalogStation?.name||s.id}
               position={position}
               icon={icon}
               eventHandlers={{
@@ -90,6 +95,7 @@ export default function SolidSensorMarkers({ sensors }: SolidSensorMarkersProps)
             >
               <Tooltip direction="top" offset={[0, -8]} sticky>
                 <div style={{ minWidth: 200 }}>
+                  {s.catalogStation&&<StationStatus station={s.catalogStation}/>}
                   <strong>
                     {s.sensorType === "plant"
                       ? "Soil / plant sensor"
@@ -110,9 +116,10 @@ export default function SolidSensorMarkers({ sensors }: SolidSensorMarkersProps)
                 </div>
               </Tooltip>
 
-              <Popup>
+              <Popup autoPanPaddingTopLeft={[10, 80]}>
                 <div style={{ lineHeight: 1.4, maxHeight: 300, overflow: "auto" }}>
-                  <strong>Soil / plant sensor</strong>
+                  <strong>{s.catalogStation?.name||"Soil / plant sensor"}</strong>
+                  {s.catalogStation&&<StationStatus station={s.catalogStation}/>}
                   <br />
                   Coordinates: {s.lat.toFixed(5)}, {s.lng.toFixed(5)}
                   <br />

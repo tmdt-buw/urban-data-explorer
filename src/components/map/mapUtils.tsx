@@ -1,3 +1,4 @@
+import type {StationKind,StationStatus} from "../../types/catalogStation";
 import L from "leaflet";
 import type { ReactElement } from "react";
 import { icon as renderFontAwesomeIcon } from "@fortawesome/fontawesome-svg-core";
@@ -42,6 +43,14 @@ function fontAwesomeMarkerIcon(icon: IconDefinition, color: string, size = 30) {
     iconAnchor: [size / 2, size - 2],
     popupAnchor: [0, -(size - 4)],
   });
+}
+
+export function catalogPresenceIcon(kind:StationKind,status:StationStatus) {
+ const glyph=kind==='soil'?faSeedling:kind==='bicycle'?faBicycle:kind==='water'?faDroplet:faCloudSun;
+ const color=status==='loading'?'#3b82f6':status==='unavailable'?'#d97706':status==='invalid'?'#b91c1c':'#94a3b8';
+ return L.divIcon({className:'fa-map-marker-icon catalog-station-marker station-marker-'+status,
+  html:`<div class="fa-map-marker station-marker-status station-marker-${status}" style="background:${color};width:30px;height:30px">${fontAwesomeSvg(glyph)}</div>`,
+  iconSize:[30,30],iconAnchor:[15,28],popupAnchor:[0,-26]});
 }
 
 export const stationarySensorIcon = fontAwesomeMarkerIcon(faSeedling, "#16a34a", 32);

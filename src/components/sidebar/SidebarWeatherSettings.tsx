@@ -1,3 +1,4 @@
+import { weatherMetricValue } from '../../services/weatherStations/weatherMetric';
 import type { useWeatherTimeline } from "../../services/weatherStations/useWeatherTimeline";
 import { formatWeatherPeriod } from "../../services/weatherStations/weatherTimeline";
 import type { VisualizationMetric } from "../map/visualization";
@@ -10,7 +11,7 @@ export default function SidebarWeatherSettings({ controller: c, metric }: Props)
   const day = (time: number) => new Date(time).toISOString().slice(0, 10);
   const active = c.frame.filter(s => {
     const v = s.observation.values;
-    const value = metric === "humidity" ? v.relative_humidity : metric === "airPressure" ? v.air_pressure : v.air_temperature;
+    const value = weatherMetricValue(v, metric);
     return value !== null && Number.isFinite(value);
   }).length;
   return <section className="sidebar-card weather-timeline weather-settings" aria-label={t("Weather settings")}>

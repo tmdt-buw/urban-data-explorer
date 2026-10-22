@@ -1,3 +1,4 @@
+import type {StationPresence} from "./catalogStation";
 export type SensorReading = {
   time: string;
   temperature: number;
@@ -16,6 +17,7 @@ export type SensorReading = {
 };
 
 export type SensorMarker = {
+  catalogStation?: StationPresence;
   id: string;
   lat: number;
   lng: number;

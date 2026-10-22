@@ -1,5 +1,5 @@
 import type { DistrictWeatherMapping, SensorMarker, SensorReading } from "../../types/sensor";
-import { fetchPublicMonitoringResource } from "../publicCache/publicMonitoringCache";
+import { fetchImportHistory } from "../publicCache/importHistory";
 import {
   normalizeName,
   findDistrictForCoordinates,
@@ -34,9 +34,7 @@ async function fetchJsonWithTimeout(url: string, timeoutMs: number): Promise<unk
   const timeoutId = globalThis.setTimeout(() => controller.abort(), timeoutMs);
 
   try {
-    const res = await fetchPublicMonitoringResource(url, { signal: controller.signal });
-    if (!res.ok) return null;
-    return res.json();
+    return await fetchImportHistory(url, { signal: controller.signal });
   } finally {
     globalThis.clearTimeout(timeoutId);
   }
@@ -92,6 +90,34 @@ function addDistrictWeather(
   };
 }
 
+export function mapSolidSensorData(sensorData: unknown,url: string,geoData: DistrictGeoData): ParsedSensor | null {
+  const sensorArray = Array.isArray(sensorData) ? sensorData : [sensorData];
+  if (sensorArray.length === 0) return null;
+
+  const first = sensorArray[0];
+  const coordinates = extractSensorCoordinates(first);
+  if (!coordinates) return null;
+
+  const { lat, lng } = coordinates;
+  const foundDistrict = findDistrictForCoordinates(lat, lng, geoData);
+  const history = extractAllSensorValues(sensorArray);
+  const latest = history.at(-1);
+  if (!latest) return null;
+
+  const sensorType = detectSensorType(first);
+
+  return {
+    id: url,
+    lat,
+    lng,
+    district: foundDistrict,
+    districtKey: foundDistrict ? normalizeName(foundDistrict) : null,
+    history,
+    latest,
+    sensorType,
+  };
+}
+
 async function loadSensor(
   url: string,
   geoData: DistrictGeoData,
@@ -101,31 +127,7 @@ async function loadSensor(
     const sensorData = await fetchJsonWithTimeout(url, timeoutMs);
     if (!sensorData) return null;
 
-    const sensorArray = Array.isArray(sensorData) ? sensorData : [sensorData];
-    if (sensorArray.length === 0) return null;
-
-    const first = sensorArray[0];
-    const coordinates = extractSensorCoordinates(first);
-    if (!coordinates) return null;
-
-    const { lat, lng } = coordinates;
-    const foundDistrict = findDistrictForCoordinates(lat, lng, geoData);
-    const history = extractAllSensorValues(sensorArray);
-    const latest = history.at(-1);
-    if (!latest) return null;
-
-    const sensorType = detectSensorType(first);
-
-    return {
-      id: url,
-      lat,
-      lng,
-      district: foundDistrict,
-      districtKey: foundDistrict ? normalizeName(foundDistrict) : null,
-      history,
-      latest,
-      sensorType,
-    };
+    return mapSolidSensorData(sensorData,url,geoData);
   } catch (e) {
     console.error("loadSensor error for", url, e);
     return null;
@@ -173,10 +175,7 @@ export async function fetchSensorsWithDistricts(
 
 export async function fetchWeatherReportFromSensor(url: string): Promise<SensorReading | null> {
   try {
-    const res = await fetchPublicMonitoringResource(url);
-    if (!res.ok) return null;
-
-    const sensorData = await res.json();
+    const sensorData = await fetchImportHistory(url);
     const sensorArray = Array.isArray(sensorData) ? sensorData : [sensorData];
     if (sensorArray.length === 0) return null;
 

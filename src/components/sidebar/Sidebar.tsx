@@ -1,23 +1,23 @@
+import CatalogSources from './CatalogSources';
+import type {SourceFile} from '../../services/catalogSources/types';
 import { VisualizationSelect } from "../map/VisualizationSelect";
 import type { useWeatherTimeline } from "../../services/weatherStations/useWeatherTimeline";
 import { getVisualizationDataset, type VisualizationMetric } from "../map/visualization";
 import SidebarWeatherSettings from "./SidebarWeatherSettings";
 import type { SensorReading } from "../../types/sensor";
 import SidebarWeatherCard from "./SidebarWeatherCard";
-import SidebarLastMeasurementCard from "./SidebarLastMeasurementCard";
-import SidebarLastWeatherStationCard from "./SidebarLastWeatherStationCard";
-import SidebarLastBicycleSensorCard from "./SidebarLastBicycleSensorCard";
 import { LanguageSelect, useI18n } from "../../i18n";
 import { isDataspaceManagerEmbed } from "../../embedMode";
 
 export type SidebarProps = {
   open?: boolean;
   weatherReport: SensorReading | null;
-  lastUpdated: Date | null;
+  lastUpdated?: Date | null;
 
   localError: string | null;
-  weatherLastMeasured: Date | null;
-  bicycleLastUpdated: Date | null;
+  weatherLastMeasured?: Date | null;
+  bicycleLastUpdated?: Date | null;
+  sourceFiles?: SourceFile[];
   embedded?: boolean;
   weather?: ReturnType<typeof useWeatherTimeline>;
   visualizationMetric: VisualizationMetric;
@@ -27,10 +27,8 @@ export type SidebarProps = {
 export default function Sidebar({
   open = true,
   weatherReport,
-  lastUpdated,
   localError,
-  weatherLastMeasured,
-  bicycleLastUpdated,
+  sourceFiles = [],
   embedded = isDataspaceManagerEmbed(),
   weather,
   visualizationMetric,
@@ -48,16 +46,8 @@ export default function Sidebar({
         {getVisualizationDataset(visualizationMetric) === "weatherStations" && <SidebarWeatherCard weatherReport={weatherReport} />}
         {weather && <SidebarWeatherSettings controller={weather} metric={visualizationMetric} />}
 
-        {localError && <div className="sidebar-card sidebar-alert" role="status">
-          <strong>{t("Unavailable weather sources:")}</strong> <span translate="no">{localError}</span>
-        </div>}
+        <CatalogSources files={sourceFiles} error={localError}/>
 
-        <section className="sidebar-data-status" aria-label={t("Data status")}>
-          <h2 className="sidebar-card-title">{t("Data status")}</h2>
-          <SidebarLastWeatherStationCard lastUpdated={weatherLastMeasured} />
-          <SidebarLastMeasurementCard lastUpdated={lastUpdated} />
-          <SidebarLastBicycleSensorCard lastUpdated={bicycleLastUpdated} />
-        </section>
       </div>
 
       <section className="sidebar-map-view" aria-label={t("Map view")}>

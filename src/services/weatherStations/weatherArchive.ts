@@ -4,7 +4,7 @@ import type { WeatherStationModel } from "../../types/weatherStationModel";
 import { parseCommunityWeather } from "./weatherSourceAdapters";
 import type { WeatherResolution } from "./weatherTimeline";
 
-export type WeatherSnapshot = { url: string; time: number };
+export type WeatherSnapshot = { url: string; time: number; cacheScope?: string; catalogUrl?: string; readText?: (url: string, signal?: AbortSignal) => Promise<string> };
 export const EMPTY_WEATHER_ARCHIVE: WeatherSnapshot[] = [];
 const HOUR = 3600000;
 const snapshotCache = new Map<string, WeatherStationModel[]>();
@@ -52,13 +52,14 @@ export function latestDwdResource(urls: string[], containerUrl: string, stationI
 }
 export async function loadCommunitySnapshot(snapshot: WeatherSnapshot, signal?: AbortSignal): Promise<WeatherStationModel[]> {
   signal?.throwIfAborted();
-  const cached = snapshotCache.get(snapshot.url);
+  const cacheKey = (snapshot.cacheScope ?? "legacy") + "|" + snapshot.url;
+  const cached = snapshotCache.get(cacheKey);
   if (cached) {
-    snapshotCache.delete(snapshot.url); snapshotCache.set(snapshot.url, cached);
+    snapshotCache.delete(cacheKey); snapshotCache.set(cacheKey, cached);
     return cached;
   }
-  const stations = parseCommunityWeather(JSON.parse(await readWeatherSource(snapshot.url, signal)), { allowEmpty: true });
-  snapshotCache.set(snapshot.url, stations);
+  const stations = parseCommunityWeather(JSON.parse(await (snapshot.readText ?? readWeatherSource)(snapshot.url, signal)), { allowEmpty: true, catalogUrl: snapshot.catalogUrl });
+  snapshotCache.set(cacheKey, stations);
   if (snapshotCache.size > CACHE_LIMIT) snapshotCache.delete(snapshotCache.keys().next().value!);
   return stations;
 }

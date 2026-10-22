@@ -1,5 +1,5 @@
 import type { BicycleSensorSource } from "../../config/bicycleSensors";
-import { fetchPublicMonitoringResource } from "../publicCache/publicMonitoringCache";
+import { fetchImportHistory } from "../publicCache/importHistory";
 import type {
   BicycleIntervalSummary,
   BicycleSensorMarker,
@@ -29,12 +29,7 @@ async function fetchJsonWithTimeout(url: string, timeoutMs: number): Promise<unk
   const timeoutId = globalThis.setTimeout(() => controller.abort(), timeoutMs);
 
   try {
-    const response = await fetchPublicMonitoringResource(url, { signal: controller.signal, cache: "no-store" });
-    if (!response.ok) {
-      throw new Error(`Bicycle sensor file could not be loaded: ${url} (${response.status})`);
-    }
-
-    return response.json();
+    return await fetchImportHistory(url, { signal: controller.signal, cache: "no-store" });
   } finally {
     globalThis.clearTimeout(timeoutId);
   }
@@ -148,6 +143,33 @@ function aggregateIntervals(readings: BicycleSensorReading[]): BicycleIntervalSu
     .sort((a, b) => new Date(a.time).getTime() - new Date(b.time).getTime());
 }
 
+export function mapBicycleData(raw: unknown,source: BicycleSensorSource,geoData: DistrictGeoData): BicycleSensorMarker | null {
+  const entries = Array.isArray(raw) ? raw : [raw];
+  const readings = entries
+    .map(parseReading)
+    .filter((reading): reading is BicycleSensorReading => reading !== null)
+    .sort((a, b) => new Date(a.time).getTime() - new Date(b.time).getTime());
+  const intervals = aggregateIntervals(readings);
+  const latest = intervals.at(-1);
+
+  if (!latest) return null;
+
+  return {
+    id: source.sensorId,
+    deviceId: source.deviceId,
+    name: source.name,
+    streetName: source.streetName,
+    sourceUrl: source.url,
+    lat: source.lat,
+    lng: source.lon,
+    district: findDistrictForCoordinates(source.lat, source.lon, geoData),
+    locationSource: source.locationSource,
+    readings,
+    intervals,
+    latest,
+  };
+}
+
 async function loadBicycleSensor(
   source: BicycleSensorSource,
   geoData: DistrictGeoData,
@@ -155,30 +177,7 @@ async function loadBicycleSensor(
 ): Promise<BicycleSensorMarker | null> {
   try {
     const raw = await fetchJsonWithTimeout(source.url, timeoutMs);
-    const entries = Array.isArray(raw) ? raw : [raw];
-    const readings = entries
-      .map(parseReading)
-      .filter((reading): reading is BicycleSensorReading => reading !== null)
-      .sort((a, b) => new Date(a.time).getTime() - new Date(b.time).getTime());
-    const intervals = aggregateIntervals(readings);
-    const latest = intervals.at(-1);
-
-    if (!latest) return null;
-
-    return {
-      id: source.sensorId,
-      deviceId: source.deviceId,
-      name: source.name,
-      streetName: source.streetName,
-      sourceUrl: source.url,
-      lat: source.lat,
-      lng: source.lon,
-      district: findDistrictForCoordinates(source.lat, source.lon, geoData),
-      locationSource: source.locationSource,
-      readings,
-      intervals,
-      latest,
-    };
+    return mapBicycleData(raw,source,geoData);
   } catch (error) {
     console.error("loadBicycleSensor error for", source.url, error);
     return null;

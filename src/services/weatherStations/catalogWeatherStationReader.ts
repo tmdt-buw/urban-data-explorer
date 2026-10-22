@@ -26,7 +26,7 @@ function repairTruncatedCatalogJson(text: string): string | null {
   return `${text.slice(0, boundaryIndex + 1)}]}`;
 }
 
-function parseCatalogWeatherStationJson(
+export function parseCatalogWeatherStationJson(
   text: string,
   path: string
 ): CatalogWeatherStationFile {

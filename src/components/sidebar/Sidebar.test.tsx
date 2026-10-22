@@ -46,3 +46,6 @@ test("does not show Wuppertal beside Current weather", () => {
 test("simulation actions are removed from both sidebar surfaces", () => {
   for (const embedded of [true, false]) assert.doesNotMatch(renderSidebar(embedded), /simulat|Create.*station|Remove.*station/i);
 });
+
+
+test("catalog file list replaces the previous status cards",()=>{const markup=renderSidebar(false);assert.match(markup,/Catalog files/);assert.match(markup,/Find file/);assert.doesNotMatch(markup,/Data status|Latest weather measurement|Latest soil sensor measurement|Latest bicycle sensor update/);});

@@ -1,3 +1,5 @@
+import type {StationPresence} from "../../types/catalogStation";
+import CatalogStationMarkers from "./CatalogStationMarkers";
 //weatherMap.tsx
 import { memo, useEffect, useMemo } from "react";
 import { MapContainer, TileLayer, useMap } from "react-leaflet";
@@ -48,6 +50,7 @@ export type WeatherMapProps = {
   onToggleSidebar: () => void;
   geoData: FeatureCollection<Geometry, BezirkProps>;
   sensors: SensorMarker[];
+  catalogStations?: StationPresence[];
   bicycleSensors: BicycleSensorMarker[];
   weather: ReturnType<typeof useWeatherTimeline>;
   visualizationMetric: VisualizationMetric;
@@ -60,6 +63,7 @@ export default function WeatherMap({
   onToggleSidebar,
   geoData,
   sensors,
+  catalogStations=[],
   bicycleSensors,
   weather,
   visualizationMetric,
@@ -84,6 +88,14 @@ export default function WeatherMap({
     tourRoutes
   );
 
+  const represented=new Set([
+    ...visibleSensors.map(s=>'soil|'+s.id), ...visibleBicycleSensors.map(s=>'bicycle|'+s.id),
+    ...visibleLocalWeatherStations.map(s=>(s.station.kind||'weather')+'|'+s.station.stationId),
+  ]);
+  const waterMetric=['waterLevel','discharge','waterTemperature'].includes(visualizationMetric);
+  const placeholders=catalogStations.filter(s=>!represented.has(s.kind+'|'+s.id)&&
+    (selectedDataset==='soilSensors'?s.kind==='soil':selectedDataset==='bicycleSensors'?s.kind==='bicycle':
+      selectedDataset==='weatherStations'?(waterMetric?s.kind==='water':s.kind==='weather'):false));
   return (
     <div className="weather-map-layout">
       <MapContainer scrollWheelZoom>
@@ -106,6 +118,8 @@ export default function WeatherMap({
           stations={visibleLocalWeatherStations}
           metric={visualizationMetric}
         />
+
+        <CatalogStationMarkers stations={placeholders}/>
 
         <CachedSolidSensorMarkers sensors={visibleSensors} />
 

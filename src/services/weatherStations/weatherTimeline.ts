@@ -20,7 +20,7 @@ export function formatWeatherPeriod(time: number, resolution: WeatherResolution,
   const locale = language === "de" ? "de-DE" : "en-GB";
   if (resolution === "day") return new Date(time).toLocaleDateString(locale, { timeZone: "UTC" });
   const options = { timeZone: "Europe/Berlin", hour: "2-digit", minute: "2-digit" } as const;
-  return `${new Date(time).toLocaleDateString(locale, { timeZone: "Europe/Berlin" })} · ${new Date(time).toLocaleTimeString(locale, options)}–${new Date(time + HOUR).toLocaleTimeString(locale, options)} (${new Date(time).toLocaleTimeString(locale, { ...options, timeZoneName: "shortOffset" }).split(" ").pop()})`;
+  return `${new Date(time).toLocaleDateString(locale, { timeZone: "Europe/Berlin" })} - ${new Date(time).toLocaleTimeString(locale, options)}–${new Date(time + HOUR).toLocaleTimeString(locale, options)} (${new Date(time).toLocaleTimeString(locale, { ...options, timeZoneName: "shortOffset" }).split(" ").pop()})`;
 }
 export type WeatherTimeline = {
   resolution: WeatherResolution;
@@ -36,19 +36,31 @@ export function buildWeatherTimeline(stations: WeatherStationModel[], resolution
   let min = Infinity; let max = -Infinity;
   for (const station of eligible) {
     const rawBuckets = new Map<number, Observation[]>();
-    const unique = new Map((station.observations?.length ? station.observations : [station.observation]).map(o => [o.timestamp, o]));
+    const unique = new Map((station.observations?.length ? station.observations : [station.observation]).map(o => [o.timestamp + ":" + o.model.name, o]));
     for (const observation of unique.values()) {
+      if (resolution === "hour" && observation.model.name === "dwd-daily") continue;
       const time = Date.parse(observation.timestamp);
       if (!Number.isFinite(time) || observation.qualityFlag === "MISSING") continue;
-      if (![observation.values.air_temperature, observation.values.relative_humidity, observation.values.air_pressure].some(v => v !== null && Number.isFinite(v))) continue;
-      const key = weatherBucket(time, resolution);
-      const list = rawBuckets.get(key) ?? [];
-      list.push(observation); rawBuckets.set(key, list);
-      min = Math.min(min, key); max = Math.max(max, key);
+      if (!Object.values(observation.values).some(v => v !== null && Number.isFinite(v))) continue;
+      const insert = (instant: number, value: Observation) => {
+        if (!Object.values(value.values).some(v => v != null && Number.isFinite(v))) return;
+        const key = weatherBucket(instant, resolution);
+        const list = rawBuckets.get(key) ?? [];
+        list.push(value); rawBuckets.set(key, list);
+        min = Math.min(min, key); max = Math.max(max, key);
+      };
+      insert(time, { ...observation, values: { ...observation.values, precipitation: null } });
+      if (observation.values.precipitation != null && (resolution === "day" || observation.precipitationIntervalSeconds !== 86400)) {
+        insert(time - 1, { ...observation, timestamp: new Date(time - 1).toISOString(), values: {
+          air_temperature: null, relative_humidity: null, air_pressure: null, precipitation: observation.values.precipitation,
+        } });
+      }
     }
     const result = new Map<number, Observation>();
     const latest = new Map<number, string>();
-    for (const [key, observations] of [...rawBuckets].sort(([a], [b]) => a - b)) {
+    for (const [key, rows] of [...rawBuckets].sort(([a], [b]) => a - b)) {
+      const daily = resolution === "day" ? rows.filter(o => o.model.name === "dwd-daily") : [];
+      const observations = daily.length ? daily : rows;
       const last = observations.reduce((a, b) => Date.parse(a.timestamp) > Date.parse(b.timestamp) ? a : b);
       latest.set(key, last.timestamp);
       result.set(key, { ...last, timestamp: new Date(key + (resolution === "day" ? 12 * HOUR : 0)).toISOString(),
@@ -57,6 +69,18 @@ export function buildWeatherTimeline(stations: WeatherStationModel[], resolution
           relative_humidity: mean(observations.map(o => o.values.relative_humidity)),
           air_pressure: mean(observations.map(o => o.values.air_pressure)),
           reported_pressure: mean(observations.map(o => o.values.reported_pressure)),
+          wind_speed: mean(observations.map(o => o.values.wind_speed)),
+          wind_direction: (() => {
+            const directions = observations.map(o => o.values.wind_direction).filter((v): v is number => v != null && Number.isFinite(v));
+            if (!directions.length) return null;
+            const x = directions.reduce((s, v) => s + Math.cos(v * Math.PI / 180), 0);
+            const y = directions.reduce((s, v) => s + Math.sin(v * Math.PI / 180), 0);
+            return Math.hypot(x, y) < 1e-9 ? null : (Math.atan2(y, x) * 180 / Math.PI + 360) % 360;
+          })(),
+          water_level: mean(observations.map(o => o.values.water_level)),
+          discharge: mean(observations.map(o => o.values.discharge)),
+          water_temperature: mean(observations.map(o => o.values.water_temperature)),
+          precipitation: (() => { const values = observations.map(o => o.values.precipitation).filter((v): v is number => v != null && Number.isFinite(v)); return values.length ? values.reduce((a, b) => a + b, 0) : null; })(),
         } });
     }
     buckets.set(station.station.stationId, result);
@@ -80,7 +104,7 @@ export function selectWeatherFrame(timeline: WeatherTimeline, time: number): Wea
     }
     const positioned = selected ?? history[history.length - 1];
     return { ...station,
-      station: positioned?.location ? { ...station.station, location: positioned.location,
+      station: positioned?.location && !station.station.catalogStation ? { ...station.station, location: positioned.location,
         locationAccuracy: positioned.locationAccuracy ?? station.station.locationAccuracy } : station.station,
       observation: selected ?? { ...station.observation, timestamp: new Date(time).toISOString(),
         qualityFlag: "MISSING", values: { air_temperature: null, relative_humidity: null, air_pressure: null } },

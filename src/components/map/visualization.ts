@@ -2,6 +2,7 @@ export type VisualizationMetric =
   | "airTemperature"
   | "humidity"
   | "airPressure"
+  | "windSpeed" | "precipitation" | "waterLevel" | "discharge" | "waterTemperature"
   | "soilTemperature"
   | "soilMoisture"
   | "soilWaterColumn"
@@ -48,6 +49,11 @@ export const VISUALIZATION_CONFIGS: VisualizationConfig[] = [
     grades: [980, 995, 1010, 1025, 1040],
     colors: ["#e0e7ff", "#a5b4fc", "#818cf8", "#4f46e5", "#312e81"],
   },
+  {"key": "windSpeed", "label": "Wind speed", "unit": "m/s", "grades": [0, 2, 5, 10, 20], "dataset": "weatherStations", "color": "#0284c7", "colors": ["#dbeafe", "#93c5fd", "#38bdf8", "#0284c7", "#075985"]},
+  {"key": "precipitation", "label": "Precipitation (available intervals)", "unit": "mm", "grades": [0, 1, 5, 10, 25], "dataset": "weatherStations", "color": "#0284c7", "colors": ["#dbeafe", "#93c5fd", "#38bdf8", "#0284c7", "#075985"]},
+  {"key": "waterLevel", "label": "Water level (gauge reference)", "unit": "cm", "grades": [0, 25, 50, 100, 200], "dataset": "weatherStations", "color": "#0284c7", "colors": ["#dbeafe", "#93c5fd", "#38bdf8", "#0284c7", "#075985"]},
+  {"key": "discharge", "label": "Discharge", "unit": "m³/s", "grades": [0, 1, 5, 10, 25], "dataset": "weatherStations", "color": "#0284c7", "colors": ["#dbeafe", "#93c5fd", "#38bdf8", "#0284c7", "#075985"]},
+  {"key": "waterTemperature", "label": "Water temperature", "unit": "&deg;C", "grades": [0, 5, 10, 15, 20], "dataset": "weatherStations", "color": "#0284c7", "colors": ["#dbeafe", "#93c5fd", "#38bdf8", "#0284c7", "#075985"]},
   {
     key: "soilTemperature",
     label: "Soil temperature",
@@ -99,7 +105,7 @@ export const VISUALIZATION_DATASETS: Array<{
   key: VisualizationDataset;
   label: string;
 }> = [
-  { key: "weatherStations", label: "Weather" },
+  { key: "weatherStations", label: "Weather & water" },
   { key: "soilSensors", label: "Soil sensors" },
   { key: "bicycleSensors", label: "Movement" },
 ];

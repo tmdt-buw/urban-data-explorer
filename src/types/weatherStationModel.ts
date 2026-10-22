@@ -1,7 +1,10 @@
+import type {StationPresence} from "./catalogStation";
 // src/types/weatherStationModel.ts
 export type WeatherStationModel = {
   station: {
+    catalogStation?: StationPresence;
     stationId: string;
+    kind?: "weather" | "water";
     name: string;
     location: { lat: number; lon: number; altM?: number };
     status: "active" | "inactive";
@@ -40,6 +43,12 @@ export type WeatherStationModel = {
       /** Sea-level pressure only, in hPa. Unknown/station pressure is kept separately. */
       air_pressure: number | null;
       reported_pressure?: number | null;
+      wind_speed?: number | null;
+      wind_direction?: number | null;
+      precipitation?: number | null;
+      water_level?: number | null;
+      discharge?: number | null;
+      water_temperature?: number | null;
 
       wind_speed_10m?: number; // km/h
       nitrogen_dioxide?: number; // µg/m³
@@ -49,6 +58,7 @@ export type WeatherStationModel = {
 
       sound_level_db?: number;
     };
+    precipitationIntervalSeconds?: number;
     qualityFlag: "OK" | "SUSPECT" | "MISSING";
     source: "REAL";
     model: { name: string; version: string };

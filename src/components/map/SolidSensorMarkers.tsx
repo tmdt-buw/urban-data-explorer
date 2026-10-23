@@ -2,7 +2,6 @@ import StationStatus from "./StationStatus";
 import {catalogPresenceIcon} from "./mapUtils";
 import { Fragment, useState } from "react";
 import { Marker, Popup, Tooltip } from "react-leaflet";
-import L from "leaflet";
 
 import type { SensorMarker } from "../../types/sensor";
 import MiniHoverMetricChart from "./MiniHoverMetricChart";

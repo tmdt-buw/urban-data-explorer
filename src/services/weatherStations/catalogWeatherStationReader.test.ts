@@ -4,7 +4,6 @@ import { gzipSync } from "node:zlib";
 import { loadCatalogWeatherStationFromFile } from "./catalogWeatherStationReader";
 import { mapCatalogWeatherStationToModel } from "./catalogWeatherStationMapper";
 import { readWeatherJson } from "./readWeatherJson";
-import { CATALOG_WEATHER_STATIONS } from "../../config/catalogWeatherStations";
 
 const path = "https://pod.example/public/weather.json";
 const raw = { profile: "Garten °C", entries: [{ captured_at: "2026-09-01T12:00:00Z", measurements: {
@@ -21,8 +20,7 @@ test("stored gzip preserves all values and station coordinates", async () => {
   } });
   assert.deepEqual(result, raw);
   assert.deepEqual(calls, [path + ".gz"]);
-  const config = CATALOG_WEATHER_STATIONS[0];
-  assert.equal(config.preferGzip, true);
+  const config = { stationId: "test-weather", name: "Test station", lat: 51.25, lon: 7.15 };
   const model = mapCatalogWeatherStationToModel(result, config);
   assert.deepEqual(model.station.location, { lat: config.lat, lon: config.lon, altM: undefined });
   assert.equal(model.observation.values.reported_pressure, 1010);

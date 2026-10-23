@@ -1,0 +1,5 @@
+body.dataspace-standalone .environmental-standalone-frame { height: 100vh; height: 100dvh; overflow: hidden; }
+body.dataspace-standalone .environmental-standalone-main { display: flex; padding: 24px; }
+body.dataspace-standalone .environmental-standalone-main > .app-root { height: 100%; min-height: 0; width: 100%; overflow: hidden; border: 1px solid #dce5f1; border-radius: 16px; }
+body.dataspace-standalone .environmental-loader--standalone { height: 100%; min-height: 0; }
+@media(max-width:700px) { body.dataspace-standalone .environmental-standalone-main { padding: 12px; } }

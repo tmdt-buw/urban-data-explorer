@@ -1,3 +1,4 @@
+import StandaloneFrame from "./standalone/StandaloneFrame";
 import type {StationPresence} from './types/catalogStation';
 import { useEffect, useMemo, useState } from "react";
 import type { FeatureCollection, Geometry } from "geojson";
@@ -158,13 +159,14 @@ export default function App() {
   ) {
     return (
       <I18nProvider>
-        <EnvironmentalBootLoader />
+        <StandaloneFrame><EnvironmentalBootLoader /></StandaloneFrame>
       </I18nProvider>
     );
   }
 
   return (
     <I18nProvider>
+      <StandaloneFrame>
       <div className="app-root" onKeyDown={event => {
         if (event.key === "Escape" && sidebarOpen && !event.defaultPrevented) {
           setSidebarOpen(false);
@@ -198,6 +200,7 @@ export default function App() {
           </div>
         </div>
       </div>
+      </StandaloneFrame>
     </I18nProvider>
   );
 }

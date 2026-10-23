@@ -13,6 +13,7 @@ import type { BezirkProps } from "../../types/geo";
 import type { TourScenarioRoute } from "../../types/tourScenario";
 
 import FitBounds from "./FitBounds";
+import MapTooltipBounds from "./MapTooltipBounds";
 import "./WeatherTimelineControl.css";
 import type { useWeatherTimeline } from "../../services/weatherStations/useWeatherTimeline";
 import { formatWeatherPeriod } from "../../services/weatherStations/weatherTimeline";
@@ -28,10 +29,12 @@ import TourTrackLayer from "./TourTrackLayer";
 import { getVisibleTourRoutes } from "./movementVisibility";
 import {
   getVisualizationDataset,
+  getVisualizationStationKind,
   type VisualizationMetric,
 } from "./visualization";
 
 import "leaflet/dist/leaflet.css";
+import "./MapOverlays.css";
 
 const CachedSolidSensorMarkers = memo(SolidSensorMarkers);
 const CachedWeatherStationMarkers = memo(LocalWeatherStationMarkers);
@@ -92,14 +95,14 @@ export default function WeatherMap({
     ...visibleSensors.map(s=>'soil|'+s.id), ...visibleBicycleSensors.map(s=>'bicycle|'+s.id),
     ...visibleLocalWeatherStations.map(s=>(s.station.kind||'weather')+'|'+s.station.stationId),
   ]);
-  const waterMetric=['waterLevel','discharge','waterTemperature'].includes(visualizationMetric);
+  const visibleStationKind=getVisualizationStationKind(visualizationMetric);
   const placeholders=catalogStations.filter(s=>!represented.has(s.kind+'|'+s.id)&&
-    (selectedDataset==='soilSensors'?s.kind==='soil':selectedDataset==='bicycleSensors'?s.kind==='bicycle':
-      selectedDataset==='weatherStations'?(waterMetric?s.kind==='water':s.kind==='weather'):false));
+    s.kind===visibleStationKind);
   return (
     <div className="weather-map-layout">
       <MapContainer scrollWheelZoom>
         <MapResizeObserver />
+        <MapTooltipBounds />
         <SidebarToggleControl open={sidebarOpen} onToggle={onToggleSidebar} />
         <TileLayer
           attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'

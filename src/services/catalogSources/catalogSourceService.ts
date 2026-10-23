@@ -28,7 +28,7 @@ export async function loadRegistrySources({fetchImpl=fetch,registry,geoData,onFi
   file(source,url,'loading');
   try{
    const response=await fetchImpl(catalogSourceEndpoint(selected,url),{credentials:'omit',cache:'no-store',signal:abort?AbortSignal.any([abort,AbortSignal.timeout(45000)]):AbortSignal.timeout(45000)});
-   if(!response.ok)throw Error('File is currently unavailable.');
+   if(!response.ok)throw Object.assign(Error('File is currently unavailable.'),{status:response.status});
    if(Number(response.headers.get('Content-Length'))>128*1024*1024)throw Error('File exceeds size limit.');
    const text=await response.text();if(text.length>128*1024*1024)throw Error('File exceeds size limit.');
    const downloadUrl=response.headers.get('X-Source-URL')||source.downloadUrl||url;

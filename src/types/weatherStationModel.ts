@@ -1,6 +1,8 @@
 import type {StationPresence} from "./catalogStation";
 // src/types/weatherStationModel.ts
 export type WeatherStationModel = {
+  /** Some catalog history files for the displayed window could not be read. */
+  historyIncomplete?: boolean;
   station: {
     catalogStation?: StationPresence;
     stationId: string;

@@ -82,6 +82,14 @@ test("keeps no-data districts distinct from measured zero and escapes their name
     assert.doesNotMatch(html, /Empty <district>/);
   }
 });
+test('partial history remains in district averages and is labelled without changing other districts', () => {
+  const data=sources();data.localWeatherStations=[{...station,historyIncomplete:true}];
+  const prepared=prepareDistrictData(data);
+  assert.equal(prepared.get('test district')!.values.get('airTemperature'),25);
+  assert.match(prepared.get('test district')!.tooltips.weatherStations,/History incomplete: averages use the available measurements/);
+  assert.doesNotMatch(prepared.get('empty <district>')!.tooltips.weatherStations,/History incomplete/);
+  assert.doesNotMatch(prepareDistrictData(sources()).get('test district')!.tooltips.weatherStations,/History incomplete/);
+});
 
 test("rebuilds summaries and tooltips from changed data even with unchanged timestamps", () => {
   const data = sources();

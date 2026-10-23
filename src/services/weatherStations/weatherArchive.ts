@@ -16,7 +16,7 @@ const publicFetch: typeof fetch = (url, init) => fetch(url, {
 });
 export async function readWeatherSource(url: string, signal?: AbortSignal): Promise<string> {
   const response = await publicFetch(url, { signal });
-  if (!response.ok) throw new Error(`HTTP ${response.status}: ${url}`);
+  if (!response.ok) throw Object.assign(new Error(`HTTP ${response.status}: ${url}`), { status: response.status });
   return response.text();
 }
 export async function listWeatherResources(containerUrl: string): Promise<string[]> {
@@ -84,6 +84,33 @@ export function mergeCommunitySnapshots(snapshots: WeatherStationModel[][]): Wea
     .sort((a, b) => Date.parse(a.timestamp) - Date.parse(b.timestamp));
   return [...groups.values()];
 }
+function retryableHistoryError(error: unknown): boolean {
+  if (!(error instanceof Error)) return false;
+  const status = Number((error as Error & { status?: number }).status || 0);
+  if (status) return [408, 425, 429, 500, 502, 503, 504].includes(status);
+  return error instanceof TypeError || error.name === 'TimeoutError';
+}
+function waitForHistoryRetry(ms: number, signal: AbortSignal): Promise<void> {
+  signal.throwIfAborted();
+  return new Promise((resolve, reject) => {
+    const cancel = () => { clearTimeout(timer); reject(signal.reason); };
+    const timer = setTimeout(() => { signal.removeEventListener('abort', cancel); resolve(); }, ms);
+    signal.addEventListener('abort', cancel, { once: true });
+  });
+}
+async function loadHistoryWithRetry(snapshot: WeatherSnapshot, signal: AbortSignal): Promise<WeatherStationModel[]> {
+  // Keep one deadline per file, including retries, and retain the four-reader limit.
+  const deadline = AbortSignal.any([signal, AbortSignal.timeout(45000)]);
+  for (let attempt = 0; ; attempt++) {
+    try { return await loadCommunitySnapshot(snapshot, deadline); }
+    catch (error) {
+      deadline.throwIfAborted();
+      // Denied, removed or malformed files need attention, not repeated requests.
+      if (attempt >= 2 || !retryableHistoryError(error)) throw error;
+      await waitForHistoryRetry(300 * (attempt + 1), deadline);
+    }
+  }
+}
 export async function loadCommunityWindow(files: WeatherSnapshot[], signal: AbortSignal): Promise<{
   stations: WeatherStationModel[]; failedFiles: string[];
 }> {
@@ -94,7 +121,7 @@ export async function loadCommunityWindow(files: WeatherSnapshot[], signal: Abor
     while (next < files.length) {
       signal.throwIfAborted();
       const index = next++;
-      try { results[index] = await loadCommunitySnapshot(files[index], AbortSignal.any([signal, AbortSignal.timeout(45000)])); }
+      try { results[index] = await loadHistoryWithRetry(files[index], signal); }
       catch (error) { signal.throwIfAborted(); failedFiles.push(files[index].url); results[index] = []; console.warn("Weather history unavailable", files[index].url, error); }
     }
   }));

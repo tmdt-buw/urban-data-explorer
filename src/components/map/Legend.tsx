@@ -36,9 +36,12 @@ export default function Legend({ visualizationMetric }: LegendProps) {
     const onResize = () => {
       if (map.getSize().x < 600) setCollapsed(true);
     };
+    const onPopupOpen = () => setCollapsed(true);
     map.on("resize", onResize);
+    map.on("popupopen", onPopupOpen);
     return () => {
       map.off("resize", onResize);
+      map.off("popupopen", onPopupOpen);
       L.DomEvent.off(container, "keydown", L.DomEvent.stopPropagation);
       control.remove();
     };
@@ -102,6 +105,7 @@ export default function Legend({ visualizationMetric }: LegendProps) {
           <div><span style={{background:'#d97706'}}/>{t('Source unreachable')} !</div>
           <div><span style={{background:'#b91c1c'}}/>{t('Data cannot be interpreted')} !</div>
         </div>}
+        <p className="legend-help">{t("Click a station or district for details.")}</p>
       </div>
     </section>,
     container

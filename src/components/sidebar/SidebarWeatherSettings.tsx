@@ -18,7 +18,7 @@ export default function SidebarWeatherSettings({ controller: c, metric }: Props)
     <h2 className="sidebar-card-title weather-settings-title">{t("Weather settings")}</h2>
     {!times.length ? <p role="status">{t("No weather observations available.")}</p> : <>
       <div className="weather-settings-field">
-        <label htmlFor="weather-history-date">{t("Date")}</label>
+        <div className="weather-settings-date-heading"><label htmlFor="weather-history-date">{t("Date")}</label><span className="weather-settings-period" translate="no">{formatWeatherPeriod(c.time, c.resolution, language)}</span></div>
         <input id="weather-history-date" type="date" value={day(c.time)} min={day(times[0])} max={day(times[times.length - 1])}
           onChange={e => { const i = times.findIndex(time => day(time) === e.target.value); if (i >= 0) c.select(i); }} />
       </div>
@@ -29,8 +29,11 @@ export default function SidebarWeatherSettings({ controller: c, metric }: Props)
       <button className="weather-settings-latest" type="button" onClick={c.latest}>{t("Latest data")}</button>
       {c.loading && <p className="weather-timeline-note" role="status">{t("Loading weather history…")}</p>}
       {c.historyError && <p className="weather-timeline-note" role="alert">
-        {t("Sensor.Community history could not be loaded completely. Its values are excluded for this interval.")}
-        {" "}<button type="button" onClick={c.retryHistory}>{t("Retry")}</button>
+        {t(c.historyFailureCount === c.historyFileCount
+          ? "Sensor.Community history is currently unavailable. Other data sources remain available."
+          : "Sensor.Community history is incomplete. Available measurements are shown; averages may be incomplete.")}
+        {" "}{t("Loaded history files:")} {c.historyFileCount - c.historyFailureCount} / {c.historyFileCount}.
+        {" "}<button type="button" disabled={c.loading} onClick={c.retryHistory}>{t("Retry missing files")}</button>
       </p>}
       {!c.loading && active === 0 && <p className="weather-timeline-note" role="status">
         {t("No measurements in this interval.")}

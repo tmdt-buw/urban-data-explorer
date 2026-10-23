@@ -1,3 +1,5 @@
+import type { StationKind } from "../../types/catalogStation";
+
 export type VisualizationMetric =
   | "airTemperature"
   | "humidity"
@@ -116,6 +118,14 @@ export function getVisualizationConfig(key: VisualizationMetric) {
 
 export function getVisualizationDataset(key: VisualizationMetric) {
   return getVisualizationConfig(key).dataset;
+}
+
+/** Station category shown by the current map view, including water-specific metrics. */
+export function getVisualizationStationKind(key: VisualizationMetric): StationKind {
+  const dataset = getVisualizationDataset(key);
+  if (dataset === "bicycleSensors") return "bicycle";
+  if (dataset === "soilSensors") return "soil";
+  return ["waterLevel", "discharge", "waterTemperature"].includes(key) ? "water" : "weather";
 }
 
 export function getMetricsForDataset(dataset: VisualizationDataset) {

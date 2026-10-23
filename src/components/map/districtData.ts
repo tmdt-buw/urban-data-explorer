@@ -418,6 +418,8 @@ export function prepareDistrictData({
         weatherStations: tooltipHtml(name,
           (weatherPeriodLabel ? `<div translate="no">${escapeHtml(weatherPeriodLabel)}</div>` : "") +
           summarySection("Weather", summaries.weatherStations) +
+          (group.stations.some(s => s.historyIncomplete)
+            ? '<p>History incomplete: averages use the available measurements.</p>' : "") +
           (group.stations.some(s => s.station.locationAccuracy === "approximate" && s.observation.qualityFlag !== "MISSING")
             ? '<p>Includes approximate sensor locations.</p>' : "") +
           (summaries.weatherStations.every(s => s.average === null) ? '<div class="district-hover-empty">No measurements in this interval.</div>' : "")),

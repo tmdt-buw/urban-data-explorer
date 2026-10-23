@@ -67,15 +67,51 @@ test("snapshot cache avoids repeat downloads; failed files remain retryable and 
   t.mock.method(console, "warn", () => {});
   t.mock.method(globalThis, "fetch", async () => {
     calls++;
-    return calls === 1 ? new Response("Unavailable", { status: 503 }) : new Response("[]");
+    return calls <= 3 ? new Response("Unavailable", { status: 503 }) : new Response("[]");
   });
   const snapshot = { url: base + "retry.json", time: 0 };
   const failed = await loadCommunityWindow([snapshot], new AbortController().signal);
   assert.deepEqual(failed.failedFiles, [snapshot.url]);
+  assert.equal(calls, 3);
   const retried = await loadCommunityWindow([snapshot], new AbortController().signal);
   assert.deepEqual(retried, { stations: [], failedFiles: [] });
   await loadCommunitySnapshot(snapshot);
-  assert.equal(calls, 2);
+  assert.equal(calls, 4);
+});
+test('transient cache failures recover automatically without retrying successful files', async () => {
+  const attempts = new Map<string, number>();
+  const snapshots = ['stable', 'busy', 'network'].map(name => ({url: base + name + '-recovery.json', time: 0,
+    readText: async (url: string) => {
+      const n = (attempts.get(url) ?? 0) + 1; attempts.set(url, n);
+      if (name === 'busy' && n < 3) throw Object.assign(Error('Busy'), {status: 503});
+      if (name === 'network' && n < 2) throw new TypeError('Failed to fetch');
+      return JSON.stringify([row()]);
+    }}));
+  const result = await loadCommunityWindow(snapshots, new AbortController().signal);
+  assert.deepEqual(result.failedFiles, []); assert.equal(result.stations.length, 1);
+  assert.deepEqual([...attempts.values()], [1, 3, 2]);
+  assert.equal(result.stations[0].observations!.length, 1);
+});
+test('denied, removed and invalid history files do not discard other observations or trigger automatic retries', async t => {
+  t.mock.method(console, 'warn', () => {});
+  const attempts = new Map<string, number>();
+  const snapshots = ['good', 'denied', 'removed', 'invalid'].map(name => ({url: base + name + '-partial.json', time: 0,
+    readText: async (url: string) => {
+      attempts.set(url, (attempts.get(url) ?? 0) + 1);
+      if (name === 'denied' || name === 'removed') throw Object.assign(Error(name), {status: name === 'denied' ? 403 : 404});
+      return name === 'invalid' ? '{broken' : JSON.stringify([row()]);
+    }}));
+  const result = await loadCommunityWindow(snapshots, new AbortController().signal);
+  assert.deepEqual(new Set(result.failedFiles), new Set(snapshots.slice(1).map(s => s.url)));
+  assert.equal(result.stations[0].observation.values.air_temperature, 12);
+  assert.ok([...attempts.values()].every(n => n === 1));
+});
+test('navigation aborts retry backoff without issuing another request', async () => {
+  const controller = new AbortController(); let calls = 0;
+  const pending = loadCommunityWindow([{url: base + 'abort-backoff.json', time: 0, readText: async () => {
+    calls++;setTimeout(() => controller.abort(), 10);throw Object.assign(Error('Busy'), {status: 503});
+  }}], controller.signal);
+  await assert.rejects(pending, {name: 'AbortError'});assert.equal(calls, 1);
 });
 test("archive downloads are limited to four concurrent requests", async t => {
   let active = 0; let peak = 0;

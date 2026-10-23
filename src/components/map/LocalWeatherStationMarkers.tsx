@@ -3,7 +3,7 @@ import { weatherMetricValue } from '../../services/weatherStations/weatherMetric
 import { Marker, Popup, Tooltip } from "react-leaflet";
 import type { WeatherStationModel } from "../../types/weatherStationModel";
 import { catalogWeatherIcon } from "./mapUtils";
-import { getMetricColor, type VisualizationMetric } from "./visualization";
+import { getMetricColor, getVisualizationStationKind, type VisualizationMetric } from "./visualization";
 import { formatWeatherPeriod } from "../../services/weatherStations/weatherTimeline";
 import { useI18n } from "../../i18n";
 
@@ -12,7 +12,7 @@ export default function LocalWeatherStationMarkers({ stations, metric }: {
 }) {
   const { language, t } = useI18n();
   const value = (number: number | null | undefined, digits = 1) => number == null || !Number.isFinite(number) ? "—" : number.toFixed(digits);
-  return <>{stations.filter(ws => ["waterLevel", "discharge", "waterTemperature"].includes(metric) ? ws.station.kind === "water" : ws.station.kind !== "water").map(ws => {
+  return <>{stations.filter(ws => getVisualizationStationKind(metric) === "water" ? ws.station.kind === "water" : ws.station.kind !== "water").map(ws => {
     const { station, observation } = ws;
     const v = observation.values;
     const selectedValue = weatherMetricValue(v, metric);
@@ -33,6 +33,7 @@ export default function LocalWeatherStationMarkers({ stations, metric }: {
         {v.water_temperature != null && <><dt>{t("Water temperature")}</dt><dd>{value(v.water_temperature)} °C</dd></>}
       </dl>
       {observation.qualityFlag === "MISSING" && <p>{t("No measurements in this interval.")}</p>}
+      {ws.historyIncomplete && <p>{t("History incomplete: averages use the available measurements.")}</p>}
     </div>;
     return <Marker key={station.stationId} position={[station.location.lat, station.location.lon]}
       title={station.name} opacity={selectedValue == null ? 0.5 : 1}

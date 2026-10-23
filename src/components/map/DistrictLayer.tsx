@@ -65,6 +65,15 @@ export default function DistrictLayer({
       } else {
         layer.bindTooltip(html, { sticky: true, className: "district-hover-tooltip" });
       }
+      const popup = layer.getPopup();
+      if (popup) {
+        if (popup.getContent() !== html) layer.setPopupContent(html);
+      } else {
+        // A click keeps long district details open so they can be scrolled on touch screens.
+        layer.bindPopup(html, { className: "district-popup", maxWidth: 480,
+          autoPanPaddingTopLeft: [12, 80], autoPanPaddingBottomRight: [12, 12] });
+        layer.on("popupopen", () => layer.closeTooltip());
+      }
     });
   }, [geoData, prepared, visualizationMetric]);
 

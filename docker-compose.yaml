@@ -6,4 +6,13 @@ services:
     ports:
       - "5173:5173"
     environment:
-      - NODE_ENV=production
+      CATALOG_CACHE_BASE: ${CATALOG_CACHE_BASE:-https://solid-dataspace-stadt-wuppertal.tmdt.info/sync-worker/public-cache}
+    read_only: true
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,size=64m
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    mem_limit: 768m
+    cpus: 1.0

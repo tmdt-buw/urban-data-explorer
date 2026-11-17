@@ -1,18 +1,18 @@
 FROM node:22-alpine AS build
-
 WORKDIR /app
-
 COPY package*.json ./
 RUN npm ci
-
 COPY . .
 RUN npm run build
 
-FROM nginx:1.27-alpine
-
-COPY nginx.conf /etc/nginx/conf.d/default.conf
-COPY --from=build /app/dist /usr/share/nginx/html/environmental-monitoring
-
+FROM python:3.12-alpine
+WORKDIR /app/transformer
+COPY transformer/requirements.txt ./
+RUN pip install --no-cache-dir -r requirements.txt && adduser -D -u 1000 app
+COPY transformer/ ./
+COPY --from=build /app/dist /app/dist
+ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 STATIC_ROOT=/app/dist
+USER app
 EXPOSE 5173
-
-CMD ["nginx", "-g", "daemon off;"]
+HEALTHCHECK --interval=30s --timeout=5s CMD python -c "import urllib.request; urllib.request.urlopen('http://127.0.0.1:5173/urban-data-explorer/api/health',timeout=4)"
+CMD ["gunicorn", "--bind", "0.0.0.0:5173", "--workers", "1", "--threads", "4", "--timeout", "120", "--worker-tmp-dir", "/tmp", "service:application"]

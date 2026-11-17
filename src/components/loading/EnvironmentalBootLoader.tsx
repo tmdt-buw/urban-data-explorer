@@ -1,11 +1,9 @@
 import { useI18n } from "../../i18n";
 import { isDataspaceManagerEmbed } from "../../embedMode";
-import { faTemperatureHigh } from "@fortawesome/free-solid-svg-icons";
-
-const [iconWidth, iconHeight, , , iconPath] = faTemperatureHigh.icon;
+import UrbanBrandIcon from "../../UrbanBrandIcon";
 
 /**
- * Full-canvas loading state used while the personal environmental view is prepared.
+ * Full-canvas loading state used while the urban data view is prepared.
  * The visible copy carries the status, so the decorative mark and rail stay
  * out of the accessibility tree.
  */
@@ -17,7 +15,7 @@ export default function EnvironmentalBootLoader({
   embedded = isDataspaceManagerEmbed(),
 }: EnvironmentalBootLoaderProps) {
   const { t } = useI18n();
-  const loadingLabel = t("Loading your personal environmental view …");
+  const loadingLabel = t("Loading urban data …");
 
   return (
     <main
@@ -27,11 +25,9 @@ export default function EnvironmentalBootLoader({
       aria-busy="true"
     >
       <span className="environmental-loader__mark" aria-hidden="true">
-        <svg viewBox={`0 0 ${iconWidth} ${iconHeight}`} focusable="false" data-icon={faTemperatureHigh.iconName}>
-          {(Array.isArray(iconPath) ? iconPath : [iconPath]).map((d, index) => <path key={index} d={d} />)}
-        </svg>
+        <UrbanBrandIcon />
       </span>
-      <h1>{t("Environmental Monitoring")}</h1>
+      <h1>{t("Urban Data Explorer")}</h1>
       <p role="status" aria-live="polite">{loadingLabel}</p>
       <span
         className="environmental-loader__rail"

@@ -1,0 +1,5 @@
+rdflib==7.1.4
+gunicorn==23.0.0
+tzdata==2025.2
+ijson==3.4.0.post0
+shapely==2.2.0

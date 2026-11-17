@@ -1,6 +1,6 @@
 # Data Integration Converters
 
-These scripts normalize current source datasets into the app target datasets.
+These are offline conversion/maintenance utilities for the earlier typed sensor models. They are not the live Urban Data Explorer integration pipeline and do not publish to a Pod or catalog. The current map resolves curated catalog resources and executes the Python programs in `transformer/programs/`; see the [application README](../../README.md). Run the examples below from the repository root with your own input files and a separate output path. The listed sample paths are placeholders, not bundled measurements.
 
 ## Soil sensor source -> `SoilSensorModel`
 

@@ -30,7 +30,7 @@ function renderSidebar(embedded: boolean): string {
 test("leaves standalone language selection to the common app header", () => {
   const markup = renderSidebar(false);
   assert.doesNotMatch(markup, /aria-label="Language"/);
-  assert.doesNotMatch(markup, />Environmental Monitoring</);
+  assert.doesNotMatch(markup, />Urban Data Explorer</);
 });
 
 test("omits the language selector from the embedded sidebar", () => {

@@ -1,0 +1,1923 @@
+[
+  {
+    "key": "quarters",
+    "dataset": "https://solid-community-server.tmdt.info/gesundestal/catalog/ds/25e374a2-fd89-49de-adf0-e8c1b96bf299.ttl#it",
+    "theme": "map",
+    "program": "geography",
+    "label": "Quartiere",
+    "metrics": [
+      {
+        "key": "geometry",
+        "de": "Quartiere",
+        "en": "Quarters",
+        "unit": "",
+        "limits": null
+      }
+    ]
+  },
+  {
+    "key": "city-boundary",
+    "dataset": "https://solid-community-server.tmdt.info/gesundestal/catalog/ds/a8d7a2f5-8725-439e-b4f9-e2fd29282858.ttl#it",
+    "theme": "map",
+    "program": "geography",
+    "label": "Stadtgebiet",
+    "searchTerms": [
+      "City boundary",
+      "Stadtgrenze",
+      "boundary"
+    ],
+    "metrics": [
+      {
+        "key": "geometry",
+        "de": "Stadtgebiet",
+        "en": "City boundary",
+        "unit": "",
+        "limits": null
+      }
+    ]
+  },
+  {
+    "key": "districts",
+    "dataset": "https://solid-community-server.tmdt.info/gesundestal/catalog/ds/8a1807a5-05ad-4056-b294-6ab520dba1ed.ttl#it",
+    "theme": "map",
+    "program": "geography",
+    "label": "Stadtbezirke",
+    "searchTerms": [
+      "City districts",
+      "Stadtteile",
+      "districts"
+    ],
+    "metrics": [
+      {
+        "key": "geometry",
+        "de": "Stadtbezirke",
+        "en": "City districts",
+        "unit": "",
+        "limits": null
+      }
+    ]
+  },
+  {
+    "key": "statistical-districts",
+    "dataset": "https://solid-community-server.tmdt.info/gesundestal/catalog/ds/94268b7b-64f2-420b-81a9-74bf9d7a6c71.ttl#it",
+    "theme": "map",
+    "program": "geography",
+    "label": "Statistische Bezirke",
+    "searchTerms": [
+      "Statistical districts"
+    ],
+    "metrics": [
+      {
+        "key": "geometry",
+        "de": "Statistische Bezirke",
+        "en": "Statistical districts",
+        "unit": "",
+        "limits": null
+      }
+    ]
+  },
+  {
+    "key": "blocks",
+    "dataset": "https://solid-community-server.tmdt.info/gesundestal/catalog/ds/ad0db793-ac97-44fb-a132-589fb30c8923.ttl#it",
+    "theme": "map",
+    "program": "geography",
+    "label": "Baublöcke",
+    "searchTerms": [
+      "City blocks"
+    ],
+    "metrics": [
+      {
+        "key": "geometry",
+        "de": "Baublöcke",
+        "en": "City blocks",
+        "unit": "",
+        "limits": null
+      }
+    ]
+  },
+  {
+    "key": "boundary-segments",
+    "dataset": "https://solid-community-server.tmdt.info/gesundestal/catalog/ds/67d27d59-4ee5-4066-8add-f3a4596a25dc.ttl#it",
+    "theme": "map",
+    "program": "geography",
+    "label": "Gliederungssegmente",
+    "searchTerms": [
+      "Boundary segments",
+      "Kleinräumige Gliederung",
+      "Grenznetz"
+    ],
+    "metrics": [
+      {
+        "key": "geometry",
+        "de": "Gliederungssegmente",
+        "en": "Boundary segments",
+        "unit": "",
+        "limits": null
+      }
+    ]
+  },
+  {
+    "key": "buildings",
+    "dataset": "https://solid-community-server.tmdt.info/gesundestal/catalog/ds/a1c0d9ee-e6fb-4453-b572-4f66c6650598.ttl#it",
+    "theme": "map",
+    "program": "geography",
+    "label": "Gebäudegrundrisse",
+    "searchTerms": [
+      "Building footprints",
+      "ALKIS",
+      "Gebäude",
+      "buildings"
+    ],
+    "metrics": [
+      {
+        "key": "geometry",
+        "de": "Gebäudegrundrisse",
+        "en": "Building footprints",
+        "unit": "",
+        "limits": null
+      }
+    ],
+    "viewport": true,
+    "minZoom": 14,
+    "maxFeatures": 6000
+  },
+  {
+    "key": "contours",
+    "dataset": "https://solid-community-server.tmdt.info/gesundestal/catalog/ds/4cccb128-a12e-4dfb-aa21-1caf1170594c.ttl#it",
+    "theme": "map",
+    "program": "geography",
+    "label": "Höhenlinien (50 m)",
+    "searchTerms": [
+      "Contour lines (50 m)",
+      "Gelände",
+      "terrain",
+      "height"
+    ],
+    "metrics": [
+      {
+        "key": "geometry",
+        "de": "Höhenlinien (50 m)",
+        "en": "Contour lines (50 m)",
+        "unit": "",
+        "limits": null
+      }
+    ]
+  },
+  {
+    "key": "addresses",
+    "dataset": "https://solid-community-server.tmdt.info/gesundestal/catalog/ds/87db6414-c1f1-440c-a0a3-bb6d21fc9d09.ttl#it",
+    "theme": "map",
+    "program": "geography",
+    "label": "Bestandsadressen",
+    "searchTerms": [
+      "Address points",
+      "Adressen",
+      "Hausnummern",
+      "addresses"
+    ],
+    "metrics": [
+      {
+        "key": "geometry",
+        "de": "Bestandsadressen",
+        "en": "Address points",
+        "unit": "",
+        "limits": null
+      }
+    ],
+    "viewport": true,
+    "minZoom": 14,
+    "maxFeatures": 6000
+  },
+  {
+    "key": "population",
+    "dataset": "https://solid-community-server.tmdt.info/gesundestal/catalog/ds/13a11e80-9466-4455-a647-eca70ff9292e.ttl#it",
+    "theme": "population",
+    "program": "geography",
+    "label": "Bevölkerungsdichte",
+    "metrics": [
+      {
+        "key": "density",
+        "de": "Bevölkerungsdichte",
+        "en": "Population density",
+        "unit": "/km²",
+        "limits": [
+          0,
+          1000,
+          3000,
+          6000,
+          10000
+        ]
+      }
+    ]
+  },
+  {
+    "key": "schools",
+    "dataset": "https://solid-community-server.tmdt.info/gesundestal/catalog/ds/0063ee27-9ac6-4ac4-b99d-21e988f48876.ttl#it",
+    "theme": "population",
+    "program": "geography",
+    "label": "Schulen",
+    "searchTerms": [
+      "schools",
+      "education"
+    ],
+    "icon": "school",
+    "color": "#2563b6",
+    "metrics": [
+      {
+        "key": "geometry",
+        "de": "Schulen",
+        "en": "Schools",
+        "unit": "",
+        "limits": null
+      }
+    ]
+  },
+  {
+    "key": "childcare",
+    "dataset": "https://solid-community-server.tmdt.info/gesundestal/catalog/ds/f4b20235-0d1c-4c3c-a976-f693126e6d36.ttl#it",
+    "theme": "population",
+    "program": "geography",
+    "label": "Kindertageseinrichtungen",
+    "searchTerms": [
+      "childcare",
+      "kindergarten",
+      "nursery",
+      "Kita",
+      "Kitas"
+    ],
+    "icon": "children",
+    "color": "#c37125",
+    "metrics": [
+      {
+        "key": "geometry",
+        "de": "Kindertageseinrichtungen",
+        "en": "Childcare facilities",
+        "unit": "",
+        "limits": null
+      }
+    ]
+  },
+  {
+    "key": "dwd-buchenhofen",
+    "dataset": "https://solid-community-server.tmdt.info/gesundestal/catalog/ds/environmental-dwd-05717-hourly.ttl#it",
+    "theme": "weather",
+    "program": "observations",
+    "label": "DWD Buchenhofen",
+    "metrics": [
+      {
+        "key": "air_temperature",
+        "de": "Temperatur",
+        "en": "Temperature",
+        "unit": "°C",
+        "limits": [
+          -10,
+          0,
+          10,
+          20,
+          30
+        ]
+      },
+      {
+        "key": "relative_humidity",
+        "de": "Luftfeuchte",
+        "en": "Humidity",
+        "unit": "%",
+        "limits": [
+          0,
+          25,
+          50,
+          75,
+          100
+        ]
+      }
+    ]
+  },
+  {
+    "key": "bundesallee",
+    "dataset": "https://solid-community-server.tmdt.info/gesundestal/catalog/ds/environmental-bundesallee.ttl#it",
+    "theme": "weather",
+    "program": "observations",
+    "label": "Bundesallee",
+    "searchTerms": [
+      "Wetterstation",
+      "weather station",
+      "Temperatur",
+      "temperature",
+      "Wind",
+      "Luftfeuchtigkeit"
+    ],
+    "metrics": [
+      {
+        "key": "air_temperature",
+        "de": "Temperatur",
+        "en": "Temperature",
+        "unit": "°C",
+        "limits": [
+          -10,
+          0,
+          10,
+          20,
+          30
+        ]
+      },
+      {
+        "key": "relative_humidity",
+        "de": "Luftfeuchte",
+        "en": "Humidity",
+        "unit": "%",
+        "limits": [
+          0,
+          25,
+          50,
+          75,
+          100
+        ]
+      },
+      {
+        "key": "wind_speed",
+        "de": "Windgeschwindigkeit",
+        "en": "Wind speed",
+        "unit": "m/s",
+        "limits": [
+          0,
+          2,
+          5,
+          10,
+          20
+        ]
+      },
+      {
+        "key": "wind_direction",
+        "de": "Windrichtung",
+        "en": "Wind direction",
+        "unit": "°",
+        "limits": null
+      }
+    ]
+  },
+  {
+    "key": "wupper-barmen",
+    "dataset": "https://solid-community-server.tmdt.info/gesundestal/catalog/ds/environmental-wupper-barmen.ttl#it",
+    "theme": "weather",
+    "program": "observations",
+    "label": "Wupperverband Barmen",
+    "searchTerms": [
+      "Wetterstation",
+      "weather station",
+      "Temperatur",
+      "temperature",
+      "Regen",
+      "Niederschlag",
+      "precipitation"
+    ],
+    "metrics": [
+      {
+        "key": "air_temperature",
+        "de": "Temperatur",
+        "en": "Temperature",
+        "unit": "°C",
+        "limits": [
+          -10,
+          0,
+          10,
+          20,
+          30
+        ]
+      },
+      {
+        "key": "precipitation",
+        "de": "Tagesniederschlag",
+        "en": "Daily precipitation",
+        "unit": "mm",
+        "limits": [
+          0,
+          1,
+          5,
+          10,
+          25
+        ]
+      }
+    ]
+  },
+  {
+    "key": "wupper-beyenburg",
+    "dataset": "https://solid-community-server.tmdt.info/gesundestal/catalog/ds/environmental-wupper-beyenburg.ttl#it",
+    "theme": "weather",
+    "program": "observations",
+    "label": "Wupperverband Beyenburg",
+    "searchTerms": [
+      "Wetterstation",
+      "weather station",
+      "Temperatur",
+      "temperature",
+      "Regen",
+      "Niederschlag",
+      "precipitation"
+    ],
+    "metrics": [
+      {
+        "key": "air_temperature",
+        "de": "Temperatur",
+        "en": "Temperature",
+        "unit": "°C",
+        "limits": [
+          -10,
+          0,
+          10,
+          20,
+          30
+        ]
+      },
+      {
+        "key": "precipitation",
+        "de": "Tagesniederschlag",
+        "en": "Daily precipitation",
+        "unit": "mm",
+        "limits": [
+          0,
+          1,
+          5,
+          10,
+          25
+        ]
+      }
+    ]
+  },
+  {
+    "key": "wupper-buchenhofen",
+    "dataset": "https://solid-community-server.tmdt.info/gesundestal/catalog/ds/environmental-wupper-buchenhofen.ttl#it",
+    "theme": "weather",
+    "program": "observations",
+    "label": "Wupperverband Buchenhofen",
+    "searchTerms": [
+      "Wetterstation",
+      "weather station",
+      "Temperatur",
+      "temperature",
+      "Regen",
+      "Niederschlag",
+      "precipitation"
+    ],
+    "metrics": [
+      {
+        "key": "air_temperature",
+        "de": "Temperatur",
+        "en": "Temperature",
+        "unit": "°C",
+        "limits": [
+          -10,
+          0,
+          10,
+          20,
+          30
+        ]
+      },
+      {
+        "key": "precipitation",
+        "de": "Tagesniederschlag",
+        "en": "Daily precipitation",
+        "unit": "mm",
+        "limits": [
+          0,
+          1,
+          5,
+          10,
+          25
+        ]
+      }
+    ]
+  },
+  {
+    "key": "wupper-ronsdorfer-talsperre",
+    "dataset": "https://solid-community-server.tmdt.info/gesundestal/catalog/ds/environmental-wupper-ronsdorfer-talsperre.ttl#it",
+    "theme": "weather",
+    "program": "observations",
+    "label": "Wupperverband Ronsdorfer Talsperre",
+    "searchTerms": [
+      "Wetterstation",
+      "weather station",
+      "Temperatur",
+      "temperature",
+      "Regen",
+      "Niederschlag",
+      "precipitation"
+    ],
+    "metrics": [
+      {
+        "key": "air_temperature",
+        "de": "Temperatur",
+        "en": "Temperature",
+        "unit": "°C",
+        "limits": [
+          -10,
+          0,
+          10,
+          20,
+          30
+        ]
+      },
+      {
+        "key": "precipitation",
+        "de": "Tagesniederschlag",
+        "en": "Daily precipitation",
+        "unit": "mm",
+        "limits": [
+          0,
+          1,
+          5,
+          10,
+          25
+        ]
+      }
+    ]
+  },
+  {
+    "key": "sensor-community",
+    "dataset": "https://solid-community-server.tmdt.info/gesundestal/catalog/ds/e0eaa763-f353-4c7e-8f13-197a6303b236.ttl#it",
+    "theme": "air",
+    "program": "community",
+    "label": "Sensor.Community",
+    "metrics": [
+      {
+        "key": "P2",
+        "de": "Feinstaub PM₂.₅",
+        "en": "Particulate matter PM₂.₅",
+        "unit": "µg/m³",
+        "limits": [
+          0,
+          10,
+          20,
+          35,
+          50
+        ]
+      },
+      {
+        "key": "P1",
+        "de": "Feinstaub PM₁₀",
+        "en": "Particulate matter PM₁₀",
+        "unit": "µg/m³",
+        "limits": [
+          0,
+          20,
+          40,
+          60,
+          100
+        ]
+      },
+      {
+        "key": "temperature",
+        "de": "Temperatur",
+        "en": "Temperature",
+        "unit": "°C",
+        "limits": [
+          -10,
+          0,
+          10,
+          20,
+          30
+        ]
+      },
+      {
+        "key": "humidity",
+        "de": "Luftfeuchte",
+        "en": "Humidity",
+        "unit": "%",
+        "limits": [
+          0,
+          25,
+          50,
+          75,
+          100
+        ]
+      }
+    ],
+    "helper": "https://solid-community-server.tmdt.info/gesundestal/catalog/ds/6c2edd70-4cee-49c0-9c17-9013a5634fb2.ttl#it"
+  },
+  {
+    "key": "no2-month",
+    "dataset": "https://solid-community-server.tmdt.info/gesundestal/catalog/ds/dd643e84-8edd-40fc-b588-abcc078248ac.ttl#it",
+    "theme": "air",
+    "program": "nitrogen",
+    "label": "NO₂ Monatswerte",
+    "metrics": [
+      {
+        "key": "no2",
+        "de": "Stickstoffdioxid",
+        "en": "Nitrogen dioxide",
+        "unit": "µg/m³",
+        "limits": [
+          0,
+          10,
+          20,
+          40,
+          60
+        ]
+      }
+    ],
+    "helper": "https://solid-community-server.tmdt.info/gesundestal/catalog/ds/65ab5096-978c-45e7-bd9c-45e35515fa05.ttl#it",
+    "period": "month"
+  },
+  {
+    "key": "no2-year",
+    "dataset": "https://solid-community-server.tmdt.info/gesundestal/catalog/ds/70df6474-84e4-4053-a5c0-3d33b1806dbd.ttl#it",
+    "theme": "air",
+    "program": "nitrogen",
+    "label": "NO₂ Jahresmittel",
+    "metrics": [
+      {
+        "key": "no2",
+        "de": "Stickstoffdioxid",
+        "en": "Nitrogen dioxide",
+        "unit": "µg/m³",
+        "limits": [
+          0,
+          10,
+          20,
+          40,
+          60
+        ]
+      }
+    ],
+    "helper": "https://solid-community-server.tmdt.info/gesundestal/catalog/ds/65ab5096-978c-45e7-bd9c-45e35515fa05.ttl#it",
+    "period": "year"
+  },
+  {
+    "key": "soil-da29251a-36f6-4b9a-8525-bdf938ab4ba3",
+    "dataset": "https://solid-community-server.tmdt.info/gesundestal/catalog/ds/093493c2-125f-4940-937b-e6d99d6aaa74.ttl#it",
+    "theme": "soil",
+    "program": "soil",
+    "label": "Bodensensor da29251a",
+    "metrics": [
+      {
+        "key": "soilMoisture_Percent_1",
+        "de": "Bodenfeuchte / Kanal 1",
+        "en": "Soil moisture / channel 1",
+        "unit": "%",
+        "limits": [
+          0,
+          15,
+          30,
+          45,
+          60
+        ]
+      },
+      {
+        "key": "temperatureAtDepth_1",
+        "de": "Bodentemperatur / Kanal 1",
+        "en": "Soil temperature / channel 1",
+        "unit": "°C",
+        "limits": [
+          -5,
+          5,
+          15,
+          25,
+          35
+        ]
+      },
+      {
+        "key": "soilWaterTension_pF_1",
+        "de": "Saugspannung / Kanal 1",
+        "en": "Soil tension / channel 1",
+        "unit": "pF",
+        "limits": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ]
+      }
+    ]
+  },
+  {
+    "key": "soil-f7870253-b6c4-4526-8141-891fb65f9fcb",
+    "dataset": "https://solid-community-server.tmdt.info/gesundestal/catalog/ds/0d836583-45d8-45f9-8af2-45049b139d69.ttl#it",
+    "theme": "soil",
+    "program": "soil",
+    "label": "Bodensensor f7870253",
+    "metrics": [
+      {
+        "key": "soilMoisture_Percent_1",
+        "de": "Bodenfeuchte / Kanal 1",
+        "en": "Soil moisture / channel 1",
+        "unit": "%",
+        "limits": [
+          0,
+          15,
+          30,
+          45,
+          60
+        ]
+      },
+      {
+        "key": "temperatureAtDepth_1",
+        "de": "Bodentemperatur / Kanal 1",
+        "en": "Soil temperature / channel 1",
+        "unit": "°C",
+        "limits": [
+          -5,
+          5,
+          15,
+          25,
+          35
+        ]
+      },
+      {
+        "key": "soilWaterTension_pF_1",
+        "de": "Saugspannung / Kanal 1",
+        "en": "Soil tension / channel 1",
+        "unit": "pF",
+        "limits": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ]
+      }
+    ]
+  },
+  {
+    "key": "soil-a4e0b41f-50a2-4542-9ef7-784a6351553b",
+    "dataset": "https://solid-community-server.tmdt.info/gesundestal/catalog/ds/0feb0898-55d2-4937-837d-de4e92110303.ttl#it",
+    "theme": "soil",
+    "program": "soil",
+    "label": "Bodensensor a4e0b41f",
+    "metrics": [
+      {
+        "key": "soilMoisture_Percent_1",
+        "de": "Bodenfeuchte / Kanal 1",
+        "en": "Soil moisture / channel 1",
+        "unit": "%",
+        "limits": [
+          0,
+          15,
+          30,
+          45,
+          60
+        ]
+      },
+      {
+        "key": "temperatureAtDepth_1",
+        "de": "Bodentemperatur / Kanal 1",
+        "en": "Soil temperature / channel 1",
+        "unit": "°C",
+        "limits": [
+          -5,
+          5,
+          15,
+          25,
+          35
+        ]
+      },
+      {
+        "key": "soilWaterTension_pF_1",
+        "de": "Saugspannung / Kanal 1",
+        "en": "Soil tension / channel 1",
+        "unit": "pF",
+        "limits": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ]
+      }
+    ]
+  },
+  {
+    "key": "soil-6bbb7350-11bf-404a-b220-bc6f3ce2f7d5",
+    "dataset": "https://solid-community-server.tmdt.info/gesundestal/catalog/ds/37276c0e-ff70-4ebd-9fa8-35dae6f4db1c.ttl#it",
+    "theme": "soil",
+    "program": "soil",
+    "label": "Bodensensor 6bbb7350",
+    "metrics": [
+      {
+        "key": "soilMoisture_Percent_1",
+        "de": "Bodenfeuchte / Kanal 1",
+        "en": "Soil moisture / channel 1",
+        "unit": "%",
+        "limits": [
+          0,
+          15,
+          30,
+          45,
+          60
+        ]
+      },
+      {
+        "key": "temperatureAtDepth_1",
+        "de": "Bodentemperatur / Kanal 1",
+        "en": "Soil temperature / channel 1",
+        "unit": "°C",
+        "limits": [
+          -5,
+          5,
+          15,
+          25,
+          35
+        ]
+      },
+      {
+        "key": "soilWaterTension_pF_1",
+        "de": "Saugspannung / Kanal 1",
+        "en": "Soil tension / channel 1",
+        "unit": "pF",
+        "limits": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ]
+      }
+    ]
+  },
+  {
+    "key": "soil-7faf036c-3809-4d24-b170-9aae602a2892",
+    "dataset": "https://solid-community-server.tmdt.info/gesundestal/catalog/ds/3acdc57b-e853-4889-b74f-aee6e2a0e1f1.ttl#it",
+    "theme": "soil",
+    "program": "soil",
+    "label": "Bodensensor 7faf036c",
+    "metrics": [
+      {
+        "key": "soilMoisture_Percent_1",
+        "de": "Bodenfeuchte / Kanal 1",
+        "en": "Soil moisture / channel 1",
+        "unit": "%",
+        "limits": [
+          0,
+          15,
+          30,
+          45,
+          60
+        ]
+      },
+      {
+        "key": "temperatureAtDepth_1",
+        "de": "Bodentemperatur / Kanal 1",
+        "en": "Soil temperature / channel 1",
+        "unit": "°C",
+        "limits": [
+          -5,
+          5,
+          15,
+          25,
+          35
+        ]
+      },
+      {
+        "key": "soilWaterTension_pF_1",
+        "de": "Saugspannung / Kanal 1",
+        "en": "Soil tension / channel 1",
+        "unit": "pF",
+        "limits": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ]
+      }
+    ]
+  },
+  {
+    "key": "soil-60d3c1f6-6a18-439c-900b-a34aac5d56ea",
+    "dataset": "https://solid-community-server.tmdt.info/gesundestal/catalog/ds/505c0f40-9ff5-4366-9b6f-da403991d542.ttl#it",
+    "theme": "soil",
+    "program": "soil",
+    "label": "Bodensensor 60d3c1f6",
+    "metrics": [
+      {
+        "key": "soilMoisture_Percent_1",
+        "de": "Bodenfeuchte / Kanal 1",
+        "en": "Soil moisture / channel 1",
+        "unit": "%",
+        "limits": [
+          0,
+          15,
+          30,
+          45,
+          60
+        ]
+      },
+      {
+        "key": "temperatureAtDepth_1",
+        "de": "Bodentemperatur / Kanal 1",
+        "en": "Soil temperature / channel 1",
+        "unit": "°C",
+        "limits": [
+          -5,
+          5,
+          15,
+          25,
+          35
+        ]
+      },
+      {
+        "key": "soilWaterTension_pF_1",
+        "de": "Saugspannung / Kanal 1",
+        "en": "Soil tension / channel 1",
+        "unit": "pF",
+        "limits": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ]
+      }
+    ]
+  },
+  {
+    "key": "soil-6d824639-7500-4497-9b53-9177539d63fd",
+    "dataset": "https://solid-community-server.tmdt.info/gesundestal/catalog/ds/53122601-d42f-4507-ab1a-b15c3889d54c.ttl#it",
+    "theme": "soil",
+    "program": "soil",
+    "label": "Bodensensor 6d824639",
+    "metrics": [
+      {
+        "key": "soilMoisture_Percent_1",
+        "de": "Bodenfeuchte / Kanal 1",
+        "en": "Soil moisture / channel 1",
+        "unit": "%",
+        "limits": [
+          0,
+          15,
+          30,
+          45,
+          60
+        ]
+      },
+      {
+        "key": "temperatureAtDepth_1",
+        "de": "Bodentemperatur / Kanal 1",
+        "en": "Soil temperature / channel 1",
+        "unit": "°C",
+        "limits": [
+          -5,
+          5,
+          15,
+          25,
+          35
+        ]
+      },
+      {
+        "key": "soilWaterTension_pF_1",
+        "de": "Saugspannung / Kanal 1",
+        "en": "Soil tension / channel 1",
+        "unit": "pF",
+        "limits": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ]
+      }
+    ]
+  },
+  {
+    "key": "soil-cb08995f-3bc1-4279-b2c9-9344c1aae504",
+    "dataset": "https://solid-community-server.tmdt.info/gesundestal/catalog/ds/5914ff87-0d60-457f-b51b-bda7c3c37d9c.ttl#it",
+    "theme": "soil",
+    "program": "soil",
+    "label": "Bodensensor cb08995f",
+    "metrics": [
+      {
+        "key": "soilMoisture_Percent_1",
+        "de": "Bodenfeuchte / Kanal 1",
+        "en": "Soil moisture / channel 1",
+        "unit": "%",
+        "limits": [
+          0,
+          15,
+          30,
+          45,
+          60
+        ]
+      },
+      {
+        "key": "temperatureAtDepth_1",
+        "de": "Bodentemperatur / Kanal 1",
+        "en": "Soil temperature / channel 1",
+        "unit": "°C",
+        "limits": [
+          -5,
+          5,
+          15,
+          25,
+          35
+        ]
+      },
+      {
+        "key": "soilWaterTension_pF_1",
+        "de": "Saugspannung / Kanal 1",
+        "en": "Soil tension / channel 1",
+        "unit": "pF",
+        "limits": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ]
+      }
+    ]
+  },
+  {
+    "key": "soil-61c5c898-769a-4224-90bd-c40fbe7bcc10",
+    "dataset": "https://solid-community-server.tmdt.info/gesundestal/catalog/ds/66e6e84a-dc03-4e30-a5f6-05f390660802.ttl#it",
+    "theme": "soil",
+    "program": "soil",
+    "label": "Bodensensor 61c5c898",
+    "metrics": [
+      {
+        "key": "soilMoisture_Percent_1",
+        "de": "Bodenfeuchte / Kanal 1",
+        "en": "Soil moisture / channel 1",
+        "unit": "%",
+        "limits": [
+          0,
+          15,
+          30,
+          45,
+          60
+        ]
+      },
+      {
+        "key": "temperatureAtDepth_1",
+        "de": "Bodentemperatur / Kanal 1",
+        "en": "Soil temperature / channel 1",
+        "unit": "°C",
+        "limits": [
+          -5,
+          5,
+          15,
+          25,
+          35
+        ]
+      },
+      {
+        "key": "soilWaterTension_pF_1",
+        "de": "Saugspannung / Kanal 1",
+        "en": "Soil tension / channel 1",
+        "unit": "pF",
+        "limits": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ]
+      }
+    ]
+  },
+  {
+    "key": "soil-96f843f5-f650-46cd-afb9-fcce9088f179",
+    "dataset": "https://solid-community-server.tmdt.info/gesundestal/catalog/ds/6e9c9f30-548c-4474-a735-c5d943f07efc.ttl#it",
+    "theme": "soil",
+    "program": "soil",
+    "label": "Bodensensor 96f843f5",
+    "metrics": [
+      {
+        "key": "soilMoisture_Percent_1",
+        "de": "Bodenfeuchte / Kanal 1",
+        "en": "Soil moisture / channel 1",
+        "unit": "%",
+        "limits": [
+          0,
+          15,
+          30,
+          45,
+          60
+        ]
+      },
+      {
+        "key": "temperatureAtDepth_1",
+        "de": "Bodentemperatur / Kanal 1",
+        "en": "Soil temperature / channel 1",
+        "unit": "°C",
+        "limits": [
+          -5,
+          5,
+          15,
+          25,
+          35
+        ]
+      },
+      {
+        "key": "soilWaterTension_pF_1",
+        "de": "Saugspannung / Kanal 1",
+        "en": "Soil tension / channel 1",
+        "unit": "pF",
+        "limits": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ]
+      }
+    ]
+  },
+  {
+    "key": "soil-9e29c8ce-72b0-429d-bc7b-6045e7dc06c3",
+    "dataset": "https://solid-community-server.tmdt.info/gesundestal/catalog/ds/75058c5e-0040-48f0-a1e2-ef67aa50da36.ttl#it",
+    "theme": "soil",
+    "program": "soil",
+    "label": "Bodensensor 9e29c8ce",
+    "metrics": [
+      {
+        "key": "soilMoisture_Percent_1",
+        "de": "Bodenfeuchte / Kanal 1",
+        "en": "Soil moisture / channel 1",
+        "unit": "%",
+        "limits": [
+          0,
+          15,
+          30,
+          45,
+          60
+        ]
+      },
+      {
+        "key": "temperatureAtDepth_1",
+        "de": "Bodentemperatur / Kanal 1",
+        "en": "Soil temperature / channel 1",
+        "unit": "°C",
+        "limits": [
+          -5,
+          5,
+          15,
+          25,
+          35
+        ]
+      },
+      {
+        "key": "soilWaterTension_pF_1",
+        "de": "Saugspannung / Kanal 1",
+        "en": "Soil tension / channel 1",
+        "unit": "pF",
+        "limits": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ]
+      }
+    ]
+  },
+  {
+    "key": "soil-36ca0cd6-d04f-4b1a-a8cf-484a335b108e",
+    "dataset": "https://solid-community-server.tmdt.info/gesundestal/catalog/ds/82047fca-0c8b-4a24-9f45-4b56d8b27de4.ttl#it",
+    "theme": "soil",
+    "program": "soil",
+    "label": "Bodensensor 36ca0cd6",
+    "metrics": [
+      {
+        "key": "soilMoisture_Percent_1",
+        "de": "Bodenfeuchte / Kanal 1",
+        "en": "Soil moisture / channel 1",
+        "unit": "%",
+        "limits": [
+          0,
+          15,
+          30,
+          45,
+          60
+        ]
+      },
+      {
+        "key": "temperatureAtDepth_1",
+        "de": "Bodentemperatur / Kanal 1",
+        "en": "Soil temperature / channel 1",
+        "unit": "°C",
+        "limits": [
+          -5,
+          5,
+          15,
+          25,
+          35
+        ]
+      },
+      {
+        "key": "soilWaterTension_pF_1",
+        "de": "Saugspannung / Kanal 1",
+        "en": "Soil tension / channel 1",
+        "unit": "pF",
+        "limits": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ]
+      }
+    ]
+  },
+  {
+    "key": "soil-fb9d111a-6657-4ec8-8b50-335bf402fdce",
+    "dataset": "https://solid-community-server.tmdt.info/gesundestal/catalog/ds/a92446b0-2080-4a4e-924a-811eedc7c208.ttl#it",
+    "theme": "soil",
+    "program": "soil",
+    "label": "Bodensensor fb9d111a",
+    "metrics": [
+      {
+        "key": "soilMoisture_Percent_1",
+        "de": "Bodenfeuchte / Kanal 1",
+        "en": "Soil moisture / channel 1",
+        "unit": "%",
+        "limits": [
+          0,
+          15,
+          30,
+          45,
+          60
+        ]
+      },
+      {
+        "key": "temperatureAtDepth_1",
+        "de": "Bodentemperatur / Kanal 1",
+        "en": "Soil temperature / channel 1",
+        "unit": "°C",
+        "limits": [
+          -5,
+          5,
+          15,
+          25,
+          35
+        ]
+      },
+      {
+        "key": "soilWaterTension_pF_1",
+        "de": "Saugspannung / Kanal 1",
+        "en": "Soil tension / channel 1",
+        "unit": "pF",
+        "limits": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ]
+      }
+    ]
+  },
+  {
+    "key": "soil-b9f85181-3f91-4ad9-93ec-063b1ba94137",
+    "dataset": "https://solid-community-server.tmdt.info/gesundestal/catalog/ds/b388a636-1c18-4c6b-8106-3df84fcb7790.ttl#it",
+    "theme": "soil",
+    "program": "soil",
+    "label": "Bodensensor b9f85181",
+    "metrics": [
+      {
+        "key": "soilMoisture_Percent_1",
+        "de": "Bodenfeuchte / Kanal 1",
+        "en": "Soil moisture / channel 1",
+        "unit": "%",
+        "limits": [
+          0,
+          15,
+          30,
+          45,
+          60
+        ]
+      },
+      {
+        "key": "temperatureAtDepth_1",
+        "de": "Bodentemperatur / Kanal 1",
+        "en": "Soil temperature / channel 1",
+        "unit": "°C",
+        "limits": [
+          -5,
+          5,
+          15,
+          25,
+          35
+        ]
+      },
+      {
+        "key": "soilWaterTension_pF_1",
+        "de": "Saugspannung / Kanal 1",
+        "en": "Soil tension / channel 1",
+        "unit": "pF",
+        "limits": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ]
+      }
+    ]
+  },
+  {
+    "key": "soil-17757d3f-0ad5-4146-bbbf-5352587ee403",
+    "dataset": "https://solid-community-server.tmdt.info/gesundestal/catalog/ds/bf636e90-3beb-4cb7-a63d-6dbef0f96aa9.ttl#it",
+    "theme": "soil",
+    "program": "soil",
+    "label": "Bodensensor 17757d3f",
+    "metrics": [
+      {
+        "key": "soilMoisture_Percent_1",
+        "de": "Bodenfeuchte / Kanal 1",
+        "en": "Soil moisture / channel 1",
+        "unit": "%",
+        "limits": [
+          0,
+          15,
+          30,
+          45,
+          60
+        ]
+      },
+      {
+        "key": "temperatureAtDepth_1",
+        "de": "Bodentemperatur / Kanal 1",
+        "en": "Soil temperature / channel 1",
+        "unit": "°C",
+        "limits": [
+          -5,
+          5,
+          15,
+          25,
+          35
+        ]
+      },
+      {
+        "key": "soilWaterTension_pF_1",
+        "de": "Saugspannung / Kanal 1",
+        "en": "Soil tension / channel 1",
+        "unit": "pF",
+        "limits": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ]
+      }
+    ]
+  },
+  {
+    "key": "soil-b18930b1-4124-4c33-96ce-5de01aa28655",
+    "dataset": "https://solid-community-server.tmdt.info/gesundestal/catalog/ds/cc8a571d-9425-4e14-bd58-44a80ae2f42b.ttl#it",
+    "theme": "soil",
+    "program": "soil",
+    "label": "Bodensensor b18930b1",
+    "metrics": [
+      {
+        "key": "soilMoisture_Percent_1",
+        "de": "Bodenfeuchte / Kanal 1",
+        "en": "Soil moisture / channel 1",
+        "unit": "%",
+        "limits": [
+          0,
+          15,
+          30,
+          45,
+          60
+        ]
+      },
+      {
+        "key": "temperatureAtDepth_1",
+        "de": "Bodentemperatur / Kanal 1",
+        "en": "Soil temperature / channel 1",
+        "unit": "°C",
+        "limits": [
+          -5,
+          5,
+          15,
+          25,
+          35
+        ]
+      },
+      {
+        "key": "soilWaterTension_pF_1",
+        "de": "Saugspannung / Kanal 1",
+        "en": "Soil tension / channel 1",
+        "unit": "pF",
+        "limits": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ]
+      }
+    ]
+  },
+  {
+    "key": "soil-1ee34332-5e84-4c29-9fe7-0a91d1307b10",
+    "dataset": "https://solid-community-server.tmdt.info/gesundestal/catalog/ds/d0e06cb3-2ec6-4849-965e-937344f073ce.ttl#it",
+    "theme": "soil",
+    "program": "soil",
+    "label": "Bodensensor 1ee34332",
+    "metrics": [
+      {
+        "key": "soilMoisture_Percent_1",
+        "de": "Bodenfeuchte / Kanal 1",
+        "en": "Soil moisture / channel 1",
+        "unit": "%",
+        "limits": [
+          0,
+          15,
+          30,
+          45,
+          60
+        ]
+      },
+      {
+        "key": "temperatureAtDepth_1",
+        "de": "Bodentemperatur / Kanal 1",
+        "en": "Soil temperature / channel 1",
+        "unit": "°C",
+        "limits": [
+          -5,
+          5,
+          15,
+          25,
+          35
+        ]
+      },
+      {
+        "key": "soilWaterTension_pF_1",
+        "de": "Saugspannung / Kanal 1",
+        "en": "Soil tension / channel 1",
+        "unit": "pF",
+        "limits": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ]
+      }
+    ]
+  },
+  {
+    "key": "soil-0628ce98-ad6e-4380-a771-5f5a1900af8a",
+    "dataset": "https://solid-community-server.tmdt.info/gesundestal/catalog/ds/e369d566-e899-4e0d-9552-f6b13679a5f3.ttl#it",
+    "theme": "soil",
+    "program": "soil",
+    "label": "Bodensensor 0628ce98",
+    "metrics": [
+      {
+        "key": "soilMoisture_Percent_1",
+        "de": "Bodenfeuchte / Kanal 1",
+        "en": "Soil moisture / channel 1",
+        "unit": "%",
+        "limits": [
+          0,
+          15,
+          30,
+          45,
+          60
+        ]
+      },
+      {
+        "key": "temperatureAtDepth_1",
+        "de": "Bodentemperatur / Kanal 1",
+        "en": "Soil temperature / channel 1",
+        "unit": "°C",
+        "limits": [
+          -5,
+          5,
+          15,
+          25,
+          35
+        ]
+      },
+      {
+        "key": "soilWaterTension_pF_1",
+        "de": "Saugspannung / Kanal 1",
+        "en": "Soil tension / channel 1",
+        "unit": "pF",
+        "limits": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ]
+      }
+    ]
+  },
+  {
+    "key": "soil-b95d43ba-1b33-49ee-8b5a-db680f20c2fa",
+    "dataset": "https://solid-community-server.tmdt.info/gesundestal/catalog/ds/e5d3bef4-1714-4509-acf9-c81460d956df.ttl#it",
+    "theme": "soil",
+    "program": "soil",
+    "label": "Bodensensor b95d43ba",
+    "metrics": [
+      {
+        "key": "soilMoisture_Percent_1",
+        "de": "Bodenfeuchte / Kanal 1",
+        "en": "Soil moisture / channel 1",
+        "unit": "%",
+        "limits": [
+          0,
+          15,
+          30,
+          45,
+          60
+        ]
+      },
+      {
+        "key": "temperatureAtDepth_1",
+        "de": "Bodentemperatur / Kanal 1",
+        "en": "Soil temperature / channel 1",
+        "unit": "°C",
+        "limits": [
+          -5,
+          5,
+          15,
+          25,
+          35
+        ]
+      },
+      {
+        "key": "soilWaterTension_pF_1",
+        "de": "Saugspannung / Kanal 1",
+        "en": "Soil tension / channel 1",
+        "unit": "pF",
+        "limits": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ]
+      }
+    ]
+  },
+  {
+    "key": "soil-0febd747-f3e5-4211-909e-0fcb114468f5",
+    "dataset": "https://solid-community-server.tmdt.info/gesundestal/catalog/ds/ed761c4f-18d9-447c-95b4-c28bc829faeb.ttl#it",
+    "theme": "soil",
+    "program": "soil",
+    "label": "Bodensensor 0febd747",
+    "metrics": [
+      {
+        "key": "soilMoisture_Percent_1",
+        "de": "Bodenfeuchte / Kanal 1",
+        "en": "Soil moisture / channel 1",
+        "unit": "%",
+        "limits": [
+          0,
+          15,
+          30,
+          45,
+          60
+        ]
+      },
+      {
+        "key": "temperatureAtDepth_1",
+        "de": "Bodentemperatur / Kanal 1",
+        "en": "Soil temperature / channel 1",
+        "unit": "°C",
+        "limits": [
+          -5,
+          5,
+          15,
+          25,
+          35
+        ]
+      },
+      {
+        "key": "soilWaterTension_pF_1",
+        "de": "Saugspannung / Kanal 1",
+        "en": "Soil tension / channel 1",
+        "unit": "pF",
+        "limits": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ]
+      }
+    ]
+  },
+  {
+    "key": "soil-9d340037-207c-4273-8484-f86030a50fa1",
+    "dataset": "https://solid-community-server.tmdt.info/gesundestal/catalog/ds/f26281f7-bcf6-4fd8-b300-76f5e3b44580.ttl#it",
+    "theme": "soil",
+    "program": "soil",
+    "label": "Bodensensor 9d340037",
+    "metrics": [
+      {
+        "key": "soilMoisture_Percent_1",
+        "de": "Bodenfeuchte / Kanal 1",
+        "en": "Soil moisture / channel 1",
+        "unit": "%",
+        "limits": [
+          0,
+          15,
+          30,
+          45,
+          60
+        ]
+      },
+      {
+        "key": "temperatureAtDepth_1",
+        "de": "Bodentemperatur / Kanal 1",
+        "en": "Soil temperature / channel 1",
+        "unit": "°C",
+        "limits": [
+          -5,
+          5,
+          15,
+          25,
+          35
+        ]
+      },
+      {
+        "key": "soilWaterTension_pF_1",
+        "de": "Saugspannung / Kanal 1",
+        "en": "Soil tension / channel 1",
+        "unit": "pF",
+        "limits": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ]
+      }
+    ]
+  },
+  {
+    "key": "kluserbruecke",
+    "dataset": "https://solid-community-server.tmdt.info/gesundestal/catalog/ds/environmental-wupper-kluserbruecke.ttl#it",
+    "theme": "water",
+    "program": "observations",
+    "label": "Kluserbrücke",
+    "metrics": [
+      {
+        "key": "water_level",
+        "de": "Wasserstand am Pegel",
+        "en": "Gauge water level",
+        "unit": "cm",
+        "limits": [
+          0,
+          50,
+          100,
+          200,
+          400
+        ]
+      }
+    ]
+  },
+  {
+    "key": "laaken",
+    "dataset": "https://solid-community-server.tmdt.info/gesundestal/catalog/ds/environmental-wupper-laaken.ttl#it",
+    "theme": "water",
+    "program": "observations",
+    "label": "Laaken",
+    "metrics": [
+      {
+        "key": "water_level",
+        "de": "Wasserstand am Pegel",
+        "en": "Gauge water level",
+        "unit": "cm",
+        "limits": [
+          0,
+          50,
+          100,
+          200,
+          400
+        ]
+      }
+    ]
+  },
+  {
+    "key": "leimbach",
+    "dataset": "https://solid-community-server.tmdt.info/gesundestal/catalog/ds/environmental-wupper-leimbach.ttl#it",
+    "theme": "water",
+    "program": "observations",
+    "label": "Leimbach",
+    "metrics": [
+      {
+        "key": "water_level",
+        "de": "Wasserstand am Pegel",
+        "en": "Gauge water level",
+        "unit": "cm",
+        "limits": [
+          0,
+          50,
+          100,
+          200,
+          400
+        ]
+      }
+    ]
+  },
+  {
+    "key": "beyenburg",
+    "dataset": "https://solid-community-server.tmdt.info/gesundestal/catalog/ds/environmental-wupper-beyenburg-auslass.ttl#it",
+    "theme": "water",
+    "program": "observations",
+    "label": "Beyenburg Auslass",
+    "metrics": [
+      {
+        "key": "water_level",
+        "de": "Wasserstand am Pegel",
+        "en": "Gauge water level",
+        "unit": "cm",
+        "limits": [
+          0,
+          50,
+          100,
+          200,
+          400
+        ]
+      }
+    ]
+  },
+  {
+    "key": "bachstrasse",
+    "dataset": "https://solid-community-server.tmdt.info/gesundestal/catalog/ds/0d001d04-6ad6-4989-9d90-aecdd718b14c.ttl#it",
+    "theme": "movement",
+    "program": "bicycle",
+    "label": "Bachstraße",
+    "metrics": [
+      {
+        "key": "count",
+        "de": "Fahrradanzahl",
+        "en": "Bicycle count",
+        "unit": "",
+        "limits": [
+          0,
+          100,
+          500,
+          1000,
+          2000
+        ]
+      }
+    ]
+  },
+  {
+    "key": "bahnhof-loh",
+    "dataset": "https://solid-community-server.tmdt.info/gesundestal/catalog/ds/1926c75a-dda3-4fc8-8d01-121b1606c82a.ttl#it",
+    "theme": "movement",
+    "program": "bicycle",
+    "label": "Bahnhof Loh",
+    "metrics": [
+      {
+        "key": "count",
+        "de": "Fahrradanzahl",
+        "en": "Bicycle count",
+        "unit": "",
+        "limits": [
+          0,
+          100,
+          500,
+          1000,
+          2000
+        ]
+      }
+    ]
+  },
+  {
+    "key": "hofkamp",
+    "dataset": "https://solid-community-server.tmdt.info/gesundestal/catalog/ds/5abc8c41-7eee-4b4c-b0e9-48e0515dbdbf.ttl#it",
+    "theme": "movement",
+    "program": "bicycle",
+    "label": "Hofkamp",
+    "metrics": [
+      {
+        "key": "count",
+        "de": "Fahrradanzahl",
+        "en": "Bicycle count",
+        "unit": "",
+        "limits": [
+          0,
+          100,
+          500,
+          1000,
+          2000
+        ]
+      }
+    ]
+  },
+  {
+    "key": "wichlinghausen",
+    "dataset": "https://solid-community-server.tmdt.info/gesundestal/catalog/ds/9ebb0e2f-8943-41b5-afbf-9a8367d4c9e0.ttl#it",
+    "theme": "movement",
+    "program": "bicycle",
+    "label": "Viadukt Wichlinghausen",
+    "metrics": [
+      {
+        "key": "count",
+        "de": "Fahrradanzahl",
+        "en": "Bicycle count",
+        "unit": "",
+        "limits": [
+          0,
+          100,
+          500,
+          1000,
+          2000
+        ]
+      }
+    ]
+  },
+  {
+    "key": "hardtufer",
+    "dataset": "https://solid-community-server.tmdt.info/gesundestal/catalog/ds/d7de9286-1fc9-44c8-8c77-a5b0ca91b16d.ttl#it",
+    "theme": "movement",
+    "program": "bicycle",
+    "label": "Hardtufer",
+    "metrics": [
+      {
+        "key": "count",
+        "de": "Fahrradanzahl",
+        "en": "Bicycle count",
+        "unit": "",
+        "limits": [
+          0,
+          100,
+          500,
+          1000,
+          2000
+        ]
+      }
+    ]
+  },
+  {
+    "key": "cycleways",
+    "dataset": "https://solid-community-server.tmdt.info/gesundestal/catalog/ds/9c8bebc9-d2b2-4a9c-a2c1-506fb0ad88b3.ttl#it",
+    "theme": "map",
+    "program": "geography",
+    "label": "Radwege",
+    "metrics": [
+      {
+        "key": "geometry",
+        "de": "Radwege",
+        "en": "Cycleways",
+        "unit": "",
+        "limits": null
+      }
+    ]
+  },
+  {
+    "key": "hiking",
+    "dataset": "https://solid-community-server.tmdt.info/gesundestal/catalog/ds/environmental-tfis-wanderwege-wuppertal.ttl#it",
+    "theme": "map",
+    "program": "hiking",
+    "label": "Wanderwege",
+    "color": "#27846e",
+    "searchTerms": [
+      "Wanderrouten",
+      "Wanderpfade",
+      "Hiking trails",
+      "TFIS"
+    ],
+    "helper": "https://solid-community-server.tmdt.info/gesundestal/catalog/ds/a8d7a2f5-8725-439e-b4f9-e2fd29282858.ttl#it",
+    "metrics": [
+      {
+        "key": "geometry",
+        "de": "Wanderwege",
+        "en": "Hiking trails",
+        "unit": "",
+        "limits": null
+      }
+    ],
+    "maxFeatures": 5000
+  },
+  {
+    "key": "trees",
+    "dataset": "https://solid-community-server.tmdt.info/gesundestal/catalog/ds/f16cd173-42e3-440d-89a4-4a679d759474.ttl#it",
+    "theme": "nature",
+    "program": "geography",
+    "label": "Einzelbäume",
+    "metrics": [
+      {
+        "key": "geometry",
+        "de": "Einzelbäume",
+        "en": "Individual trees",
+        "unit": "",
+        "limits": null
+      }
+    ]
+  },
+  {
+    "key": "fountains",
+    "dataset": "https://solid-community-server.tmdt.info/gesundestal/catalog/ds/ba0b174c-182a-47c8-a29b-1eefcf42f48d.ttl#it",
+    "theme": "nature",
+    "program": "geography",
+    "label": "Trinkwasserbrunnen",
+    "metrics": [
+      {
+        "key": "geometry",
+        "de": "Trinkwasserbrunnen",
+        "en": "Drinking fountains",
+        "unit": "",
+        "limits": null
+      }
+    ]
+  }
+]

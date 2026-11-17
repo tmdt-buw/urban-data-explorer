@@ -135,9 +135,9 @@ const enToDe: Record<string, string> = {
   English: "Englisch",
   German: "Deutsch",
   "Loading GeoJSON...": "GeoJSON wird geladen...",
-  "Loading your personal environmental view …":
-    "Deine persönliche Umweltansicht wird geladen …",
-  "Environmental Monitoring": "Umweltmonitoring",
+  "Loading urban data …":
+    "Stadtdaten werden geladen …",
+  "Urban Data Explorer": "Urban Data Explorer",
   "Error while generating local weather values.":
     "Fehler beim Generieren lokaler Wetterwerte.",
   "Error while updating catalog weather stations.":

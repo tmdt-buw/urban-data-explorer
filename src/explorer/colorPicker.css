@@ -1,0 +1,41 @@
+.explorer-color-inline { display: inline-flex; align-items: center; gap: 2px; flex: 0 0 auto; }
+.explorer .explorer-color-inline > button { display: inline-flex; align-items: center; justify-content: center; width: 28px; min-height: 28px; height: 28px; padding: 4px; border-radius: 7px; }
+.explorer .explorer-color-reset { border-color: transparent; }
+.explorer-color-reset .explorer-icon, .explorer-color-reset .explorer-icon svg { width: 13px; height: 13px; }
+.explorer-color-trigger[aria-expanded=true] { border-color: #2878e5; background: #edf4ff; }
+.explorer-color-swatch { display: block; width: 18px; height: 18px; overflow: hidden; border-radius: 4px; background: repeating-conic-gradient(#dbe3ec 0% 25%, #fff 0% 50%) 0 / 8px 8px; box-shadow: inset 0 0 0 1px #14294220; }
+.explorer-color-swatch > i { display: block; width: 100%; height: 100%; }
+.explorer-color-popup { position: fixed; z-index: 950; width: 284px; max-width: calc(100vw - 24px); max-height: calc(100dvh - 24px); overflow-y: auto; overscroll-behavior: contain; padding: 12px; border: 1px solid #dce5f0; border-radius: 14px; background: #fff; box-shadow: 0 10px 35px #18334f2b; color: #294565; font: 12px "Manrope", system-ui, sans-serif; }
+.explorer-color-popup, .explorer-color-popup * { box-sizing: border-box; }
+.explorer-color-popup > header { display: flex; align-items: center; gap: 6px; margin-bottom: 10px; }
+.explorer-color-popup > header > strong { flex: 1; font-size: 13px; }
+.explorer-color-popup button { display: inline-flex; align-items: center; justify-content: center; width: 28px; min-height: 28px; padding: 4px; border: 1px solid transparent; border-radius: 7px; background: #fff; color: #294565; font: inherit; cursor: pointer; }
+.explorer-color-popup > header > button:hover { background: #edf4ff; }
+.explorer-color-popup :is(button, input, [tabindex]):focus-visible { outline: 3px solid #659ff1; outline-offset: 2px; }
+.explorer-color-popup .explorer-icon, .explorer-color-popup .explorer-icon svg { width: 16px; height: 16px; }
+.explorer-color-square { position: relative; height: 125px; border-radius: 8px; background-image: linear-gradient(to top, #000, transparent), linear-gradient(to right, #fff, transparent); touch-action: none; cursor: crosshair; }
+.explorer-color-square > i { position: absolute; width: 12px; height: 12px; transform: translate(-50%, -50%); border: 2px solid #fff; border-radius: 50%; box-shadow: 0 0 2px 1px #0008; pointer-events: none; }
+.explorer-color-field { display: block; margin-top: 12px; font-size: 12px; color: #536d8b; }
+.explorer-color-field input[type=range] { appearance: none; display: block; width: 100%; min-height: 0; height: 12px; margin: 12px 0; padding: 0; border: 1px solid #dce5f0; border-radius: 6px; touch-action: pan-y; cursor: pointer; }
+.explorer-color-field input[type=range]::-webkit-slider-thumb { appearance: none; width: 18px; height: 18px; border: 2px solid white; border-radius: 50%; background: #294565; box-shadow: 0 0 0 1px #8c9bae; }
+.explorer-color-field input[type=range]::-moz-range-thumb { width: 14px; height: 14px; border: 2px solid white; border-radius: 50%; background: #294565; box-shadow: 0 0 0 1px #8c9bae; }
+.explorer-color-field input:disabled { cursor: default; opacity: .5; }
+.explorer-color-hue { background: linear-gradient(to right, #f00, #ff0, #0f0, #0ff, #00f, #f0f, #f00); }
+.explorer-color-palette { display: flex; justify-content: space-between; gap: 4px; margin: 14px 0 12px; }
+.explorer-color-palette button { width: 26px; min-height: 26px; height: 26px; border: 3px solid white; border-radius: 50%; }
+.explorer-color-palette button[aria-pressed=true] { box-shadow: 0 0 0 1px #294565; }
+.explorer-color-hex { display: flex; align-items: center; gap: 10px; color: #536d8b; }
+.explorer-color-hex > input { min-width: 0; width: 100%; border: 1px solid #dce5f0; border-radius: 7px; background: #f8faff; padding: 7px 10px; color: #294565; font: inherit; }
+.explorer-color-visibility { margin-top: 14px; padding-top: 12px; border-top: 1px solid #edf1f6; }
+.explorer-color-visibility > span { display: flex; justify-content: space-between; align-items: center; }
+.explorer-color-visibility output { font-variant-numeric: tabular-nums; color: #294565; }
+.explorer-color-visibility .explorer-color-endpoints { color: #7a8ba1; margin-top: -4px; }
+.explorer-color-endpoints small { font-size: 10px; }
+@media (pointer: coarse) {
+  .explorer .explorer-color-inline > button { width: 32px; height: 36px; min-height: 36px; }
+  .explorer-color-popup > header > button { width: 36px; min-height: 36px; }
+  .explorer-color-hex > input { font-size: 16px; }
+  .explorer-color-field input[type=range] { height: 18px; margin-top: 14px; margin-bottom: 14px; }
+  .explorer-color-field input[type=range]::-webkit-slider-thumb { width: 24px; height: 24px; }
+  .explorer-color-field input[type=range]::-moz-range-thumb { width: 20px; height: 20px; }
+}

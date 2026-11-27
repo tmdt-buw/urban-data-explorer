@@ -21,6 +21,8 @@ def daily_rainfall(series, stations, date):
         end, value = ordered[-1] if ordered else (None, None)
         item = feature(station['id'], point(station['lon'], station['lat']), station['name'],
                        round(value, 3) if value is not None else None, end)
+        latest = max((timestamp(t) for t, _ in series.get(str(station['id']), [])), default=None)
+        item['properties']['latestMeasuredAt'] = latest.isoformat() if latest else None
         if end:
             item['properties']['measurementPeriod'] = selected
             item['properties']['intervalStart'] = (timestamp(end) - timedelta(days=1)).isoformat()

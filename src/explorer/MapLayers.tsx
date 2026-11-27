@@ -137,10 +137,24 @@ function popup(
       );
     if (properties.intervalStart && properties.intervalEnd)
       add("small", (de ? "Messintervall: " : "Measurement interval: ") + dateText(properties.intervalStart, de) + " – " + dateText(properties.intervalEnd, de));
-    if (properties.measuredAt)
+    const station = ["weather", "soil", "water", "air", "movement"].includes(dataset.theme);
+    if (station) {
+      const latest = properties.latestMeasuredAt ?? properties.measuredAt;
+      const instant = latest ? new Date(latest).getTime() : NaN;
+      const available = Number.isFinite(instant);
+      const old = available && instant < Date.now() - 48 * 60 * 60 * 1000;
+      add("small", de ? "Letzter Messwert" : "Latest measurement", "explorer-reading-label");
+      const time = add(available ? "time" : "small", available
+        ? dateText(latest, de) : (de ? "Kein Messzeitpunkt bekannt" : "Measurement time unknown"),
+        "explorer-reading-time");
+      if (available && latest) time.setAttribute("datetime", latest);
+      if (old) add("small", de ? "Älter als 48 Stunden" : "Over 48 hours old", "explorer-reading-stale");
+    }
+    if (properties.measuredAt && (!station ||
+      (properties.latestMeasuredAt && Date.parse(properties.measuredAt) !== Date.parse(properties.latestMeasuredAt))))
       add(
         "small",
-        (de ? "Gemessen: " : "Measured: ") +
+        (de ? "Messung im Zeitraum: " : "Measurement in selected period: ") +
           dateText(properties.measuredAt, de),
       );
     if (data.provenance.aggregation === "daily-total")
@@ -159,11 +173,7 @@ function popup(
           ? "Mittelwert der vorhandenen Messungen"
           : "Mean of available observations",
       );
-    if (
-      properties.measuredAt &&
-      new Date(properties.measuredAt).getTime() < Date.now() - 172800000
-    )
-      add("small", de ? "Historischer Messstand" : "Historical observation");
+
   } else
     for (const [k, v] of Object.entries(properties.attributes ?? {})
       .filter(([k]) => !["NAME", "Name", "name"].includes(k))

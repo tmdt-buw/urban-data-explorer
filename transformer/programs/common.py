@@ -42,7 +42,11 @@ def station_features(series, stations, period, metric, aggregate='mean'):
     selected = period or (max(dates) if dates else '')
     output = []
     for station in stations:
-        values = {t: number(v) for t, v in series.get(str(station['id']), []) if number(v) is not None and day(t) == selected}
+        readings = series.get(str(station['id']), [])
+        valid = [(t, instant, value) for t, v in readings
+                 if (instant := timestamp(t)) is not None and (value := number(v)) is not None]
+        latest = max((instant for _, instant, _ in valid), default=None)
+        values = {t: v for t, instant, v in valid if instant.astimezone(BERLIN).date().isoformat() == selected}
         ordered = sorted(values.items(), key=lambda x: timestamp(x[0]))
         if aggregate == 'circular-mean' and values:
             x = sum(math.cos(math.radians(v)) for v in values.values())
@@ -51,8 +55,10 @@ def station_features(series, stations, period, metric, aggregate='mean'):
             if value is not None: value = round(value, 3) % 360
         else:
             value = (sum(values.values()) if aggregate == 'sum' else sum(values.values()) / len(values)) if values else None
-        output.append(feature(station['id'], point(station['lon'], station['lat']), station['name'],
+        item = feature(station['id'], point(station['lon'], station['lat']), station['name'],
                               round(value, 3) if value is not None else None,
                               ordered[-1][0] if ordered else None,
-                              [{'time': t, 'value': v} for t, v in ordered]))
+                              [{'time': t, 'value': v} for t, v in ordered])
+        item['properties']['latestMeasuredAt'] = latest.isoformat() if latest else None
+        output.append(item)
     return collection(output, selected)

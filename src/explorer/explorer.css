@@ -883,3 +883,7 @@
 .explorer-basemap-swatch--aerial { background: #e5eee3; color: #436a38; }
 .explorer-basemap-swatch--topographic { background: #f5eddb; color: #87713e; }
 @media (max-width: 700px) { .explorer-basemaps { top: 86px; right: 62px; max-width: calc(100% - 76px); } }
+
+.explorer-feature .explorer-reading-label { display: block; margin-top: 6px; }
+.explorer-feature .explorer-reading-time { display: block; font-weight: 650; font-variant-numeric: tabular-nums; }
+.explorer-feature .explorer-reading-stale { color: #8a4b08; font-weight: 650; }

@@ -54,6 +54,7 @@ export type Properties = {
   value: number | null;
   status: string;
   measuredAt: string | null;
+  latestMeasuredAt?: string | null;
   history: { time: string; value: number }[];
   attributes?: Record<string, string | number>;
   measurementPeriod?: string;

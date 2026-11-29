@@ -39,7 +39,11 @@ def transform(inputs, context):
             s = row.get('station') or {}; identifier = str(s.get('id', ''))
             if not identifier: continue
             if identifier == 'dwd-05717-hourly': identifier = 'dwd-05717'
-            stations[identifier] = {'id': identifier, 'name': s.get('name', context['label']), 'lat': s.get('latitude'), 'lon': s.get('longitude')}
+            location = point(s.get('longitude'), s.get('latitude'))
+            if location:
+                lon, lat = location['coordinates']
+                name = s.get('name') or stations.get(identifier, {}).get('name') or context['label']
+                stations[identifier] = {'id': identifier, 'name': name, 'lat': lat, 'lon': lon}
             measurement = (row.get('measurements') or {}).get(metric) or {}; value = number(measurement.get('value'))
             instant = timestamp(row.get('observedAt'))
             if measurement.get('unit') != unit or value is None or not low <= value <= high or not instant: continue

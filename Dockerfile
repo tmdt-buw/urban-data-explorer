@@ -11,6 +11,7 @@ COPY transformer/requirements.txt ./
 RUN pip install --no-cache-dir -r requirements.txt && adduser -D -u 1000 app
 COPY transformer/ ./
 COPY --from=build /app/dist /app/dist
+RUN chmod -R a=rX /app/dist
 ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 STATIC_ROOT=/app/dist
 USER app
 EXPOSE 5173

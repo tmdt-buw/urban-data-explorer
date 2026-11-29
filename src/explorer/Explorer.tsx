@@ -27,6 +27,18 @@ import LayerColorPicker from "./LayerColorPicker";
 import "leaflet/dist/leaflet.css";
 import "./explorer.css";
 import "./dialogs.css";
+function layerWarning(warnings: string[], de: boolean) {
+  if (warnings.includes("zoom-required"))
+    return de ? "Für diese Ebene bitte näher heranzoomen." : "Zoom in to see this layer.";
+  if (warnings.includes("feature-limit"))
+    return de ? "Viele Objekte im Ausschnitt. Für alle Details näher heranzoomen." : "Many features in this view. Zoom in for all details.";
+  if (warnings.includes("source-metadata-unavailable"))
+    return de ? "Stationsstandorte und Dateilisten konnten nicht aktualisiert werden." : "Station locations and file lists could not be refreshed.";
+  if (warnings.includes("invalid-data"))
+    return de ? "Die Daten sind unvollständig. Ungültige Einträge wurden übersprungen." : "Data is incomplete. Invalid records were skipped.";
+  return de ? "Unvollständige Daten" : "Incomplete data";
+}
+
 const themes: Theme[] = [
   "map",
   "population",
@@ -67,6 +79,7 @@ export default function Explorer() {
   const [catalogDatasets, setDatasets] = useState<Dataset[]>([]),
     [revision, setRevision] = useState(""),
     [catalogError, setCatalogError] = useState(false),
+    [catalogPartial, setCatalogPartial] = useState(false),
     [catalogLoading, setCatalogLoading] = useState(true),
     [catalogRetry, setCatalogRetry] = useState(0);
   const [ownDatasets, setOwnDatasets] = useState<Dataset[]>([]);
@@ -145,6 +158,8 @@ export default function Explorer() {
           !Array.isArray(data.datasets)
         )
           throw Error();
+        if (controller.signal.aborted) return;
+        setCatalogPartial(data.partial === true && data.datasets.some((d: Dataset) => d.sourceMetadataPartial));
         setDatasets(data.datasets);
         setRevision(data.revision);
         setCatalogLoading(false);
@@ -398,6 +413,12 @@ export default function Explorer() {
                 ><Icon name="close" /></button>}
               </div>
               <div className="explorer-picker-list">
+                {catalogPartial && !catalogLoading && !catalogError && openTheme !== "own" && (
+                  <p className="explorer-warning" role="status">
+                    {de ? "Stationsstandorte und Dateilisten sind teilweise nicht verfügbar." : "Some station locations and file lists are unavailable."}{" "}
+                    <button onClick={() => setCatalogRetry(n => n + 1)}>{de ? "Erneut versuchen" : "Retry"}</button>
+                  </p>
+                )}
                 {catalogLoading && openTheme !== "own" ? (
                   <p role="status">
                     {de ? "Katalog wird geladen" : "Loading catalog"}
@@ -689,11 +710,7 @@ export default function Explorer() {
                           {data.warnings.length > 0 && (
                             <p className="explorer-warning">
                               <Icon name="warning" />
-                              {data.warnings.includes("zoom-required")
-                                ? de ? "Für diese Ebene bitte näher heranzoomen." : "Zoom in to see this layer."
-                                : data.warnings.includes("feature-limit")
-                                  ? de ? "Viele Objekte im Ausschnitt. Für alle Details näher heranzoomen." : "Many features in this view. Zoom in for all details."
-                                  : de ? "Unvollständige Daten" : "Incomplete data"}
+                              {layerWarning(data.warnings, de)}
                               {!d.local && !data.warnings.includes("zoom-required") && !data.warnings.includes("feature-limit") &&
                                 <button onClick={() => setRetry((n) => n + 1)}>{de ? "Erneut versuchen" : "Retry"}</button>}
 

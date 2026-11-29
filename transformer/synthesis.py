@@ -86,9 +86,14 @@ def read_upload(stream):
 
 def record_paths(source):
     result = []
+    empty_collection = False
     def visit(value,path):
+        nonlocal empty_collection
         if len(path)>6 or len(result)>=32: return
         if isinstance(value,dict):
+            if value.get('type') == 'FeatureCollection' and value.get('features') == [] and not value.get('crs'):
+                empty_collection = True
+                return
             if value.get('type') in ('FeatureCollection','Feature','Point','MultiPoint','LineString','MultiLineString','Polygon','MultiPolygon','GeometryCollection'):
                 rows=rows_from(source,path,True);result.append({'path':path,'geojson':True,'count':len(rows)});return
             for key,child in list(value.items())[:128]:
@@ -97,7 +102,7 @@ def record_paths(source):
         elif isinstance(value,list) and value and all(isinstance(x,dict) for x in value):
             rows=rows_from(source,path,False);result.append({'path':path,'geojson':False,'count':len(rows)})
     visit(source,[])
-    if not result and isinstance(source, dict): result = [{'path':[], 'geojson':False, 'count':1}]
+    if not result and isinstance(source, dict) and not empty_collection: result = [{'path':[], 'geojson':False, 'count':1}]
     if not result: raise ValueError('rows')
     return result
 

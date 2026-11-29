@@ -9,7 +9,7 @@ import {
 } from "react-leaflet";
 import L from "leaflet";
 import { color, orderPointMeasurements, layerOpacity } from "./model";
-import { createMeasurementChart } from "./measurementChart";
+import { createMeasurementChart, measurementInstant } from "./measurementChart";
 import type { Dataset, LayerData, Selection, MapView } from "./model";
 import { BASEMAPS } from "./basemaps";
 import type { Basemap } from "./basemaps";
@@ -77,9 +77,7 @@ function Events({ onClear, onViewChange }: { onClear: () => void; onViewChange: 
 }
 function dateText(raw: string | null, de: boolean) {
   if (!raw) return "";
-  if (/^\d{8}$/.test(raw))
-    raw = raw.slice(0, 4) + "-" + raw.slice(4, 6) + "-" + raw.slice(6);
-  const date = new Date(raw);
+  const date = new Date(measurementInstant(raw));
   return Number.isNaN(date.getTime())
     ? raw
     : date.toLocaleString(de ? "de-DE" : "en-GB", {
@@ -130,7 +128,7 @@ function popup(
       "explorer-value",
     );
     add("small", de ? data.metric.de : data.metric.en);
-    if (data.period)
+    if (data.period && data.provenance.aggregation !== "latest")
       add(
         "small",
         (de ? "Zeitraum: " : "Period: ") + data.period + " (Europe/Berlin)",
@@ -140,18 +138,18 @@ function popup(
     const station = ["weather", "soil", "water", "air", "movement"].includes(dataset.theme);
     if (station) {
       const latest = properties.latestMeasuredAt ?? properties.measuredAt;
-      const instant = latest ? new Date(latest).getTime() : NaN;
+      const instant = latest ? measurementInstant(latest) : NaN;
       const available = Number.isFinite(instant);
       const old = available && instant < Date.now() - 48 * 60 * 60 * 1000;
       add("small", de ? "Letzter Messwert" : "Latest measurement", "explorer-reading-label");
       const time = add(available ? "time" : "small", available
         ? dateText(latest, de) : (de ? "Kein Messzeitpunkt bekannt" : "Measurement time unknown"),
         "explorer-reading-time");
-      if (available && latest) time.setAttribute("datetime", latest);
+      if (available) time.setAttribute("datetime", new Date(instant).toISOString());
       if (old) add("small", de ? "Älter als 48 Stunden" : "Over 48 hours old", "explorer-reading-stale");
     }
     if (properties.measuredAt && (!station ||
-      (properties.latestMeasuredAt && Date.parse(properties.measuredAt) !== Date.parse(properties.latestMeasuredAt))))
+      (properties.latestMeasuredAt && measurementInstant(properties.measuredAt) !== measurementInstant(properties.latestMeasuredAt))))
       add(
         "small",
         (de ? "Messung im Zeitraum: " : "Measurement in selected period: ") +

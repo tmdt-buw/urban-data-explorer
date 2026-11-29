@@ -1,6 +1,13 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { measurementChart } from './measurementChart';
+import { measurementChart, measurementInstant } from './measurementChart';
+test('popup and chart interpret the same summer and winter instants with or without a source offset',()=>{
+ for (const date of ['2026-07-01','2026-11-01']) {
+   const expected=Date.parse(date+'T12:00:00Z');
+   for (const value of [date+' 12:00:00',date+'T12:00:00.000000+00:00',date+' 14:00:00+02:00'])
+     assert.equal(measurementInstant(value),expected);
+ }
+});
 test('measurement chart uses elapsed time rather than sample index',()=>{
  const data=measurementChart([{time:'2026-11-12T10:00:00Z',value:10},{time:'2026-11-12T00:00:00Z',value:-5},{time:'2026-11-12T01:00:00Z',value:0}],true)!;
  const [a,b,c]=data.points;assert(Math.abs((b.x-a.x)/(c.x-a.x)-.1)<1e-8);

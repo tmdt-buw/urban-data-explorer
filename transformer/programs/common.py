@@ -46,9 +46,13 @@ def station_features(series, stations, period, metric, aggregate='mean'):
         valid = [(t, instant, value) for t, v in readings
                  if (instant := timestamp(t)) is not None and (value := number(v)) is not None]
         latest = max((instant for _, instant, _ in valid), default=None)
-        values = {t: v for t, instant, v in valid if instant.astimezone(BERLIN).date().isoformat() == selected}
+        # A current snapshot can contain stations last seen on different Berlin days.
+        station_day = latest.astimezone(BERLIN).date().isoformat() if aggregate == 'latest' and latest else selected
+        values = {t: v for t, instant, v in valid if instant.astimezone(BERLIN).date().isoformat() == station_day}
         ordered = sorted(values.items(), key=lambda x: timestamp(x[0]))
-        if aggregate == 'circular-mean' and values:
+        if aggregate == 'latest':
+            value = ordered[-1][1] if ordered else None
+        elif aggregate == 'circular-mean' and values:
             x = sum(math.cos(math.radians(v)) for v in values.values())
             y = sum(math.sin(math.radians(v)) for v in values.values())
             value = math.degrees(math.atan2(y, x)) % 360 if math.hypot(x, y) / len(values) > 1e-9 else None

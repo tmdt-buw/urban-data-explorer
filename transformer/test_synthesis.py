@@ -23,6 +23,19 @@ def request(text=CSV,name='test.csv',**changes):
     return payload
 
 class SynthesisTests(unittest.TestCase):
+    def test_empty_geojson_sibling_preserves_selectable_and_executable_group(self):
+        point = {'type':'Feature', 'geometry':{'type':'Point','coordinates':[7.1,51.2]}, 'properties':{}}
+        stations = {'type':'FeatureCollection', 'features':[point]}
+        empty = {'type':'FeatureCollection', 'features':[]}
+        for groups in [{'alerts':empty,'stations':stations}, {'stations':stations,'alerts':empty}]:
+            payload = request(json.dumps(groups), 'map.json')
+            self.assertEqual(inspect(payload)['recordChoices'], [{'path':['stations'],'geojson':True,'count':1}])
+            data = synthesize(payload)['data']
+            self.assertEqual(data['features'][0]['geometry'], point['geometry'])
+        for source in [empty, {'alerts':empty}]:
+            with self.assertRaisesRegex(ValueError, 'rows'):
+                inspect({'filename':'empty.geojson', 'text':json.dumps(source)})
+
     def test_csv_program_is_executable_and_preserves_zero(self):
         payload=request();result=synthesize(payload)
         self.assertEqual(result['data']['report']['mapped'],2)

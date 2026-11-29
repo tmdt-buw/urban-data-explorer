@@ -1,7 +1,7 @@
 import type { Metric, Properties } from "./model";
 const ZONE = "Europe/Berlin";
-function instant(raw: string): number {
-  let value = raw;
+export function measurementInstant(raw: string): number {
+  let value = raw.trim().replace(/^(\d{4}-\d{2}-\d{2}) /, "$1T");
   if (/^\d{8}$/.test(value)) value = `${value.slice(0,4)}-${value.slice(4,6)}-${value.slice(6)}`;
   // Source timestamps without an offset follow the same UTC convention as Python.
   if (/^\d{4}-\d{2}-\d{2}[T ]\d{2}:\d{2}(?::\d{2}(?:\.\d+)?)?$/.test(value)) value = value.replace(" ","T") + "Z";
@@ -9,7 +9,7 @@ function instant(raw: string): number {
   return Date.parse(value);
 }
 export function measurementChart(history: Properties["history"], de: boolean) {
-  const samples = history.map(p => ({ time: instant(p.time), value: p.value }))
+  const samples = history.map(p => ({ time: measurementInstant(p.time), value: p.value }))
     .filter(p => Number.isFinite(p.time) && typeof p.value === "number" && Number.isFinite(p.value))
     .sort((a,b) => a.time-b.time);
   if (samples.length < 2 || samples[0].time === samples.at(-1)!.time) return null;

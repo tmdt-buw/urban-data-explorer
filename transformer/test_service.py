@@ -14,6 +14,30 @@ class FakeCatalog:
         return json.dumps([dict(sensor=dict(id=7),location=dict(latitude=51.2,longitude=7.1),timestamp='2026-10-22T10:00:00Z',sensordatavalues=[dict(value_type='P2',value='12')])]).encode()
 
 class ServiceTest(unittest.TestCase):
+    def test_community_latest_and_daily_mean_with_partial_inputs(self):
+        def row(time, value):
+            return dict(sensor={'id': 7}, location={'latitude': 51.2, 'longitude': 7.1},
+                        timestamp=time, sensordatavalues=[None, {'value_type': 'P2', 'value': value}])
+        rows = [row('2026-07-01 12:00:00', 20), None, row('2026-07-01 11:00:00', 10),
+                row('2026-07-01T13:00:00+02:00', 10)]
+        other = {**row('2026-06-30 11:00:00', 0), 'sensor': {'id': 8}}
+        docs = {'good': [*rows, other], 'wrong-shape': {'error': 'offline'}, 'bad-row': [None],
+                'stations': {'type': 'FeatureCollection', 'features': [None]}}
+        item = dict(key='community-regression', available=True, program='community', label='Community', dataset='dataset',
+                    recordUrl='record', files=['good'], helperFiles=['stations'], stations=[], metrics=[{'key': 'P2'}],
+                    history=[dict(url=url, time=1782907200000) for url in ('bad-row', 'good', 'wrong-shape')])
+        with patch.object(service.catalog, 'read', side_effect=lambda url: json.dumps(docs[url]).encode()):
+            latest = service.transform(item, 'P2', '', refresh=True)
+            daily = service.transform(item, 'P2', '2026-07-01', refresh=True)
+        for result, aggregation, expected in [(latest, 'latest', 20), (daily, 'mean', 15)]:
+            values = {f['id']: f['properties'] for f in result['features']}
+            self.assertEqual(result['provenance']['aggregation'], aggregation)
+            self.assertEqual(values['7']['value'], expected)
+            self.assertEqual(values['7']['measuredAt'], '2026-07-01T12:00:00+00:00')
+            self.assertEqual(len(values['7']['history']), 2)
+            self.assertIn('invalid-data', result['warnings'])
+            self.assertEqual(values['8']['value'], 0 if aggregation == 'latest' else None)
+
     def request(self,path,query='',method='GET'):
         headers=[]
         body=b''.join(service.application(dict(PATH_INFO=path,QUERY_STRING=query,REQUEST_METHOD=method),lambda status,h:headers.append((status,h))))

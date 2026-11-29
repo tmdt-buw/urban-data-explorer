@@ -38,6 +38,7 @@ export type Dataset = {
   recordUrl: string;
   pod: string;
   available: boolean;
+  sourceMetadataPartial?: boolean;
   accessRights?: "public" | "restricted" | "unknown" | "local";
   local?: {data: LayerData; program: Program; report: import("./localImport").ImportReport; inputSha256: string};
   metrics: Metric[];

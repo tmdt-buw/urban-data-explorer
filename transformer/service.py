@@ -55,12 +55,14 @@ def transform(item, metric, date, refresh=False, view=None):
     context = {**item,'id':item['key'],'metric':metric,'date':date}
     view = view if item.get('viewport') else None
     if view: context['bounds'], context['zoom'] = view
-    key = (REGISTRY,catalog.revision,item['key'],metric,date,view)
+    if not item['available']: raise ValueError('Dataset is not available as a public source in the selected registry.')
+    metadata_partial = item.get('sourceMetadataPartial', False)
+    key = (REGISTRY,catalog.revision,item['key'],metric,date,view,metadata_partial)
     with result_lock:
         cached = results.get(key)
         if cached and not refresh and time.monotonic()-cached[0]<60: results.move_to_end(key);return cached[1]
     used = [];warnings = [];inputs = []
-    if not item['available']: raise ValueError('Dataset is not available as a public source in the selected registry.')
+    if metadata_partial: warnings.append('source-metadata-unavailable')
     if item['program'] == 'geography':
         result = collection([])
         if item.get('viewport') and (not view or view[1] < item.get('minZoom', 0)):

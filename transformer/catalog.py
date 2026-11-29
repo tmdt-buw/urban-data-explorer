@@ -6,6 +6,7 @@ import os
 import threading
 import time
 from collections import OrderedDict
+from http.client import HTTPException
 from pathlib import Path
 from urllib.parse import urlencode, urlsplit, unquote
 from urllib.request import Request, build_opener, HTTPRedirectHandler
@@ -45,15 +46,19 @@ def access_rights(values):
 class Catalog:
     def __init__(self):
         self.lock = threading.Lock(); self.loaded = 0; self.items = {}; self.revision = ''; self.warning = False
+        self.public_descriptors = {}
+        self.source_metadata_unavailable = False
         self.cached_sources = {}; self.raw_lock = threading.Lock(); self.raw = OrderedDict(); self.raw_size = 0
 
     def refresh(self):
         with self.lock:
-            if time.monotonic() - self.loaded < 120: return
+            if self.loaded and time.monotonic() - self.loaded < (15 if self.source_metadata_unavailable else 120): return
             query = {'registry': REGISTRY}; documents = []; revision = ''; offsets = set()
+            partial = False
             for _ in range(60):
                 page = fetch_json(CACHE_BASE+'/catalog?'+urlencode(query))
                 if page.get('registryUrl') != REGISTRY: raise ValueError('Unexpected registry in catalog response.')
+                partial = partial or bool(page.get('failureCount'))
                 if revision and page.get('revision') != revision: raise ValueError('Catalog changed while reading. Retry.')
                 revision = page.get('revision', ''); documents.extend(page.get('documents', []))
                 offset = page.get('nextOffset')
@@ -67,16 +72,30 @@ class Catalog:
                 if doc.get('url') in files: graph.parse(data=doc['body'], format='turtle', publicID=doc['url'])
             try:
                 source_list = fetch_json(CACHE_BASE+'/environmental-sources?'+urlencode({'registry': REGISTRY}))
-                if source_list.get('registryUrl') != REGISTRY: raise ValueError('Unexpected registry.')
-                descriptors = {s['catalogUrl']: s for s in source_list.get('sources', [])}
-            except Exception: descriptors = {}
+                if source_list.get('registryUrl') != REGISTRY or not isinstance(source_list.get('sources'), list):
+                    raise ValueError('Incomplete source catalog.')
+                descriptors = {s['catalogUrl']: s for s in source_list['sources']}
+            except (OSError, HTTPException, ValueError, TypeError, KeyError, AttributeError):
+                descriptors = None
+                partial = True
             items = {}; cached_sources = {}
+            retained = {}
             for config in SELECTION:
                 subject = URIRef(config['dataset']);title = str(graph.value(subject,DCT.title) or '')
                 rights = [str(v).lower() for v in graph.objects(subject,DCT.accessRights)]
                 distributions = list(graph.objects(subject, DCAT.distribution))
                 urls = [str(u) for d in distributions for u in graph.objects(d, DCAT.downloadURL) if str(u).startswith(POD_PREFIX)]
-                descriptor = descriptors.get(config['dataset'], {})
+                access = access_rights(rights)
+                # Reuse station metadata only for the same currently public distribution.
+                identity = (config['dataset'], frozenset(urls))
+                descriptor = {}
+                if title and access == 'public':
+                    if descriptors is not None:
+                        descriptor = descriptors.get(config['dataset'], {})
+                    elif urls:
+                        descriptor = self.public_descriptors.get(identity, {})
+                    if urls and descriptor:
+                        retained[identity] = descriptor
                 descriptor_url = descriptor.get('downloadUrl') or descriptor.get('sourceUrl')
                 if descriptor_url and descriptor_url.startswith(POD_PREFIX):
                     urls = [descriptor_url]+[u for u in urls if u != descriptor_url]
@@ -84,13 +103,17 @@ class Catalog:
                     for entry in descriptor.get('files', []):
                         if entry.get('url', '').startswith(POD_PREFIX): cached_sources[entry['url']] = entry['url']
                 helper_urls = [str(u) for d in graph.objects(URIRef(config.get('helper', '')), DCAT.distribution) for u in graph.objects(d, DCAT.downloadURL) if str(u).startswith(POD_PREFIX)]
+                metadata_partial = descriptors is None and (bool(descriptor) or config['program'] in ('community','observations','bicycle','soil'))
                 item = {**config, 'title': title or config['label'], 'description': str(graph.value(subject,DCT.description) or ''),
                         'recordUrl': config['dataset'].split('#')[0], 'schemas': sorted({str(u) for d in distributions for u in graph.objects(d,DCT.conformsTo)}),
                         'pod': 'gesundestal', 'files': list(dict.fromkeys(urls)), 'helperFiles': helper_urls,
                         'stations': descriptor.get('stations', []), 'parameters': descriptor.get('parameters', {}),
-                        'history': descriptor.get('files', []), 'accessRights': access_rights(rights), 'available': bool(title and urls and access_rights(rights) == 'public')}
+                        'history': descriptor.get('files', []), 'sourceMetadataPartial': metadata_partial,
+                        'accessRights': access, 'available': bool(title and urls and access == 'public')}
                 items[config['key']] = item
-            self.items = items;self.cached_sources = cached_sources;self.revision = revision;self.warning = bool(page.get('failureCount'));self.loaded = time.monotonic()
+            self.public_descriptors = retained
+            self.source_metadata_unavailable = descriptors is None
+            self.items = items;self.cached_sources = cached_sources;self.revision = revision;self.warning = partial;self.loaded = time.monotonic()
 
     def listing(self):
         self.refresh()

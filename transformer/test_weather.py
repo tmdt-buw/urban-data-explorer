@@ -14,6 +14,17 @@ def props(result): return result['features'][0]['properties']
 def context(metric, **extra):return dict(metric=metric,label='Weather',**extra)
 
 class WeatherTest(unittest.TestCase):
+    def test_station_location_survives_incomplete_or_invalid_observations(self):
+        source = row('air_temperature', 18)
+        catalog = dict(id=STATION['id'], name='Catalog station', lat=51.3, lon=7.2)
+        for position in [{}, {'latitude': 48}, {'latitude': 111, 'longitude': 7}]:
+            observation = {**source, 'station': {'id': STATION['id'], **position}}
+            for rows, coordinates in [([observation], [7.2, 51.3]), ([source, observation], [7.15, 51.25])]:
+                result = transform([rows], context('air_temperature', stations=[catalog]))
+                self.assertEqual(len(result['features']), 1)
+                self.assertEqual(result['features'][0]['geometry']['coordinates'], coordinates)
+                self.assertEqual(props(result)['value'], 18)
+
     def test_five_existing_catalog_records_are_selected_once_under_weather(self):
         items={x['key']:x for x in SELECTION}
         for key in ['bundesallee','wupper-barmen','wupper-beyenburg','wupper-buchenhofen','wupper-ronsdorfer-talsperre']:

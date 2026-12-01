@@ -1,4 +1,9 @@
 .explorer {
+  --tools-right: 16px;
+  --tools-top: 18px;
+  --control-size: var(--map-button-size, 46px);
+  --chat-bottom: max(28px, calc(env(safe-area-inset-bottom) + 18px));
+  container-type: inline-size;
   position: relative;
   width: 100%;
   height: 100%;
@@ -200,8 +205,8 @@
 .explorer-tools {
   position: absolute;
   z-index: 610;
-  right: 16px;
-  top: 18px;
+  right: var(--tools-right);
+  top: var(--tools-top);
   display: flex;
   flex-direction: column;
   gap: 8px;
@@ -220,14 +225,25 @@
 .explorer-tools > button > span:not(.explorer-icon) {
   font-size: 11px;
 }
-.explorer-panel {
+.explorer-side-panels {
+  --panel-top: var(--tools-top);
   position: absolute;
   z-index: 620;
-  right: 72px;
-  top: 18px;
+  top: var(--panel-top);
+  right: calc(var(--tools-right) + var(--control-size) + 10px);
+  max-width: calc(100% - var(--tools-right) - var(--control-size) - 30px);
+  max-height: calc(100% - var(--panel-top) - var(--chat-bottom) - 8px);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 8px;
+  pointer-events: none;
+}
+.explorer-side-panels > * { pointer-events: auto; }
+.explorer-panel {
   width: 360px;
-  max-width: calc(100% - 95px);
-  max-height: calc(100% - 65px);
+  min-height: 0;
+  max-width: 100%;
   display: flex;
   flex-direction: column;
   border: 1px solid #dce5f0;
@@ -237,19 +253,9 @@
   overflow: hidden;
 }
 .explorer-panel--legend {
-  right: 16px;
-  top: auto;
-  bottom: 28px;
   width: 330px;
-  max-height: 40%;
 }
-.explorer-panel--layers {
-  top: 108px;
-  max-height: calc(54% - 108px);
-}
-.explorer:not(:has(.explorer-panel--legend)) .explorer-panel--layers {
-  max-height: calc(100% - 140px);
-}
+.explorer-panel > header, .explorer-panel > footer { flex: none; }
 .explorer-panel-body {
   padding: 8px 13px;
   overflow: auto;
@@ -593,6 +599,11 @@
   }
 }
 @media (max-width: 700px) {
+  .explorer {
+    --tools-right: 10px;
+    --tools-top: 86px;
+    --control-size: var(--map-button-size, 44px);
+  }
   .explorer-top {
     top: 12px;
     left: 10px;
@@ -617,8 +628,6 @@
     flex-basis: 48px;
   }
   .explorer-tools {
-    right: 10px;
-    top: 86px;
     gap: 6px;
   }
   .explorer .explorer-map-control {
@@ -663,25 +672,10 @@
     padding: 6px 12px;
   }
   .explorer-panel {
-    left: 10px;
-    right: 10px;
-    top: auto;
-    bottom: 28px;
-    width: auto;
-    max-width: none;
-    max-height: 48%;
+    width: 320px;
   }
   .explorer-panel--legend {
-    left: auto;
-    right: 10px;
-    bottom: 28px;
-    width: min(300px, calc(100% - 78px));
-    max-height: 30%;
-  }
-  .explorer-panel--layers {
-    top: 84px;
-    bottom: auto;
-    max-height: calc(60% - 96px);
+    width: 300px;
   }
   .explorer-zoom {
     left: 10px;
@@ -811,7 +805,6 @@
     top: 64px;
     max-height: calc(70% - 92px);
   }
-  .explorer-panel--legend { max-height: calc(30% - 8px); }
 }
 
 .explorer-stat-scope { color: #6b7e96; font-size: 13px; }
@@ -868,8 +861,8 @@
 .explorer-popup .explorer-feature:has(.explorer-history) { min-width: 0; }
 
 .explorer-basemaps {
-  position: absolute; z-index: 630; top: 18px; right: 72px;
-  width: 230px; max-width: calc(100% - 92px); padding: 10px;
+  width: 230px; max-width: 100%; padding: 10px;
+  overflow: auto; overscroll-behavior: contain;
   border: 1px solid #dce5f0; border-radius: 16px; background: #fff;
   box-shadow: 0 10px 34px #18334f20;
 }
@@ -882,7 +875,18 @@
 .explorer-basemap-swatch--streets { background: #eaf1f7; color: #4c708d; }
 .explorer-basemap-swatch--aerial { background: #e5eee3; color: #436a38; }
 .explorer-basemap-swatch--topographic { background: #f5eddb; color: #87713e; }
-@media (max-width: 700px) { .explorer-basemaps { top: 86px; right: 62px; max-width: calc(100% - 76px); } }
+@container (min-width: 701px) and (max-width: 1400px) {
+  .explorer-tools, .explorer-side-panels { --tools-top: 100px; }
+}
+@container (max-width: 1400px) {
+  .explorer-top:has(.explorer-picker) { z-index: 635; }
+}
+@media (max-width: 700px) {
+  .explorer:has(.explorer-picker) .explorer-side-panels {
+    --panel-top: calc(140px + min(22dvh, 180px));
+  }
+}
+
 
 .explorer-feature .explorer-reading-label { display: block; margin-top: 6px; }
 .explorer-feature .explorer-reading-time { display: block; font-weight: 650; font-variant-numeric: tabular-nums; }

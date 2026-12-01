@@ -168,3 +168,28 @@ The GitHub repository is [hoelk-f/urban-data-explorer](https://github.com/hoelk-
 This README describes the source in this checkout. An older published Docker image can still contain the previous monitoring UI. Releasing the new frontend requires its matching Python service and route configuration; selecting an old `latest` image is not a substitute for that release.
 
 The [offline converters](scripts/data_integration/README.md) are maintenance utilities. The live map executes the bundled `transformer/programs` through the Python service, rather than relying on manually generated public files.
+
+## Private map chat
+
+The optional map chat opens over the map in standalone and embedded mode. Enable it with
+`docker compose -f docker-compose.yaml -f compose.chat.yaml up -d --build`. Set
+`MAP_CHAT_ORIGIN` to the external origin used by the browser and `MAP_CHAT_WEBID` to
+the single permitted Solid identity. List any additional public origins (such as the www address) in
+`MAP_CHAT_ORIGIN_ALIASES`, separated by commas. Each login proof is verified against the address used by the browser. The build reuses the Solid authenticator in the
+adjacent solid-dataspace-manager repository. `MAP_CHAT_ISSUER` defaults to the TMDT
+Solid server. The public map can run independently with the base Compose file.
+
+After Solid sign-in, the owner connects a personal ChatGPT account using the OpenAI
+device-code flow. Model choices and reasoning levels come from Codex. Each opened
+conversation runs an isolated Codex App Server and an MCP server for listing layers
+and changing the current map. The chat can also search the web and GovData for public downloads, inspect CSV, JSON or GeoJSON fields, and run the Explorer’s Python synthesis service to add web layers to the current map session. Source links, mapped and skipped rows, the generated program and available attribution appear in the layer details. Public downloads and generated layers are bounded in size and time. Data with unclear geometry needs a documented WGS84 source. Typing a search request may send search terms to the search providers. Prompts, the names and display settings of available
+public catalog layers, and tool results can be sent to OpenAI. Local imports, raw
+measurements and Pod credentials are excluded from the map context. Conversation
+history is saved as a native Codex thread in the private `urban-map-chat-history`
+volume alongside the Codex sign-in for the verified Solid WebID. Refreshing the page
+or signing back in with the same Solid identity reopens the conversation using the
+linked account. The header lets the owner move the window on the map or choose
+**Disconnect Codex** to remove the saved sign-in. The thread remains available.
+After 15 minutes of inactivity the service releases the Codex process and clears
+temporary map uploads and tool state. Every private chat request requires a fresh
+Solid authorization proof.

@@ -23,3 +23,13 @@ jobs:
           tags: |
             son1i/environmental-monitoring:latest
             son1i/environmental-monitoring:sha-${{ github.sha }}
+      - name: Publish the private map chat service
+        uses: docker/build-push-action@v6
+        with:
+          context: ./chat
+          file: ./chat/Dockerfile
+          build-contexts: |
+            solid_auth=https://github.com/tmdt-buw/solid-dataspace-manager.git#39f2a5095ba7829c21d3716c2e15edf3b63848a9:admin-service
+          push: true
+          labels: org.opencontainers.image.revision=${{ github.sha }}
+          tags: son1i/environmental-monitoring:chat-sha-${{ github.sha }}

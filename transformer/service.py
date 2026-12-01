@@ -8,6 +8,7 @@ import sys
 import math
 from contextlib import closing
 import os
+from map_chat import chat_request
 import re
 import threading
 import time
@@ -166,6 +167,8 @@ def application(environ,start_response):
             return response(start_response,'400 Bad Request',{'error':'Invalid query.'})
         target=quote(canonical+(path[len(legacy):] or '/'),safe='/')+('?' + query if query else '')
         start_response('308 Permanent Redirect',[('Location',target),('Content-Length','0')]);return [b'']
+    if path.startswith('/urban-data-explorer/api/chat/'):
+        return chat_request(environ, start_response, path.rsplit('/', 1)[-1], response)
     if path in ['/urban-data-explorer/api/synthesis/inspect', '/urban-data-explorer/api/synthesis/generate']:
         return synthesis_request(environ,start_response,path.rsplit('/',1)[-1])
     if environ['REQUEST_METHOD'] not in ['GET','HEAD']:

@@ -1,0 +1,182 @@
+/* Map controls share the add-source button's footprint in each presentation. */
+.explorer,
+.explorer-dialog,
+.map-chat,
+.environmental-standalone-frame {
+  --md-map-primary: #345d91;
+  --md-map-on-primary: #fff;
+  --md-map-primary-container: #d5e4ff;
+  --md-map-on-primary-container: #123258;
+  --md-map-surface: #fcf9fd;
+  --md-map-container: #f1eff5;
+  --md-map-container-high: #eae8ef;
+  --md-map-on-surface: #191c20;
+  --md-map-on-surface-variant: #424751;
+  --md-map-outline: #747984;
+  --md-map-outline-variant: #c4c6d1;
+  --md-map-elevation: 0 2px 6px rgb(25 31 44 / 14%), 0 1px 2px rgb(25 31 44 / 12%);
+  --md-map-action-height: 48px;
+  --md-map-floating-elevation: 0 8px 24px rgb(25 31 44 / 16%), 0 2px 6px rgb(25 31 44 / 12%);
+}
+
+.explorer {
+  --md-map-current-plus: 46px;
+  --control-size: calc(var(--md-map-current-plus) * 1.2);
+  --map-button-size: var(--control-size);
+  --theme-button-size: var(--control-size);
+  --md-map-icon-size: calc(var(--control-size) * .46);
+}
+.environmental-standalone-main .explorer { --md-map-current-plus: 38px; }
+@media (max-width: 700px), (pointer: coarse) {
+  .explorer, .environmental-standalone-main .explorer { --md-map-current-plus: 44px; }
+}
+
+.explorer .explorer-map-control,
+.explorer .explorer-themes > button,
+.explorer .explorer-zoom button {
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--control-size);
+  height: var(--control-size);
+  min-width: var(--control-size);
+  min-height: var(--control-size);
+  padding: 0;
+  border: 1px solid var(--md-map-outline-variant);
+  border-radius: 16px;
+  background-color: var(--md-map-surface);
+  color: var(--md-map-primary);
+  box-shadow: var(--md-map-elevation);
+}
+.explorer .explorer-themes > button {
+  flex: 0 0 var(--control-size);
+  border-color: transparent;
+  background-color: transparent;
+  color: var(--theme-color, var(--md-map-primary));
+  box-shadow: none;
+}
+.explorer .explorer-map-control .explorer-icon,
+.explorer .explorer-map-control .explorer-icon svg,
+.explorer .explorer-themes > button .explorer-icon,
+.explorer .explorer-themes > button .explorer-icon svg {
+  width: var(--md-map-icon-size);
+  height: var(--md-map-icon-size);
+  flex: none;
+}
+.explorer .explorer-zoom button { font-size: calc(var(--control-size) * .51); line-height: 1; }
+.explorer .explorer-tools { gap: 8px; }
+.explorer .explorer-themes {
+  gap: 4px;
+  padding: 5px;
+  border: 1px solid var(--md-map-outline-variant);
+  border-radius: 22px;
+  background: var(--md-map-surface);
+  box-shadow: var(--md-map-elevation);
+}
+.explorer .explorer-map-control[aria-expanded="true"],
+.explorer .explorer-themes > button.is-open,
+.explorer .explorer-themes > button[aria-expanded="true"] {
+  border-color: var(--md-map-outline-variant);
+  background: var(--md-map-primary-container);
+  color: var(--md-map-on-primary-container);
+}
+@media (hover: hover) {
+  .explorer .explorer-map-control:not(:disabled):hover,
+  .explorer .explorer-themes > button:not(:disabled):hover,
+  .explorer .explorer-zoom button:not(:disabled):hover {
+    background-color: #e5eaf3;
+  }
+}
+.explorer :is(button, input, select, textarea, a):focus-visible,
+.explorer-dialog :is(button, input, select, textarea, a):focus-visible {
+  outline: 3px solid var(--md-map-primary);
+  outline-offset: 2px;
+}
+
+.explorer :is(.explorer-panel, .explorer-picker, .explorer-basemaps),
+.explorer-dialog,
+.explorer .map-chat {
+  border: 1px solid var(--md-map-outline-variant);
+  border-radius: 20px;
+  background-color: var(--md-map-surface);
+  color: var(--md-map-on-surface);
+  box-shadow: var(--md-map-floating-elevation);
+}
+.explorer :is(.explorer-panel, .explorer-picker, .explorer-basemaps) > header,
+.explorer-dialog > header,
+.map-chat .map-chat-heading {
+  background: var(--md-map-container);
+  color: var(--md-map-on-surface);
+}
+.explorer :is(.explorer-source, .explorer-info),
+.explorer .explorer-search,
+.explorer .explorer-active-item button {
+  border-radius: 12px;
+}
+.explorer .explorer-source.is-preview {
+  border-color: var(--md-map-primary);
+  background-color: var(--md-map-primary-container);
+}
+.explorer-dialog :is(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]), textarea, select) {
+  border-color: var(--md-map-outline);
+  border-radius: 8px;
+  color: var(--md-map-on-surface);
+}
+.explorer :is(.explorer-panel, .explorer-picker, .explorer-basemaps) > header button,
+.explorer .explorer-source-row > button,
+.explorer .explorer-basemaps [role="radio"],
+.explorer-dialog button:not([role="tab"]) {
+  min-height: var(--md-map-action-height);
+}
+.explorer .explorer-source-row .explorer-info,
+.explorer :is(.explorer-panel, .explorer-picker, .explorer-basemaps) > header button {
+  min-width: var(--md-map-action-height);
+}
+.explorer-dialog [role="tab"] {
+  min-height: var(--md-map-action-height);
+  border-radius: 12px;
+}
+.explorer-dialog > footer button { min-height: var(--md-map-action-height); padding-inline: 18px; border-radius: 999px; }
+.environmental-standalone-frame [data-standalone-header] { border-bottom-color: var(--md-map-outline-variant); }
+.environmental-standalone-frame .ds-account-button { min-height: var(--md-map-action-height); border-radius: 999px; }
+
+.explorer .map-chat {
+  border-radius: 24px;
+}
+.explorer .map-chat .map-chat-heading { padding: 0 8px 0 0; gap: 4px; }
+.explorer .map-chat-heading .map-chat-drag { min-height: 60px; padding-inline: 16px 8px; }
+.explorer .map-chat .map-chat-history { font-size: 16px; }
+.explorer .map-chat .map-chat-line.user {
+  background: var(--md-map-primary-container);
+  color: var(--md-map-on-primary-container);
+}
+.explorer .map-chat .map-chat-composer {
+  padding: 12px;
+  border-color: var(--md-map-outline-variant);
+  border-radius: 20px;
+  background: var(--md-map-container);
+}
+.explorer .map-chat .map-chat-composer:focus-within { border-color: var(--md-map-primary); }
+.explorer .map-chat .map-chat-composer textarea { background: transparent; }
+.explorer .map-chat .map-chat-send,
+.explorer .map-chat .map-chat-welcome a,
+.explorer .map-chat .map-chat-welcome button {
+  min-height: var(--md-map-action-height);
+  color: var(--md-map-on-primary);
+  background: var(--md-map-primary);
+}
+.explorer .map-chat .map-chat-send { width: var(--md-map-action-height); height: var(--md-map-action-height); }
+.explorer .map-chat .map-chat-close { width: var(--md-map-action-height); min-height: var(--md-map-action-height); border-radius: 50%; }
+.explorer .map-chat .map-chat-pick select { height: 40px; background: var(--md-map-surface); }
+.explorer .map-chat .map-chat-pick::after { top: 16px; }
+.explorer .map-chat :is(.map-chat-earlier, .map-chat-welcome a, .map-chat-welcome button) { border-radius: 999px; }
+
+@media (max-width: 700px) {
+  .explorer .explorer-themes { max-width: 100%; overflow-x: auto; }
+  .explorer .map-chat { border-radius: 18px; }
+  .explorer .map-chat .map-chat-history { padding: 12px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .explorer button, .explorer-dialog button { transition: none; }
+}

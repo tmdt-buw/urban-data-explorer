@@ -1,0 +1,31 @@
+services:
+  environmental-monitoring:
+    environment:
+      MAP_CHAT_ENABLED: "1"
+      MAP_CHAT_ISSUER: ${MAP_CHAT_ISSUER:-https://solid-community-server.tmdt.info/}
+  urban-map-chat:
+    build:
+      context: ./chat
+      additional_contexts:
+        solid_auth: ../solid-dataspace-manager/admin-service
+    environment:
+      MAP_CHAT_ORIGIN_ALIASES: ${MAP_CHAT_ORIGIN_ALIASES:-}
+      MAP_CHAT_WEBID: ${MAP_CHAT_WEBID:?Set the personal Solid WebID}
+      MAP_CHAT_ORIGIN: ${MAP_CHAT_ORIGIN:?Set the public Explorer origin}
+      MAP_CHAT_ISSUER: ${MAP_CHAT_ISSUER:-https://solid-community-server.tmdt.info/}
+    restart: unless-stopped
+    read_only: true
+    init: true
+    cap_drop: [ALL]
+    volumes:
+      - urban-map-chat-history:/var/lib/urban-map-chat
+    security_opt: [no-new-privileges:true]
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,nodev,size=192m,mode=1777
+    pids_limit: 160
+    mem_limit: 640m
+    cpus: 1.0
+
+volumes:
+  urban-map-chat-history:
+

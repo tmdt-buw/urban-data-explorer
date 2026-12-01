@@ -38,11 +38,14 @@ function FloatingPanes() {
   }, [map]);
   return null;
 }
-function Reset({ version }: { version: number }) {
+function Reset({ version, initialView }: { version: number; initialView?: MapView }) {
   const map = useMap();
   useEffect(() => {
-    map.fitBounds(bounds, { animate: false });
-  }, [map, version]);
+    if (version === 0 && initialView) {
+      const [west, south, east, north] = initialView.bounds;
+      map.setView([(south + north) / 2, (west + east) / 2], initialView.zoom, { animate: false });
+    } else map.fitBounds(bounds, { animate: false });
+  }, [map, version, initialView]);
   useEffect(() => {
     const observer = new ResizeObserver(() => map.invalidateSize());
     observer.observe(map.getContainer());
@@ -293,6 +296,7 @@ export function DataLayer({
 }
 export default function MapLayers({
   focusData,
+  initialView,
   layers,
   basemap,
   home,
@@ -302,6 +306,7 @@ export default function MapLayers({
   onViewChange,
 }: {
   focusData?: LayerData | null;
+  initialView?: MapView;
   layers: {
     selection: Selection;
     dataset: Dataset;
@@ -345,7 +350,7 @@ export default function MapLayers({
         attribution='&copy; <a href="https://www.bezreg-koeln.nrw.de/geobasis-nrw/webdienste/geodatendienste">Geobasis NRW</a>'
       />}
       <FloatingPanes />
-      <Reset version={home} />
+      <Reset version={home} initialView={initialView} />
       <FocusOwnData data={focusData} />
       <Events onClear={onClear} onViewChange={onViewChange} />
       <Zoom de={de} />

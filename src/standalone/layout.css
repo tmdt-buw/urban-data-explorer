@@ -3,3 +3,72 @@ body.dataspace-standalone .environmental-standalone-main { display: flex; paddin
 body.dataspace-standalone .environmental-standalone-main > .app-root { height: 100%; min-height: 0; width: 100%; overflow: hidden; border: 1px solid #dce5f1; border-radius: 16px; }
 body.dataspace-standalone .environmental-loader--standalone { height: 100%; min-height: 0; }
 @media(max-width:700px) { body.dataspace-standalone .environmental-standalone-main { padding: 12px; } }
+
+body.dataspace-standalone .ds-account-signin .urban-login-visual[data-standalone-login] { display: block; min-height: 0; width: auto; margin: 16px 22px 0; padding: 0; background: transparent; }
+body.dataspace-standalone .ds-account-signin .login-visual-band { margin: 0; height: clamp(110px, 22vh, 170px); }
+
+/* Size the controls independently of Leaflet's map coordinates and marker hit areas. */
+.environmental-standalone-main {
+  --theme-button-size: 46px;
+  --map-button-size: 38px;
+  --source-row-height: 36px;
+}
+.environmental-standalone-main .explorer-themes {
+  gap: 5px;
+  padding: 6px;
+  border-radius: 14px;
+}
+.environmental-standalone-main .explorer-themes > button {
+  width: var(--theme-button-size);
+  min-width: var(--theme-button-size);
+  height: var(--theme-button-size);
+  flex-basis: var(--theme-button-size);
+}
+.environmental-standalone-main .explorer-themes .explorer-icon {
+  width: 22px;
+  height: 22px;
+  flex-basis: 22px;
+}
+.environmental-standalone-main .explorer-themes .explorer-icon svg { width: 20px; height: 20px; }
+.environmental-standalone-main .explorer-tools { gap: 6px; }
+.environmental-standalone-main :is(.explorer-map-control, .explorer-zoom button) {
+  width: var(--map-button-size);
+  height: var(--map-button-size);
+  min-height: var(--map-button-size);
+}
+.environmental-standalone-main .explorer-map-control .explorer-icon svg { width: 17px; height: 17px; }
+.environmental-standalone-main .explorer-zoom button { font-size: 21px; }
+.environmental-standalone-main :is(.explorer-picker, .explorer-panel, .explorer-basemaps) { font-size: 13px; }
+.environmental-standalone-main :is(.explorer-picker, .explorer-panel) > header { padding: 6px 10px; }
+.environmental-standalone-main .explorer-panel-body { padding: 6px 11px; }
+.environmental-standalone-main .explorer-active-item { padding: 9px 0; }
+.environmental-standalone-main .explorer-empty { margin: 4px 0; padding: 7px 2px; }
+.environmental-standalone-main .explorer-source-row { margin: 2px 0; }
+.environmental-standalone-main .explorer-source { gap: 8px; padding: 7px 10px; }
+.environmental-standalone-main .explorer-source-row > button,
+.environmental-standalone-main .explorer-search { min-height: var(--source-row-height); }
+.environmental-standalone-main .explorer-search input { min-height: calc(var(--source-row-height) - 2px); }
+.environmental-standalone-main .explorer-basemaps [role="radio"] { min-height: 48px; gap: 9px; padding: 5px; }
+.environmental-standalone-main .explorer-basemap-swatch { width: 34px; height: 34px; }
+.environmental-standalone-main .explorer-tooltip { padding: 11px !important; }
+.environmental-standalone-main .explorer-popup .leaflet-popup-content { margin: 13px !important; }
+
+@media (min-width: 701px) {
+  .environmental-standalone-main .explorer-picker { width: 460px; }
+  .environmental-standalone-main .explorer-panel--legend { width: 288px; }
+  .environmental-standalone-main .explorer-panel--layers { width: 320px; }
+  .environmental-standalone-main .explorer-basemaps { width: 210px; }
+}
+
+@media (max-width: 700px), (pointer: coarse) {
+  .environmental-standalone-main {
+    --theme-button-size: 44px;
+    --map-button-size: 44px;
+    --source-row-height: 44px;
+  }
+  .environmental-standalone-main .explorer-themes { gap: 2px; padding: 4px; }
+}
+
+@media (max-width: 700px) {
+  .environmental-standalone-main .explorer-panel--legend { width: 264px; }
+}

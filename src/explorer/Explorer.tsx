@@ -1,5 +1,7 @@
-import { useEffect, useMemo, useReducer, useRef, useState } from "react";
+import { lazy, Suspense, useEffect, useMemo, useReducer, useRef, useState } from "react";
 import { useI18n } from "../i18n";
+import { readMapReturn, restoredLayers, saveMapReturn, clearMapReturn } from "../standalone/mapReturn";
+import { isDataspaceManagerEmbed } from "../embedMode";
 import StandaloneFrame from "../standalone/StandaloneFrame";
 import {
   COLORS,
@@ -27,6 +29,9 @@ import LayerColorPicker from "./LayerColorPicker";
 import "leaflet/dist/leaflet.css";
 import "./explorer.css";
 import "./dialogs.css";
+import {importedDataset} from "./localImport";
+import type {ChatLayer,LayerChange,WebLayerImport} from "../chat/types";
+const MapChat = lazy(() => import("../chat/MapChat"));
 function layerWarning(warnings: string[], de: boolean) {
   if (warnings.includes("zoom-required"))
     return de ? "Für diese Ebene bitte näher heranzoomen." : "Zoom in to see this layer.";
@@ -66,6 +71,7 @@ const transparencyStorageKey = "environmental-monitoring.layer-transparency.v1.s
 export default function Explorer() {
   const { language } = useI18n(),
     de = language === "de";
+  const [bookmark] = useState(() => isDataspaceManagerEmbed() ? null : readMapReturn());
   const [basemap, setBasemap] = useState<Basemap>(() => {
     try { return parseBasemap(localStorage.getItem("environmental-monitoring.basemap.v1")); }
     catch { return "streets"; }
@@ -142,6 +148,7 @@ export default function Explorer() {
     query.addEventListener("change", update);
     return () => query.removeEventListener("change", update);
   }, []);
+  const restored = useRef(false);
   useEffect(() => {
     const controller = new AbortController();
     setCatalogLoading(true);
@@ -161,6 +168,11 @@ export default function Explorer() {
         if (controller.signal.aborted) return;
         setCatalogPartial(data.partial === true && data.datasets.some((d: Dataset) => d.sourceMetadataPartial));
         setDatasets(data.datasets);
+        if (bookmark && !restored.current) {
+          restored.current = true;
+          for (const selection of restoredLayers(bookmark, data.datasets)) dispatch({type: "pin", selection});
+          clearMapReturn();
+        }
         setRevision(data.revision);
         setCatalogLoading(false);
       })
@@ -171,7 +183,7 @@ export default function Explorer() {
         }
       });
     return () => controller.abort();
-  }, [catalogRetry]);
+  }, [catalogRetry, bookmark]);
   useEffect(
     () => () => {
       if (hover.current) clearTimeout(hover.current);
@@ -201,6 +213,36 @@ export default function Explorer() {
       metric: d.metrics[0].key,
       date: "",
     };
+  const chatLayers: ChatLayer[] = [...catalogDatasets, ...ownDatasets.filter(d => d.webSource)].filter(d => d.available && d.accessRights === "public" && d.metrics.length).map(d => {
+    const active = state.active.find(s => s.id === d.key);
+    return {id:d.key, label:d.label, theme:d.theme, metrics:d.metrics.map(m => ({key:m.key,label:de?m.de:m.en})),
+      show:!!active, metric:active?.metric, color:layerColors[d.key] ?? d.color ?? themeColors[d.theme],
+      visibility:100 - (layerTransparency[d.key] ?? defaultTransparency(active ? layers[selectionKey(active)]?.data : undefined))};
+  });
+  function applyChatChanges(actions: LayerChange[], imports: WebLayerImport[] = []) {
+    const newLayers: Dataset[] = [];
+    for (const {id, source, generated} of imports) {
+      if (!/^web-[a-f0-9]{24}$/.test(id) || !source.url.startsWith("https://") || !generated.data.features.length) continue;
+      const dataset = importedDataset(generated, source.url, id);
+      dataset.webSource = source;
+      dataset.recordUrl = source.metadata;
+      dataset.accessRights = "public";
+      newLayers.push(dataset);
+    }
+    if (newLayers.length) {
+      const replaced = new Set(newLayers.map(d => d.key));
+      setOwnDatasets(old => [...old.filter(d => !replaced.has(d.key)), ...newLayers]);
+      setFocusData(newLayers[newLayers.length - 1].local!.data);
+    }
+    for (const a of actions) {
+      const d=newLayers.find(item=>item.key===a.id) ?? chatLayers.find(item => item.id === a.id);
+      if (!d || typeof a.show !== "boolean" || (a.metric && !d.metrics.some(m=>m.key===a.metric))) continue;
+      if (a.show) dispatch({type:"show", id:a.id, metric:a.metric, defaultMetric:d.metrics[0].key});
+      else dispatch({type:"remove", id:a.id});
+      if (a.color && /^#[a-f0-9]{6}$/i.test(a.color)) changeColor(a.id,a.color);
+      if (a.visibility !== undefined && Number.isInteger(a.visibility) && a.visibility>=0 && a.visibility<=100) changeTransparency(a.id,100-a.visibility);
+    }
+  }
   const candidate = (d: Dataset) => {
     if (hover.current) clearTimeout(hover.current);
     hover.current = setTimeout(
@@ -274,7 +316,7 @@ export default function Explorer() {
       </label>
     );
   return (
-    <StandaloneFrame>
+    <StandaloneFrame beforeLogin={() => saveMapReturn(state.active, catalogDatasets, view)}>
       <div
         className="app-root explorer"
         onKeyDown={(e) => {
@@ -285,6 +327,7 @@ export default function Explorer() {
       >
         <MapLayers
           layers={mapLayers}
+          initialView={bookmark?.view}
           basemap={basemap}
           home={home}
           de={de}
@@ -294,7 +337,7 @@ export default function Explorer() {
           focusData={focusData}
         />
         <button className="explorer-map-control explorer-add-file" aria-label={de ? "Eigene Datei hinzufügen" : "Add your own file"}
-          title={de ? "Eigene Datei hinzufügen" : "Add your own file"} disabled={importOpen || ownDatasets.length >= 8}
+          title={de ? "Eigene Datei hinzufügen" : "Add your own file"} disabled={importOpen || ownDatasets.filter(d => !d.webSource).length >= 8}
           onClick={() => {close(); setImportOpen(true);}}><Icon name="add" /></button>
         {importOpen && <ImportWizard de={de}
           onPreview={dataset => {setPending(dataset); setFocusData(dataset.local!.data); dispatch({type:"preview", selection:{id:dataset.key,metric:dataset.metrics[0].key,date:""}});}}
@@ -553,6 +596,7 @@ export default function Explorer() {
             <Icon name="legend" />
           </button>
         </div>
+        <div className="explorer-side-panels">
         {basemapOpen && <section id="explorer-basemaps" className="explorer-basemaps" aria-label={de ? "Basiskarte auswählen" : "Choose basemap"}>
           <header><strong>{de ? "Basiskarte" : "Basemap"}</strong><button aria-label={de ? "Schließen" : "Close"} onClick={() => { setBasemapOpen(false); basemapButton.current?.focus(); }}><Icon name="close" /></button></header>
           <div role="radiogroup" aria-label={de ? "Kartenhintergrund" : "Map background"}>
@@ -763,6 +807,8 @@ export default function Explorer() {
             )}
           </section>
         ))}
+        </div>
+        <Suspense fallback={null}><MapChat de={de} layers={chatLayers} onChange={applyChatChanges}/></Suspense>
         {catalogError && !openTheme && (
           <div className="explorer-notice" role="alert">
             {de ? "Katalog nicht erreichbar" : "Catalog unavailable"}{" "}

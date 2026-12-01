@@ -39,6 +39,7 @@ export type Dataset = {
   pod: string;
   available: boolean;
   sourceMetadataPartial?: boolean;
+  webSource?: import("../chat/types").WebSource;
   accessRights?: "public" | "restricted" | "unknown" | "local";
   local?: {data: LayerData; program: Program; report: import("./localImport").ImportReport; inputSha256: string};
   metrics: Metric[];
@@ -81,11 +82,17 @@ export type ExplorerState = { active: Selection[]; preview: Selection | null };
 export const initialState: ExplorerState = { active: [], preview: null };
 export type Action =
   | { type: "preview" | "pin" | "tap"; selection: Selection }
+  | { type: "show"; id: string; metric?: string; defaultMetric: string }
   | { type: "remove"; id: string }
   | { type: "close" }
   | { type: "clear" }
   | { type: "configure"; selection: Selection };
 export function reducer(state: ExplorerState, action: Action): ExplorerState {
+  if (action.type === "show") {
+    const previous = state.active.find(s => s.id === action.id);
+    const next = {id:action.id, metric:action.metric ?? previous?.metric ?? action.defaultMetric, date:previous?.date ?? ""};
+    return {active:previous ? state.active.map(s => s.id === action.id ? next : s) : [...state.active,next], preview:null};
+  }
   if (action.type === "clear") return initialState;
   if (action.type === "close") return { ...state, preview: null };
   if (action.type === "remove")

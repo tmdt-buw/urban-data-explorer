@@ -80,7 +80,7 @@ export default function Details({ dataset, data, selection, de, onClose }: {
     onClick={event => { if (event.target === event.currentTarget) onClose(); }}>
     <header>
       <span className="explorer-detail-emblem"><Icon name={dataset.icon ?? dataset.theme} /></span>
-      <div><small>{dataset.local ? de ? "Eigene Datenquellen" : "Own Data Sources" : de ? "Katalog-Datensatz" : "Catalog dataset"}</small><h2 id="explorer-detail-title">{dataset.label}</h2></div>
+      <div><small>{dataset.webSource ? de ? "Öffentliche Webquelle" : "Public web source" : dataset.local ? de ? "Eigene Datenquellen" : "Own Data Sources" : de ? "Katalog-Datensatz" : "Catalog dataset"}</small><h2 id="explorer-detail-title">{dataset.label}</h2></div>
       <button aria-label={de ? "Schließen" : "Close"} onClick={onClose}><Icon name="close" /></button>
     </header>
     <nav role="tablist" aria-label={de ? "Datensatzansicht" : "Dataset view"}>
@@ -108,6 +108,8 @@ export default function Details({ dataset, data, selection, de, onClose }: {
         <section className="explorer-detail-card">
           <header><h3>{dataset.local ? de ? "Herkunft und Prüfung" : "Origin and validation" : de ? "Herkunft und Katalog" : "Origin and catalog"}</h3>{safe(dataset.recordUrl) && <a className="explorer-metadata-link" href={dataset.recordUrl} target="_blank" rel="noreferrer">{de ? "Metadaten" : "Metadata"}<Icon name="external" /></a>}</header>
           <dl className="explorer-detail-facts">
+            {dataset.webSource?.publisher && <div><dt>{de ? "Herausgeber" : "Publisher"}</dt><dd>{dataset.webSource.publisher}</dd></div>}
+            {dataset.webSource?.license && <div><dt>{de ? "Lizenz" : "License"}</dt><dd>{safe(dataset.webSource.license) ? <a href={dataset.webSource.license} target="_blank" rel="noreferrer">{dataset.webSource.license}</a> : dataset.webSource.license}</dd></div>}
             <div><dt>{dataset.local ? de ? "Speicherung" : "Storage" : "Pod"}</dt><dd><Icon name="folder" />{dataset.local ? de ? "Aktuelle Sitzung" : "Current session" : dataset.pod}</dd></div>
             {dataset.local && <div><dt>{de ? "Standort" : "Location"}</dt><dd>{dataset.local.program.parameters.coordinateMode === "manual" ? `${dataset.local.program.parameters.manualLatitude}, ${dataset.local.program.parameters.manualLongitude} (${de ? "manuell" : "manual"})` : de ? "Aus der Quelldatei" : "From the source file"}</dd></div>}
             <div><dt>{de ? "Quelldateien" : "Source files"}</dt><dd>{dataset.files.length.toLocaleString(de ? "de-DE" : "en-GB")}</dd></div>
